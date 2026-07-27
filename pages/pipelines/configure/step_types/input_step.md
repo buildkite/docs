@@ -6,6 +6,8 @@ An input step is functionally identical to a [block step](/docs/pipelines/config
 
 Input steps block your build from completing, but do not automatically block other steps from running unless they specifically depend upon it.
 
+An input step cannot wait indefinitely. After the applicable root [build deadline](/docs/pipelines/configure/automatic-build-finalization), Buildkite rejects attempts to complete it and automatically finalizes the build.
+
 An input step can be defined in your pipeline settings, or in your [pipeline.yml](/docs/pipelines/configure/defining-steps) file.
 
 ```yaml

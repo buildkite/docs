@@ -67,6 +67,10 @@ These types of notifications are available at the following levels.
   </tr>
 </table>
 
+Builds canceled after their [deadline](/docs/pipelines/configure/automatic-build-finalization) follow the normal notification flow, including configured webhooks, Slack messages, emails, provider statuses and checks, and notification-service updates. These builds have the `canceled` state and the `deadline_exceeded` cancellation reason.
+
+Automatic finalization handles blocked builds differently. A blocked build with no outcome or a passed outcome is finalized as passed. A blocked build with a failed outcome is finalized as failed. Buildkite Pipelines suppresses customer webhooks, Slack messages, emails, provider statuses and checks, and notification-service updates for these outcomes. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
+
 ## Conditional notifications
 
 To only trigger notifications under certain conditions, add the `if` attribute.

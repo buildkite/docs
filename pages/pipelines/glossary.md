@@ -52,6 +52,12 @@ To learn more, see [Block step](/docs/pipelines/configure/step-types/block-step)
 
 A build is a single run of a pipeline. You can trigger a build in various ways, including through the dashboard, API, as the result of a webhook, on a schedule, or even from another pipeline using a [trigger step](#trigger-step).
 
+## Build deadline
+
+A build deadline limits how long a build can remain active or mutable. When the deadline is reached, Buildkite prevents operations that add or reopen work and automatically finalizes the build based on its current state.
+
+To learn more, see [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization).
+
 ## Build matrix
 
 A build matrix expands a single command step into multiple [jobs](#job), one for each combination of values across one or more dimensions (for example, operating system and language version). It is a concise way to run the same command across many configurations without defining each [step](#step) by hand.

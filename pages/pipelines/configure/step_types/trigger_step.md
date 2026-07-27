@@ -4,6 +4,8 @@ A _trigger_ step creates a build on another pipeline.
 
 You can use trigger steps to separate your test and deploy pipelines, or to create build dependencies between pipelines.
 
+Synchronous and asynchronous triggered builds share the original trigger-tree root [build deadline](/docs/pipelines/configure/automatic-build-finalization). A triggered build does not receive a new window for operations that add or reopen work. Buildkite rejects these operations after the root deadline, or when it cannot determine the trigger-tree root.
+
 A trigger step can be defined in your pipeline settings, or in your [pipeline.yml](/docs/pipelines/configure/defining-steps) file, by setting the `trigger` attribute to the [slug of the pipeline you want to trigger](#trigger).
 
 ```yml

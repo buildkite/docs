@@ -2,6 +2,8 @@
 
 Each [Buildkite plan](https://buildkite.com/pricing) has a maximum build retention period. Once builds reach the retention period, their data is removed from Buildkite.
 
+Build retention is separate from [automatic build finalization](/docs/pipelines/configure/automatic-build-finalization). Finalization prevents work from being added to or reopened in an expired build. It does not delete build records, logs, or artifacts, or change their retention period.
+
 The following diagram shows the lifecycle of build data by plan.
 
 <%= image "build-retention-flow-chart.png", alt: "Simplified flow chart of the build retention process" %>

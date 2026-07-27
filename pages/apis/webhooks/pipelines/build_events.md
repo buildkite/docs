@@ -88,6 +88,22 @@ Example request body for blocked build:
 > 📘 To determine if an EventBridge notification is blocked
 > However, to determine if an EventBridge notification is blocked, look for <code>"state": "blocked". </code>, like in this <a href="/docs/pipelines/integrations/observability/amazon-eventbridge#events-build-blocked">sample Eventbridge request</a>.
 
+## Build finalization and deadlines
+
+A build canceled after its [deadline](/docs/pipelines/configure/automatic-build-finalization) follows the normal notification flow. The `build.finished` webhook contains a build with `"state": "canceled"` and `"cancel_reason": "deadline_exceeded"`.
+
+```json
+{
+  "event": "build.finished",
+  "build": {
+    "state": "canceled",
+    "cancel_reason": "deadline_exceeded"
+  }
+}
+```
+
+When automatic finalization resolves a blocked build as passed or failed, Buildkite Pipelines does not send customer webhooks. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
+
 ## Trigger steps in build events
 
 When a build contains trigger steps, the `build.finished` webhook will include the `async` field in the step configuration.

@@ -8,6 +8,8 @@ A block step can be defined in your pipeline settings, or in your [pipeline.yml]
 
 Once all steps before the block have completed, the pipeline will pause and wait for a team member to unblock it. Clicking on a block step in the Buildkite web UI opens a dialog box asking if you'd like to continue.
 
+A block step cannot wait indefinitely. After the applicable root [build deadline](/docs/pipelines/configure/automatic-build-finalization), Buildkite rejects attempts to unblock it and automatically finalizes the build.
+
 ```yaml
 steps:
   - block: "\:rocket\: Are we ready?"
