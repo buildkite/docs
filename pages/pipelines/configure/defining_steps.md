@@ -140,7 +140,7 @@ When a step is run by an agent, it will be run with a clean checkout of the pipe
 
 When you run a pipeline, a build is created. The following diagram shows you how builds progress from start to end.
 
-The dashed transitions from `blocked` to `passed` or `failed` occur when [automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) resolves a build at its deadline. Other active builds may be canceled during deadline finalization, depending on their state.
+The dashed transitions from `blocked` to `passed` or `failed` occur when [automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) resolves a build after it reaches its maximum lifetime. Other active builds may be canceled during finalization, depending on their state.
 
 <%= image "build-states.png", alt: "Build state diagram" %>
 
@@ -155,11 +155,11 @@ Timestamp        | Description
 `created_at`     | When the build record was initially created in the database. This happens when a build is first triggered (using API, webhook, UI, etc.) and the build enters the `creating` state.
 `scheduled_at`   | When the build is scheduled to run. For scheduled builds (triggered from pipeline schedules), this represents the intended execution time.
 `started_at`     | When the build begins executing (transitions from `scheduled` to `started` state). This occurs when the first job starts running, marking the build as active.
-`finished_at`    | When the build reaches a terminal state (`passed`, `failed`, `canceled`, `skipped`, or `not_run`). This is set when all jobs are complete and the build's final state is determined. Before its deadline, a terminal build can return to a non-terminal state when a failed job is retried.
+`finished_at`    | When the build reaches a terminal state (`passed`, `failed`, `canceled`, `skipped`, or `not_run`). This is set when all jobs are complete and the build's final state is determined. Before reaching its maximum lifetime, a terminal build can return to a non-terminal state when a failed job is retried.
 {: class="two-column"}
 
 > 📘 Builds with job retries
-> A build's `started_at` timestamp can be more recent than some of its job's `started_at` timestamps. Before the build deadline, this occurs when builds move from terminal states back to non-terminal states after failed jobs are retried. Buildkite Pipelines rejects retries after the applicable root build deadline.
+> A build's `started_at` timestamp can be more recent than some of its job's `started_at` timestamps. Before the build reaches its maximum lifetime, this occurs when builds move from terminal states back to non-terminal states after failed jobs are retried. Buildkite Pipelines rejects retries after the root build reaches its maximum lifetime.
 
 ## Job states
 

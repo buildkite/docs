@@ -88,16 +88,16 @@ Example request body for blocked build:
 > 📘 To determine if an EventBridge notification is blocked
 > However, to determine if an EventBridge notification is blocked, look for <code>"state": "blocked". </code>, like in this <a href="/docs/pipelines/integrations/observability/amazon-eventbridge#events-build-blocked">sample Eventbridge request</a>.
 
-## Build finalization and deadlines
+## Maximum build lifetime and finalization
 
-A build canceled after its [deadline](/docs/pipelines/configure/automatic-build-finalization) follows the normal notification flow. The `build.finished` webhook contains a build with `"state": "canceled"` and `"cancel_reason": "deadline_exceeded"`.
+A build canceled after reaching its [maximum lifetime](/docs/pipelines/configure/automatic-build-finalization) follows the normal notification flow. The `build.finished` webhook contains a build with `"state": "canceled"` and `"cancel_reason": "maximum_lifetime_reached"`.
 
 ```json
 {
   "event": "build.finished",
   "build": {
     "state": "canceled",
-    "cancel_reason": "deadline_exceeded"
+    "cancel_reason": "maximum_lifetime_reached"
   }
 }
 ```

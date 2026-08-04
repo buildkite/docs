@@ -119,6 +119,15 @@ Note that some API request types on this page, especially those involving only a
 </tbody>
 </table>
 
+A build canceled after reaching its maximum lifetime includes the following values:
+
+```json
+{
+  "state": "canceled",
+  "cancel_reason": "maximum_lifetime_reached"
+}
+```
+
 ## Job data model
 
 Jobs are the individual units of work within a build.
@@ -1205,6 +1214,8 @@ Error responses:
 
 Creates a new build that copies the commit, branch, message, environment variables, and pull request data from the original build. A rebuild does not fetch the current state from the source control provider. Anything captured on the original build, including pull request labels, draft state, and base branch, is replayed on the new build. To run a build against the current state of a pull request or branch, use [Create a build](#create-a-build) instead.
 
+You can rebuild a root build after it reaches its [maximum lifetime](/docs/pipelines/configure/automatic-build-finalization). You cannot rebuild a triggered build if the build has reached its maximum lifetime or if Buildkite Pipelines cannot determine the maximum lifetime.
+
 Returns the newly created build.
 
 ```bash
@@ -1355,6 +1366,14 @@ Error responses:
   <tr>
     <th><code>422 Unprocessable Entity</code></th>
     <td><code>{ "message": "Reason why the build could not be rebuilt" }</code></td>
+  </tr>
+  <tr>
+    <th><code>422 Unprocessable Entity</code></th>
+    <td><code>{ "message": "This build can't be rebuilt because the build has reached its maximum lifetime" }</code></td>
+  </tr>
+  <tr>
+    <th><code>422 Unprocessable Entity</code></th>
+    <td><code>{ "message": "This build can't be rebuilt because its maximum lifetime could not be determined" }</code></td>
   </tr>
 </tbody>
 </table>
@@ -1530,6 +1549,14 @@ Error responses:
   <tr>
     <th><code>400 Invalid</code></th>
     <td><code>{ "message": "Invalid states: invalid. Valid states are canceled, expired, failed, soft_failed, timed_out." }</code></td>
+  </tr>
+  <tr>
+    <th><code>422 Unprocessable Entity</code></th>
+    <td><code>{ "message": "This job can't be retried because the build has reached its maximum lifetime" }</code></td>
+  </tr>
+  <tr>
+    <th><code>422 Unprocessable Entity</code></th>
+    <td><code>{ "message": "This job can't be retried because the build's maximum lifetime could not be determined" }</code></td>
   </tr>
 </tbody>
 </table>

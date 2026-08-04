@@ -94,11 +94,13 @@ Select a build to view its page, which shows the full list of jobs and other ste
 
 Selecting **Rebuild** creates a new build that copies the commit, branch, message, and environment variables from the original build.
 
+Rebuilding a root build creates a new root with a new [maximum build lifetime](/docs/pipelines/configure/automatic-build-finalization). Buildkite Pipelines rejects rebuilding a triggered build after the root build reaches its maximum lifetime because that operation would reopen the existing trigger tree.
+
 A rebuild does not fetch anything new from the source control provider. Whatever was captured on the original build is replayed on the new one, including any environment variables set at the time and pull request data such as labels, draft state, and base branch. If any of that has changed in GitHub since the original build ran, the rebuild will not pick up the change.
 
 To run a build against the current state of a pull request or branch, create a new build instead. Push a commit, enable the relevant [GitHub webhook event triggers](/docs/pipelines/source-control/github#running-builds-on-pull-requests) on the pipeline, or use the [REST API](/docs/apis/rest-api/builds#create-a-build) with the values you want.
 
-To retry all failed jobs for a build, select **Retry failures**. This option only appears when the build is finished and there are eligible jobs to retry. Eligible jobs include command jobs in the failures tab, with the exception of those already waiting for automatic retries. If a pipeline build contains trigger steps, failed jobs in any of its triggered pipelines' builds are also included in the retry. Note that this does not apply to builds triggered by steps where the `async` attribute has been set to `true`.
+To retry all failed jobs for a build, select **Retry failures**. This option only appears when the build is finished and there are eligible jobs to retry. Buildkite Pipelines rejects the retry after the root build reaches its maximum lifetime. Eligible jobs include command jobs in the failures tab, with the exception of those already waiting for automatic retries. If a pipeline build contains trigger steps, failed jobs in any of its triggered pipelines' builds are also included in the retry. Note that this does not apply to builds triggered by steps where the `async` attribute has been set to `true`.
 
 The button that's presented as the primary action on the build page depends on the build's state:
 

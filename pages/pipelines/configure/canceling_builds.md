@@ -4,11 +4,11 @@ Buildkite Pipelines provides several ways to cancel builds and jobs, either auto
 
 ## Automatic build finalization
 
-Buildkite Pipelines automatically finalizes builds that reach their build deadline. The deadline is calculated from the root build's `created_at` timestamp and the Buildkite organization's current quota. The root deadline prevents retries, unblocks, pipeline uploads, and triggered-build rebuilds across synchronous and asynchronous trigger descendants as soon as it is reached. Visible finalization runs asynchronously in an hourly scan.
+Buildkite Pipelines automatically finalizes builds that reach their maximum lifetime. The lifetime is calculated from the root build's `created_at` timestamp and the Buildkite organization's current quota. The root build's maximum lifetime prevents retries, unblocks, pipeline uploads, and triggered-build rebuilds across synchronous and asynchronous trigger descendants as soon as it is reached. Visible finalization runs asynchronously in an hourly scan.
 
-Automatic finalization differs from manual cancellation and **Cancel Intermediate Builds**. Builds in the `scheduled`, `running`, or `failing` state, and blocked builds with a running blocked state, are canceled with the `deadline_exceeded` reason. Blocked builds with no resolved blocked state or a passed blocked state finish as passed. Blocked builds with a failed blocked state finish as failed, so these blocked outcomes are not cancellations. Builds already in a terminal state do not change.
+Automatic finalization differs from manual cancellation and **Cancel Intermediate Builds**. Builds in the `scheduled`, `running`, or `failing` state, and blocked builds with a running blocked state, are canceled with the `maximum_lifetime_reached` reason. Blocked builds with no resolved blocked state or a passed blocked state finish as passed. Blocked builds with a failed blocked state finish as failed, so these blocked outcomes are not cancellations. Builds already in a terminal state do not change.
 
-See [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) for the full lifecycle behavior, final outcomes, and operations allowed after the deadline.
+See [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) for the full lifecycle behavior, final outcomes, and operations allowed after a build reaches its maximum lifetime.
 
 ## Cancel running intermediate builds
 

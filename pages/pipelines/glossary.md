@@ -52,9 +52,9 @@ To learn more, see [Block step](/docs/pipelines/configure/step-types/block-step)
 
 A build is a single run of a pipeline. You can trigger a build in various ways, including through the dashboard, API, as the result of a webhook, on a schedule, or even from another pipeline using a [trigger step](#trigger-step).
 
-## Build deadline
+## Maximum build lifetime
 
-A build deadline limits how long a build can remain active or mutable. When the deadline is reached, Buildkite prevents operations that add or reopen work and automatically finalizes the build based on its current state.
+The maximum build lifetime limits how long a build can remain active or mutable. When a build reaches its maximum lifetime, Buildkite Pipelines prevents operations that add or reopen work and automatically finalizes the build based on its current state.
 
 To learn more, see [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization).
 
