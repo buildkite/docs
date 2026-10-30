@@ -140,7 +140,7 @@ When a step is run by an agent, it will be run with a clean checkout of the pipe
 
 When you run a pipeline, a build is created. The following diagram shows you how builds progress from start to end.
 
-The dashed transitions from `blocked` to `passed` or `failed` occur when [automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) resolves a build after it reaches its maximum lifetime. Other active builds may be canceled during finalization, depending on their state.
+The dashed transitions from `blocked` to `passed` or `failed` occur after a build reaches its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime). Buildkite Pipelines processes overdue builds in the background. Other active builds may be canceled, depending on their state.
 
 <%= image "build-states.png", alt: "Build state diagram" %>
 

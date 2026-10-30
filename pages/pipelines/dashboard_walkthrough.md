@@ -94,7 +94,7 @@ Select a build to view its page, which shows the full list of jobs and other ste
 
 Selecting **Rebuild** creates a new build that copies the commit, branch, message, and environment variables from the original build.
 
-Rebuilding a root build creates a new root with a new [maximum build lifetime](/docs/pipelines/configure/automatic-build-finalization). Buildkite Pipelines rejects rebuilding a triggered build after the root build reaches its maximum lifetime because that operation would reopen the existing trigger tree.
+Rebuilding a root build creates a new root with a new [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime). Rebuilding a triggered build retries its parent's trigger job. Both the triggered build and its parent must be within their maximum lifetimes, including when the triggered build is asynchronous.
 
 A rebuild does not fetch anything new from the source control provider. Whatever was captured on the original build is replayed on the new one, including any environment variables set at the time and pull request data such as labels, draft state, and base branch. If any of that has changed in GitHub since the original build ran, the rebuild will not pick up the change.
 

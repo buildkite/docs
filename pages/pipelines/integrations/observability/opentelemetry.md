@@ -47,7 +47,7 @@ OpenTelemetry traces from the Buildkite notification service follow a hierarchic
 ```
 
 > 📘 Build stages
-> Buildkite builds that have finished may be resumed before reaching their [maximum lifetime](/docs/pipelines/configure/automatic-build-finalization), for example, by unblocking a block step or manually retrying a failed job. To represent that in the OpenTelemetry format, an extra `buildkite.build.stage` span is added for each period that the build is in the `running`, `scheduled`, `canceling`, or `failing` state. The `buildkite.build.stage` span also includes an attribute that indicates how many times the build has been resumed. When automatic finalization resolves a blocked build as passed or failed, the suppressed notification flow does not send a final trace update from the OpenTelemetry notification service.
+> Builds in Buildkite Pipelines can resume before reaching their [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime), for example, when you unblock a block step or retry a failed job. An extra `buildkite.build.stage` span represents each period when the build is `running`, `scheduled`, `canceling`, or `failing`. A span attribute records how many times the build has resumed. When an overdue blocked build is marked as passed or failed, the OpenTelemetry notification service does not send a final trace update.
 
 The following attributes are included in OpenTelemetry traces from the Buildkite notification service:
 

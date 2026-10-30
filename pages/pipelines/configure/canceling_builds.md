@@ -2,13 +2,13 @@
 
 Buildkite Pipelines provides several ways to cancel builds and jobs, either automatically or manually.
 
-## Automatic build finalization
+## Maximum build lifetime
 
-Buildkite Pipelines automatically finalizes builds that reach their maximum lifetime. The lifetime is calculated from the root build's `created_at` timestamp and the Buildkite organization's current quota. The root build's maximum lifetime prevents retries, unblocks, pipeline uploads, and triggered-build rebuilds across synchronous and asynchronous trigger descendants as soon as it is reached. Visible finalization runs asynchronously in an hourly scan.
+Buildkite Pipelines scans hourly for builds that have reached their maximum lifetime. Scheduled, running, and failing builds enter cancellation, as do blocked builds whose blocked state is running. These builds become `canceled` once cancellation completes, with the `maximum_lifetime_reached` reason.
 
-Automatic finalization differs from manual cancellation and **Cancel Intermediate Builds**. Builds in the `scheduled`, `running`, or `failing` state, and blocked builds with a running blocked state, are canceled with the `maximum_lifetime_reached` reason. Blocked builds with no resolved blocked state or a passed blocked state finish as passed. Blocked builds with a failed blocked state finish as failed, so these blocked outcomes are not cancellations. Builds already in a terminal state do not change.
+Other blocked builds finish as passed or failed rather than being canceled. Builds already in a terminal state do not change.
 
-See [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization) for the full lifecycle behavior, final outcomes, and operations allowed after a build reaches its maximum lifetime.
+See [Maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime) for deadlines, blocked-build outcomes, and retry, unblock, and rebuild restrictions.
 
 ## Cancel running intermediate builds
 

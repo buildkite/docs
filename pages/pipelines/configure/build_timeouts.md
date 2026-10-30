@@ -7,7 +7,7 @@ You can set timeouts on your builds through:
 - Command step timeouts for running jobs
 - Scheduled job expiration for jobs yet to be picked up
 
-These controls are separate from [automatic build finalization](/docs/pipelines/configure/automatic-build-finalization). Maximum build lifetime limits how long a build can remain active or mutable. It does not cap a configured command timeout to the build's remaining lifetime. Scheduled job expiration also remains a separate control.
+These controls are separate from [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime), which restricts retries, unblocks, and pipeline uploads after a build's deadline. The lifetime does not reduce a command timeout to the time remaining before that deadline.
 
 Organization-level timeouts can be set in your organization's [**Pipeline Settings**](https://buildkite.com/organizations/~/pipeline-settings):
 

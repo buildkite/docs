@@ -67,9 +67,9 @@ These types of notifications are available at the following levels.
   </tr>
 </table>
 
-Builds canceled after reaching their [maximum lifetime](/docs/pipelines/configure/automatic-build-finalization) follow the normal notification flow, including configured webhooks, Slack messages, emails, provider statuses and checks, and notification-service updates. These builds have the `canceled` state and the `maximum_lifetime_reached` cancellation reason.
+Builds canceled after reaching their [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime) follow the normal notification flow, including configured webhooks, Slack messages, emails, provider statuses and checks, and notification-service updates. These builds have the `canceled` state and the `maximum_lifetime_reached` cancellation reason.
 
-Automatic finalization handles blocked builds differently. A blocked build with no outcome or a passed outcome is finalized as passed. A blocked build with a failed outcome is finalized as failed. Buildkite Pipelines suppresses customer webhooks, Slack messages, emails, provider statuses and checks, and notification-service updates for these outcomes. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
+Overdue blocked builds can finish as passed or failed without being canceled. Buildkite Pipelines does not send customer notifications or notification-service updates for these transitions. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
 
 ## Conditional notifications
 

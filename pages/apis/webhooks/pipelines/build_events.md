@@ -88,9 +88,9 @@ Example request body for blocked build:
 > 📘 To determine if an EventBridge notification is blocked
 > However, to determine if an EventBridge notification is blocked, look for <code>"state": "blocked". </code>, like in this <a href="/docs/pipelines/integrations/observability/amazon-eventbridge#events-build-blocked">sample Eventbridge request</a>.
 
-## Maximum build lifetime and finalization
+## Maximum build lifetime
 
-A build canceled after reaching its [maximum lifetime](/docs/pipelines/configure/automatic-build-finalization) follows the normal notification flow. The `build.finished` webhook contains a build with `"state": "canceled"` and `"cancel_reason": "maximum_lifetime_reached"`.
+A build canceled after reaching its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime) follows the normal notification flow. The `build.finished` webhook contains a build with `"state": "canceled"` and `"cancel_reason": "maximum_lifetime_reached"`.
 
 ```json
 {
@@ -102,7 +102,7 @@ A build canceled after reaching its [maximum lifetime](/docs/pipelines/configure
 }
 ```
 
-When automatic finalization resolves a blocked build as passed or failed, Buildkite Pipelines does not send customer webhooks. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
+When Buildkite Pipelines marks an overdue blocked build as passed or failed, it does not send customer webhooks. Internal build-finished events, the Buildkite interface, metrics, and trigger propagation still receive the final state.
 
 ## Trigger steps in build events
 

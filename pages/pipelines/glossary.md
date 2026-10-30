@@ -54,9 +54,9 @@ A build is a single run of a pipeline. You can trigger a build in various ways, 
 
 ## Maximum build lifetime
 
-The maximum build lifetime limits how long a build can remain active or mutable. When a build reaches its maximum lifetime, Buildkite Pipelines prevents operations that add or reopen work and automatically finalizes the build based on its current state.
+The maximum build lifetime limits how long you can retry jobs, unblock steps, or upload steps to a build. Buildkite Pipelines processes overdue builds in the background, canceling them or marking them as passed or failed according to their state.
 
-To learn more, see [Automatic build finalization](/docs/pipelines/configure/automatic-build-finalization).
+To learn more, see [Maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime).
 
 ## Build matrix
 
