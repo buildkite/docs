@@ -2,7 +2,7 @@
 
 Buildkite Pipelines limits how long you can retry jobs, unblock steps, or upload steps to a build. Overdue builds are processed in the background. Depending on their state, Buildkite Pipelines cancels them or marks them as passed or failed.
 
-The default maximum build lifetime is 30 days. The effective [Maximum build lifetime service quota](/docs/platform/limits#pipelines-limits) for your organization can differ from this default.
+The [default maximum build lifetime](/docs/platform/limits#pipelines-limits) is 30 days. Your organization's limit can be lower. This limit is not shown on the **Service Quotas** page. To check a build's deadline, see [API behavior](#api-behavior).
 
 Maximum build lifetime is separate from [command job timeouts](/docs/pipelines/configure/build-timeouts) and [build retention](/docs/pipelines/configure/build-retention). The lifetime includes time spent waiting, even when no command job runs. It does not set a command job's timeout or delete build data.
 
@@ -27,20 +27,20 @@ Rebuilding a triggered build retries its parent's trigger job. Both the triggere
 
 An asynchronous build can still be within its maximum lifetime when its parent reaches its deadline. Buildkite Pipelines rejects rebuilding it in that case.
 
-Existing jobs can still become runnable, acquire agents, or create triggered builds before background processing cancels the build. The deadline does not immediately stop work already in the build.
+Existing jobs can still become runnable or acquire agents before background processing cancels the build. The deadline does not immediately stop work already in the build. However, creating a synchronous child after the parent's deadline is rejected because the child inherits that expired deadline. Asynchronous children receive a fresh deadline and can still be created.
 
 ## How maximum build lifetime is calculated
 
-For a root build, Buildkite Pipelines adds the organization's Maximum build lifetime quota to the build's `created_at` timestamp. The quota value is taken at creation time. Buildkite Pipelines stores the deadline as `max_lifetime_at`.
+For a root build, Buildkite Pipelines adds the organization's maximum build lifetime limit to the build's `created_at` timestamp. The limit is taken at creation time. Buildkite Pipelines stores the deadline as `max_lifetime_at`.
 
-Changing the quota affects newly created root and asynchronous builds. It does not change deadlines already stored on existing builds.
+Changes to the organization's limit affect newly created root and asynchronous builds. They do not change deadlines already stored on existing builds.
 
 ### Triggered builds
 
 Builds created by [trigger steps](/docs/pipelines/configure/step-types/trigger-step) receive deadlines according to the trigger type:
 
-- A synchronous child inherits its parent's stored deadline. Creating the child does not start a new maximum-lifetime window, even if the quota has changed.
-- An asynchronous child receives a fresh deadline based on its own creation time and the organization's quota at that time. Synchronous children of that asynchronous build inherit its deadline, not the original root build's deadline.
+- A synchronous child inherits its parent's stored deadline. Creating the child does not start a new maximum-lifetime window, even if the organization's limit has changed.
+- An asynchronous child receives a fresh deadline based on its own creation time and the organization's limit at that time. Synchronous children of that asynchronous build inherit its deadline, not the original root build's deadline.
 
 ## What happens to overdue builds
 
@@ -69,6 +69,14 @@ Marking a blocked build as passed or failed does not approve its block or run do
 `maximum_lifetime_reached` is a cancellation reason, not a build state. Builds canceled for this reason appear as **Canceled after reaching its maximum lifetime** in the Buildkite interface.
 
 ## API behavior
+
+To check a build's deadline, use the [Get a build REST API endpoint](/docs/apis/rest-api/builds#get-a-build) and read the `max_lifetime_at` timestamp. This field is returned only when maximum build lifetime enforcement is enabled for your organization. For example, this response excerpt shows a deadline of 12:00 UTC on January 31, 2026:
+
+```json
+{
+  "max_lifetime_at": "2026-01-31T12:00:00.000Z"
+}
+```
 
 Builds canceled after reaching their maximum lifetime return `"state": "canceled"` and `"cancel_reason": "maximum_lifetime_reached"` from the [REST API](/docs/apis/rest-api/builds). The GraphQL API exposes the same reason through `Build.cancelReason`.
 

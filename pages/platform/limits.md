@@ -61,6 +61,7 @@ Service limit type | Description | Default limit
 Jobs per build | The maximum number of jobs that can be created in a single pipeline build (including job retries). | 4,000 jobs
 Jobs created per pipeline upload | The maximum number of jobs that can be created in a single pipeline upload. | 500 jobs
 Job timeout | The maximum time before a running job will time out. | 4 hours on the Free plan. Unlimited on Pro and Enterprise plans
+Maximum build lifetime | The number of days before retries, unblocks, and pipeline uploads are rejected for a new root or asynchronous build. Synchronous children inherit their parent's deadline. This limit is not shown on the **Service Quotas** page. See [Maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime) for how to check a build's deadline. | 30 days
 Pipeline uploads per build | The maximum number of pipeline uploads that can be performed in a single build. | 500 pipeline uploads
 Triggers per pipeline | The maximum number of webhook triggers per pipeline. | 10
 Trigger build depth per pipeline | The maximum depth of a chain of trigger builds. | 10 builds

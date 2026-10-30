@@ -81,6 +81,10 @@ Note that some API request types on this page, especially those involving only a
     <td>When the build was created</td>
   </tr>
   <tr>
+    <th><code>max_lifetime_at</code></th>
+    <td>The timestamp when the build reaches its <a href="/docs/pipelines/configure/maximum-build-lifetime">maximum lifetime</a>. Returned only when maximum build lifetime enforcement is enabled for the organization</td>
+  </tr>
+  <tr>
     <th><code>scheduled_at</code></th>
     <td>When the build was scheduled</td>
   </tr>
