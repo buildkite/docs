@@ -1218,7 +1218,7 @@ Error responses:
 
 Creates a new build that copies the commit, branch, message, environment variables, and pull request data from the original build. A rebuild does not fetch the current state from the source control provider. Anything captured on the original build, including pull request labels, draft state, and base branch, is replayed on the new build. To run a build against the current state of a pull request or branch, use [Create a build](#create-a-build) instead.
 
-You can rebuild a root build after it reaches its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime). Rebuilding a triggered build requires both that build and its parent to be within their maximum lifetimes, because the rebuild retries the parent's trigger job. This also applies to asynchronous triggered builds.
+You can rebuild a root build after it reaches its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime). Rebuilding a triggered build before its parent's deadline retries the parent's trigger job. At or after the parent's deadline, both synchronous and asynchronous rebuilds create independent root builds with fresh lifetimes. The new build retains `rebuilt_from` but has no `triggered_from` relationship. The parent and its trigger job remain unchanged.
 
 Returns the newly created build.
 

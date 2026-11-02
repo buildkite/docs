@@ -4,7 +4,9 @@ A _trigger_ step creates a build on another pipeline.
 
 You can use trigger steps to separate your test and deploy pipelines, or to create build dependencies between pipelines.
 
-Synchronous triggered builds inherit their parent's stored [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime) deadline. Asynchronous triggered builds receive a fresh deadline based on their own creation time and the organization's quota. After the deadline, Buildkite Pipelines rejects retries, unblocks, and pipeline uploads. Rebuilding a triggered build also requires its parent to be within its maximum lifetime, because the rebuild retries the parent's trigger job.
+Synchronous triggered builds inherit their parent's stored [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime) deadline. Asynchronous triggered builds receive a fresh deadline based on their own creation time and the organization's quota. After the deadline, Buildkite Pipelines rejects retries, unblocks, and pipeline uploads.
+
+Before the parent's deadline, rebuilding a triggered build retries the parent's trigger job. At or after that deadline, rebuilding either a synchronous or asynchronous child creates an independent root build with a fresh lifetime. The rebuild does not change the parent or its trigger job. See [rebuild restrictions](/docs/pipelines/configure/maximum-build-lifetime#retry-unblock-and-rebuild-restrictions) for details.
 
 A trigger step can be defined in your pipeline settings, or in your [pipeline.yml](/docs/pipelines/configure/defining-steps) file, by setting the `trigger` attribute to the [slug of the pipeline you want to trigger](#trigger).
 

@@ -20,12 +20,14 @@ A _root build_ is a build that was not created by a trigger step.
 | Unblock a block or input step | Rejected |
 | Upload more pipeline steps | Rejected |
 | Rebuild a root build | Allowed. The rebuild creates a new root build with a new maximum lifetime |
-| Rebuild a triggered build | Rejected, including asynchronous builds |
+| Rebuild a triggered build | Allowed. At or after the parent's deadline, the rebuild creates an independent root build with a new maximum lifetime |
 {: class="two-column"}
 
-Rebuilding a triggered build retries its parent's trigger job. Both the triggered build and the parent must be within their maximum lifetimes.
+Before the parent's deadline, rebuilding a triggered build retries the parent's trigger job. A synchronous rebuild inherits the parent's stored deadline. An asynchronous rebuild receives a fresh deadline based on its creation time and the organization's limit.
 
-An asynchronous build can still be within its maximum lifetime when its parent reaches its deadline. Buildkite Pipelines rejects rebuilding it in that case.
+At or after the parent's deadline, both synchronous and asynchronous rebuilds become independent root builds. The parent and its trigger job remain unchanged. The new build retains the original build's configuration, commit, branch, tag, message, initial metadata, and custom environment variables. Its `rebuilt_from` field identifies the original build, but it has no `triggered_from` relationship and does not update the parent's status or trigger-job retry chain.
+
+For an independent rebuild, `BUILDKITE_TRIGGERED_FROM_BUILD_ID`, `BUILDKITE_TRIGGERED_FROM_BUILD_NUMBER`, and `BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG` are empty strings. `BUILDKITE_TRIGGERED_FROM_BUILD_JOB_ID` is absent. The `BUILDKITE_REBUILT_FROM_*` variables still identify the original build.
 
 Existing jobs can still become runnable or acquire agents before background processing cancels the build. The deadline does not immediately stop work already in the build. However, creating a synchronous child after the parent's deadline is rejected because the child inherits that expired deadline. Asynchronous children receive a fresh deadline and can still be created.
 
