@@ -289,6 +289,10 @@ Jobs are the individual units of work within a build.
     <th><code>triggered_build</code></th>
     <td>For <code>trigger</code> jobs, an object with details of the build that was triggered, containing <code>id</code>, <code>number</code>, <code>url</code>, and <code>web_url</code>. Returns <code>null</code> if the build has not yet been created.</td>
   </tr>
+  <tr>
+    <th><code>trigger_failed_reason</code></th>
+    <td>For <code>trigger</code> jobs, the free-text reason the triggered build could not be created (for example, <code>Pipeline "deploy" does not exist</code>). Returns <code>null</code> if no reason was recorded, including when the triggered build was created but later failed.</td>
+  </tr>
 </tbody>
 </table>
 
@@ -743,7 +747,7 @@ Unlike [build states](/docs/pipelines/configure/notify#build-states) for notific
 
 When a job belongs to a [group step](/docs/pipelines/configure/step-types/group-step), the job object includes a `group_key` field. The value corresponds to the group step's `key` attribute, allowing you to identify which jobs belong to which logical groups in your pipeline.
 
-When a job is a [trigger step](/docs/pipelines/configure/step-types/trigger-step), the job object includes `async` and `triggered_build` fields. `triggered_build` contains the `id`, `number`, `url`, and `web_url` of the build that was triggered, or `null` if the build has not yet been created.
+When a job is a [trigger step](/docs/pipelines/configure/step-types/trigger-step), the job object includes `async`, `triggered_build`, and `trigger_failed_reason` fields. `triggered_build` contains the `id`, `number`, `url`, and `web_url` of the build that was triggered, or `null` if the build has not yet been created. `trigger_failed_reason` contains the free-text reason the build could not be created, or `null` if no reason was recorded, including when the triggered build was created but later failed.
 
 The `job_state_counts` field summarizes every job in the build by API state. Use it to confirm the complete set of job states without making a follow-up request for the build's jobs. `total` is the number of jobs counted. `states` maps each observed API state (for example, `passed`, `failed`, or `running`) to how many jobs are in that state.
 
@@ -769,7 +773,8 @@ The `job_state_counts` field summarizes every job in the build by API state. Use
     "number": 15,
     "url": "https://api.buildkite.com/v2/organizations/my-great-org/pipelines/deploy-pipeline/builds/15",
     "web_url": "https://buildkite.com/my-great-org/deploy-pipeline/builds/15"
-  }
+  },
+  "trigger_failed_reason": null
 }
 ```
 
