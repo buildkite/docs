@@ -6,7 +6,7 @@ An input step is functionally identical to a [block step](/docs/pipelines/config
 
 Input steps block your build from completing, but do not automatically block other steps from running unless they specifically depend upon it.
 
-After a build reaches its stored [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime) deadline, Buildkite Pipelines rejects attempts to complete its input steps. Overdue builds are processed in the background, so a build can still appear blocked after input is no longer accepted.
+After a build reaches its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime), Buildkite Pipelines rejects attempts to complete its input steps. Overdue builds are processed in the background, so a build can still appear blocked after input is no longer accepted.
 
 An input step can be defined in your pipeline settings, or in your [pipeline.yml](/docs/pipelines/configure/defining-steps) file.
 

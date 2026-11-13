@@ -609,10 +609,6 @@ Error responses:
     <td><code>{ "message": "This job can't be retried because the build has reached its maximum lifetime" }</code></td>
   </tr>
   <tr>
-    <th><code>400 Bad Request</code></th>
-    <td><code>{ "message": "This job can't be retried because the build's maximum lifetime could not be determined" }</code></td>
-  </tr>
-  <tr>
     <th><code>422 Unprocessable Entity</code></th>
     <td><code>{ "message": "Jobs from canceled builds cannot be retried" }</code></td>
   </tr>
@@ -793,10 +789,6 @@ Error responses:
   <tr>
     <th><code>400 Bad Request</code></th>
     <td><code>{ "message": "This job can't be unblocked because the build has reached its maximum lifetime" }</code></td>
-  </tr>
-  <tr>
-    <th><code>400 Bad Request</code></th>
-    <td><code>{ "message": "This job can't be unblocked because the build's maximum lifetime could not be determined" }</code></td>
   </tr>
   <tr>
     <th><code>422 Unprocessable Entity</code></th>

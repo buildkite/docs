@@ -159,7 +159,7 @@ Timestamp        | Description
 {: class="two-column"}
 
 > 📘 Builds with job retries
-> A build's `started_at` timestamp can be more recent than some of its job's `started_at` timestamps. Before the build reaches its maximum lifetime, this occurs when builds move from terminal states back to non-terminal states after failed jobs are retried. Buildkite Pipelines rejects retries after the root build reaches its maximum lifetime.
+> A build's `started_at` timestamp can be more recent than some of its jobs' `started_at` timestamps. Before the build reaches its maximum lifetime, this occurs when builds move from terminal states back to non-terminal states after failed jobs are retried. Buildkite Pipelines rejects retries after the build reaches its maximum lifetime.
 
 ## Job states
 

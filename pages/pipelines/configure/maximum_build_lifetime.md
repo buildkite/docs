@@ -1,14 +1,14 @@
 # Maximum build lifetime
 
-Buildkite Pipelines limits how long you can retry jobs, unblock steps, or upload steps to a build. Overdue builds are processed in the background. Depending on their state, Buildkite Pipelines cancels them or marks them as passed or failed.
+Buildkite Pipelines limits the lifetime of a build to [30 days by default](/docs/platform/limits#pipelines-limits). Once that time has passed, you cannot retry jobs, unblock steps, or upload steps to a build. Builds that remain in a non-terminal state past their maximum lifetime are either canceled or marked as passed or failed, depending on their state.
 
-The [default maximum build lifetime](/docs/platform/limits#pipelines-limits) is 30 days. Your organization's limit can be lower. This limit is not shown on the **Service Quotas** page. To check a build's deadline, see [API behavior](#api-behavior).
+To check a build's maximum lifetime, see [API behavior](#api-behavior). Your organization's limit can be lowered by contacting support.
 
 Maximum build lifetime is separate from [command job timeouts](/docs/pipelines/configure/build-timeouts) and [build retention](/docs/pipelines/configure/build-retention). The lifetime includes time spent waiting, even when no command job runs. It does not set a command job's timeout or delete build data.
 
 ## Retry, unblock, and rebuild restrictions
 
-These restrictions apply as soon as a build reaches its stored deadline, even if it still appears active or has already finished.
+These restrictions apply as soon as a build reaches its maximum lifetime, regardless of whether it still appears active or has already finished.
 
 A _root build_ is a build that was not created by a trigger step.
 
@@ -23,13 +23,13 @@ A _root build_ is a build that was not created by a trigger step.
 | Rebuild a triggered build | Allowed. At or after the parent's deadline, the rebuild creates an independent root build with a new maximum lifetime |
 {: class="two-column"}
 
-Before the parent's deadline, rebuilding a triggered build retries the parent's trigger job. A synchronous rebuild inherits the parent's stored deadline. An asynchronous rebuild receives a fresh deadline based on its creation time and the organization's limit.
+Before the parent's deadline, rebuilding a triggered build retries the parent's trigger job. Rebuilding a synchronous child creates a build that inherits the parent's deadline. Rebuilding an asynchronous child creates a build with a fresh deadline based on its creation time and the organization's limit.
 
-At or after the parent's deadline, both synchronous and asynchronous rebuilds become independent root builds. The parent and its trigger job remain unchanged. The new build retains the original build's configuration, commit, branch, tag, message, initial metadata, and custom environment variables. Its `rebuilt_from` field identifies the original build, but it has no `triggered_from` relationship and does not update the parent's status or trigger-job retry chain.
+At or after the parent's deadline, rebuilds of both synchronous and asynchronous builds become independent root builds. The parent and its trigger job remain unchanged. The new build retains the original build's configuration, commit, branch, tag, message, initial metadata, and custom environment variables. Its `rebuilt_from` field identifies the original build, but it has no `triggered_from` relationship and does not update the parent's status or trigger-job retry chain.
 
 For an independent rebuild, `BUILDKITE_TRIGGERED_FROM_BUILD_ID`, `BUILDKITE_TRIGGERED_FROM_BUILD_NUMBER`, and `BUILDKITE_TRIGGERED_FROM_BUILD_PIPELINE_SLUG` are empty strings. `BUILDKITE_TRIGGERED_FROM_BUILD_JOB_ID` is absent. The `BUILDKITE_REBUILT_FROM_*` variables still identify the original build.
 
-Existing jobs can still become runnable or acquire agents before background processing cancels the build. The deadline does not immediately stop work already in the build. However, creating a synchronous child after the parent's deadline is rejected because the child inherits that expired deadline. Asynchronous children receive a fresh deadline and can still be created.
+Existing jobs in a build past its maximum lifetime may still become runnable or acquire agents before background processing cancels the build. The deadline does not immediately stop work already in the build. However, creating a synchronous child build after the parent's deadline is rejected because the child inherits that expired deadline. Asynchronous children receive a fresh deadline and can still be created.
 
 ## How maximum build lifetime is calculated
 
@@ -46,9 +46,7 @@ Builds created by [trigger steps](/docs/pipelines/configure/step-types/trigger-s
 
 ## What happens to overdue builds
 
-Buildkite Pipelines scans hourly for overdue root and asynchronous builds, then processes them in the background. A build can appear active after its deadline. Use a [command timeout](/docs/pipelines/configure/build-timeouts#command-timeouts) when a job must stop within a specific period.
-
-The scan does not select synchronous children independently. Canceling a parent propagates cancellation to its unfinished synchronous children.
+Buildkite Pipelines scans hourly for overdue builds, then processes them in the background. A build can appear active after its deadline. Use a [command timeout](/docs/pipelines/configure/build-timeouts#command-timeouts) when a job must stop within a specific period.
 
 A blocked build has a separate _blocked state_ that records the outcome of its work while it waits for approval. Buildkite Pipelines uses this value to determine whether an overdue blocked build passes, fails, or enters cancellation.
 
@@ -72,7 +70,7 @@ Marking a blocked build as passed or failed does not approve its block or run do
 
 ## API behavior
 
-To check a build's deadline, use the [Get a build REST API endpoint](/docs/apis/rest-api/builds#get-a-build) and read the `max_lifetime_at` timestamp. This field is returned only when maximum build lifetime enforcement is enabled for your organization. For example, this response excerpt shows a deadline of 12:00 UTC on January 31, 2026:
+To check a build's deadline, use the [Get a build REST API endpoint](/docs/apis/rest-api/builds#get-a-build) and read the `max_lifetime_at` timestamp. For example, this response excerpt shows a deadline of 12:00 UTC on January 31, 2026:
 
 ```json
 {

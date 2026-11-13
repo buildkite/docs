@@ -94,13 +94,13 @@ Select a build to view its page, which shows the full list of jobs and other ste
 
 Selecting **Rebuild** creates a new build that copies the commit, branch, message, and environment variables from the original build.
 
-Rebuilding a root build creates a new root with a new [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime). Rebuilding a triggered build retries its parent's trigger job. Both the triggered build and its parent must be within their maximum lifetimes, including when the triggered build is asynchronous.
+Rebuilding a root build creates a new root with a new [maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime). Before the parent's deadline, rebuilding a triggered build retries the parent's trigger job. At or after that deadline, rebuilds of both synchronous and asynchronous builds create independent root builds with fresh lifetimes. The parent and its trigger job remain unchanged.
 
 A rebuild does not fetch anything new from the source control provider. Whatever was captured on the original build is replayed on the new one, including any environment variables set at the time and pull request data such as labels, draft state, and base branch. If any of that has changed in GitHub since the original build ran, the rebuild will not pick up the change.
 
 To run a build against the current state of a pull request or branch, create a new build instead. Push a commit, enable the relevant [GitHub webhook event triggers](/docs/pipelines/source-control/github#running-builds-on-pull-requests) on the pipeline, or use the [REST API](/docs/apis/rest-api/builds#create-a-build) with the values you want.
 
-To retry all failed jobs for a build, select **Retry failures**. This option only appears when the build is finished and there are eligible jobs to retry. Buildkite Pipelines rejects the retry after the root build reaches its maximum lifetime. Eligible jobs include command jobs in the failures tab, with the exception of those already waiting for automatic retries. If a pipeline build contains trigger steps, failed jobs in any of its triggered pipelines' builds are also included in the retry. Note that this does not apply to builds triggered by steps where the `async` attribute has been set to `true`.
+To retry all failed jobs for a build, select **Retry failures**. This option only appears when the build is finished and there are eligible jobs to retry. Buildkite Pipelines rejects the retry after the build reaches its maximum lifetime. Eligible jobs include command jobs in the failures tab, with the exception of those already waiting for automatic retries. If a pipeline build contains trigger steps, failed jobs in any of its triggered pipelines' builds are also included in the retry. Note that this does not apply to builds triggered by steps where the `async` attribute has been set to `true`.
 
 The button that's presented as the primary action on the build page depends on the build's state:
 
