@@ -4,9 +4,38 @@ keywords: OpenTelemetry, tracing, observability, Datadog, honeycomb, otlp
 
 # OpenTelemetry
 
-[OpenTelemetry](https://opentelemetry.io/) is an open standard for instrumenting, processing and collecting observability data.
+[OpenTelemetry](https://opentelemetry.io/) is an open standard for collecting and exporting telemetry. Choose a setup based on what you want to observe and where you want to see it. To export data to your own observability backend, use an endpoint that accepts the [OpenTelemetry Protocol (OTLP)](https://opentelemetry.io/docs/specs/otlp/).
 
-Buildkite supports sending [OpenTelemetry Traces](https://opentelemetry.io/docs/concepts/signals/traces/) directly from the Buildkite agent, and from the Buildkite dashboard, to your OTLP endpoint.
+| What you want to see | Sends data from | Sends data to | Setup |
+| --- | --- | --- | --- |
+| Build, step, and job lifecycle spans | Buildkite Pipelines control plane | Your OTLP endpoint | [OpenTelemetry tracing notification service](#opentelemetry-tracing-notification-service) |
+| Time spent in checkout, hooks, and commands | Buildkite agent | Your OTLP endpoint | [Agent tracing](#opentelemetry-tracing-from-buildkite-agent) |
+| Job output as OpenTelemetry log records | Buildkite agent | Your OTLP endpoint | [Agent job log export](/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs) |
+| Test results with traces for individual test executions | Instrumented test runner | Buildkite Test Engine | [Collecting tests with OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry) |
+{: class="responsive-table"}
+
+## Verify your first build trace
+
+Export both control-plane and agent spans to see whether a job spent time waiting to start or running on an agent. If you only need to measure job execution, you can configure agent tracing on its own.
+
+1. Set up the [notification service](#opentelemetry-tracing-notification-service-creating-a-new-service) and [agent tracing](#opentelemetry-tracing-from-buildkite-agent). Send both sets of spans to the same observability backend.
+1. Run a build with a command step on a pipeline and branch covered by the notification service. Wait for the build to finish.
+1. In your observability backend, find the `buildkite.build` span using the `buildkite.build.web_url` attribute. Expand the trace to find the `buildkite.job` span for your command job and the [agent spans](/docs/agent/self-hosted/monitoring-and-observability/tracing#using-opentelemetry-tracing-agent-job-spans) beneath it. The default service names are `buildkite` for control-plane spans and `buildkite-agent` for agent spans, so search across both services.
+1. Compare the job span duration with `buildkite.job.wait_time_ms`. For a command job, the span covers the time from start to finish, while the attribute measures the time from when the job became runnable to when it started. If the job was slow after it started, look at the agent's `checkout` and `command` spans to see where it spent that time.
+
+### Troubleshoot missing spans
+
+- **No control-plane spans:** Check that the service is enabled and its pipeline scope and branch filter match the build. The service sends spans as builds, jobs, and supported steps finish, not when they start. If available, check the [request log](#opentelemetry-tracing-notification-service-request-log) for delivery errors.
+- **No agent spans:** Check that tracing is enabled and the agent can reach its OTLP endpoint. For cluster-managed tracing, check the agent startup log for `Control-plane tracing configuration applied`. If the line includes `exporter=ignored`, a local OTLP endpoint or header setting takes precedence over the cluster exporter. Agents must register again to pick up cluster configuration changes.
+- **Agent spans appear in a separate trace:** Check that an enabled notification service covers the job's pipeline and branch. Buildkite Pipelines supplies the job's parent trace context only when a service matches.
+
+Check the endpoint and transport for the exporter that is missing spans:
+
+| Exporter | Transport | Endpoint |
+| --- | --- | --- |
+| Notification service | `http/protobuf` only | Enter the base URL in **Endpoint**. The service adds `/v1/traces`. The endpoint must be accessible from the internet. |
+| Manually configured agent | `grpc` by default, or `http/protobuf` | For HTTP, set `OTEL_EXPORTER_OTLP_ENDPOINT` to the base URL to append `/v1/traces` automatically, or set `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` to the full traces URL, including its path. The endpoint must be accessible from the agent. |
+{: class="responsive-table"}
 
 ## OpenTelemetry tracing notification service
 
@@ -45,6 +74,8 @@ OpenTelemetry traces from the Buildkite notification service follow a hierarchic
        └─ buildkite.step
           └─ buildkite.job
 ```
+
+The notification service exports step spans for command, group, and trigger steps. A job span requires both a start and finish timestamp, so a job canceled before it starts has no job span.
 
 > 📘 Build stages
 > Buildkite builds that have finished may be resumed at a later time, eg. by unblocking a `block` step, or manually retrying a failed job. To represent that in the OpenTelemetry format, we add an extra `buildkite.build.stage` span for each period of time that the build is in the `running`, `scheduled`, `canceling` or `failing` state. We also include a `buildkite.build.stage` span attribute to indicate how many times the build has been resumed.

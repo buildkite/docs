@@ -12,11 +12,11 @@ Once the Collector is up and running, start the Buildkite agent with:
 buildkite-agent start --opentelemetry-tracing
 ```
 
-This will enable OpenTelemetry tracing, and start sending traces to an OpenTelemetry Collector.
+This enables OpenTelemetry tracing and sends traces to an OpenTelemetry Collector.
 
-The Buildkite agent's OpenTelemetry implementation uses the OTLP gRPC exporter to export trace information. This means that there must be a Collector capable of ingesting OTLP gRPC traces accessible by the Buildkite agent. By default, the Buildkite agent exports trace information to `localhost:4317`. Set the `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable when starting the agent to use a different Collector endpoint.
+By default, the agent sends traces over OTLP gRPC to `localhost:4317`. To use a different endpoint, set `OTEL_EXPORTER_OTLP_ENDPOINT` when starting the agent. If your collector uses HTTP, set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf`. See [endpoint and transport troubleshooting](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace-troubleshoot-missing-spans) for the difference between the generic and traces-specific endpoint variables.
 
-Once traces are being sent, you can view the internal state of the collector by visiting the TraceZ debug interface:
+If your collector has the `zpages` extension enabled on the default port, you can inspect its internal traces at:
 
 `http://localhost:55679/debug/tracez`
 
@@ -24,14 +24,17 @@ This interface shows active and sampled spans and is helpful for troubleshooting
 
 <%= image "open-telemetry.png", size: "2202x444", alt: "Open telemetry dashboard with spans" %>
 
-> 📘 Note on OTLP protocol
-> The Buildkite agent defaults to the `grpc` transport for OpenTelemetry. Set the `OTEL_EXPORTER_OTLP_PROTOCOL` environment variable to `http/protobuf` to use HTTP instead.
-
 To set the OpenTelemetry service name, provide `--telemetry-service-name example-buildkite-agent`. The default service name is `buildkite-agent`.
 
-The agent automatically accepts trace context from the Buildkite control plane and propagates it through the agent's trace spans.
+When the Buildkite Pipelines control plane sends a job's trace context, the agent uses it to join the same trace. See [Verify your first build trace](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace) to view agent and control-plane spans together.
 
-Learn more about configuring the OpenTelemetry integration with Buildkite Pipelines from the [OpenTelemetry](/docs/pipelines/integrations/observability/opentelemetry) integrations page.
+### Agent job spans
+
+The top-level agent span for a job is named `organization/pipeline/step-key`, using the organization and pipeline slugs. If the step has no key, the span name uses the step label instead. If neither is set, the name ends in `/job`. Use `buildkite.job_id` to find the span for a specific job.
+
+Child spans cover phases such as `checkout`, `command`, and `artifacts`. For example, `checkout` includes checkout hooks, while its `repo-checkout` child isolates the agent's Git operations. The spans you see depend on what the job runs.
+
+Starting with Buildkite agent version [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0), you can inspect individual Git operations under `repo-checkout`. A long `git.fetch` span points to time spent fetching from the remote, while a long `git.mirror.lock_wait.update` span shows time spent waiting to lock a shared Git mirror for an update. See [Git checkout optimization](/docs/pipelines/best-practices/git-checkout-optimization#how-to-monitor-git-operations-opentelemetry-tracing) for more on diagnosing checkout performance.
 
 ### Pull request attributes
 
