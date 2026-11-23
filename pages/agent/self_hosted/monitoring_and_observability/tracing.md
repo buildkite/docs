@@ -32,9 +32,9 @@ When the Buildkite Pipelines control plane sends a job's trace context, the agen
 
 The top-level agent span for a job is named `organization/pipeline/step-key`, using the organization and pipeline slugs. If the step has no key, the span name uses the step label instead. If neither is set, the name ends in `/job`. Use `buildkite.job_id` to find the span for a specific job.
 
-Child spans cover phases such as `checkout`, `command`, and `artifacts`. For example, `checkout` includes checkout hooks, while its `repo-checkout` child isolates the agent's Git operations. The spans you see depend on what the job runs.
+Child spans cover phases such as `checkout`, `command`, and `artifacts`. For example, `checkout` includes checkout hooks. Its `repo-checkout` child isolates the agent's Git operations. The spans you see depend on what the job runs.
 
-Starting with Buildkite agent version [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0), you can inspect individual Git operations under `repo-checkout`. A long `git.fetch` span points to time spent fetching from the remote, while a long `git.mirror.lock_wait.update` span shows time spent waiting to lock a shared Git mirror for an update. See [Git checkout optimization](/docs/pipelines/best-practices/git-checkout-optimization#how-to-monitor-git-operations-opentelemetry-tracing) for more on diagnosing checkout performance.
+Starting with Buildkite agent version [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0), you can inspect individual Git operations under `repo-checkout`. A long `git.fetch` span points to time spent fetching from the remote. A long `git.mirror.lock_wait.update` span shows time spent waiting to lock a shared Git mirror for an update. See [Git checkout optimization](/docs/pipelines/best-practices/git-checkout-optimization#how-to-monitor-git-operations-opentelemetry-tracing) for more on diagnosing checkout performance.
 
 ### Pull request attributes
 
