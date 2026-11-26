@@ -273,7 +273,11 @@ export function initPageCopyDropdown() {
   }
 
   function buildAIServiceUrl(action) {
-    const markdownUrl = buildProductionMarkdownUrl();
+    const origin =
+      window.location.hostname === "localhost"
+        ? PRODUCTION_BASE_URL
+        : window.location.origin;
+    const markdownUrl = origin + buildMarkdownUrl();
 
     switch (action) {
       case "open-chatgpt":
@@ -303,16 +307,6 @@ export function initPageCopyDropdown() {
       url.searchParams.set(config.queryParam, prompt);
     }
     return url.toString();
-  }
-
-  function buildProductionMarkdownUrl() {
-    const currentUrl = window.location.href;
-    const productionUrl = currentUrl.replace(
-      /https?:\/\/localhost:\d+/,
-      PRODUCTION_BASE_URL,
-    );
-    const cleanUrl = productionUrl.replace(/\/$/, "");
-    return cleanUrl + ".md";
   }
 
   // Return cleanup function

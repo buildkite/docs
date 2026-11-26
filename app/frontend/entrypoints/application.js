@@ -1,6 +1,7 @@
 import * as Turbo from "@hotwired/turbo";
 import { bindToggles, preserveScroll } from "../components/nav";
 import { initToc } from "../components/toc";
+import { initSectionLinks } from "../components/sectionLinks";
 import { attachCopyToClipboardButton } from "../components/copyToClipboardButton";
 import { themeToggle } from "../components/themeToggle";
 import { initPageCopyDropdown } from "../components/pageCopyDropdown";
@@ -89,6 +90,8 @@ function render() {
   if (checklistCleanup) cleanupFunctions.push(checklistCleanup);
   const animationsCleanup = initAnimations();
   if (animationsCleanup) cleanupFunctions.push(animationsCleanup);
+  const sectionLinksCleanup = initSectionLinks();
+  if (sectionLinksCleanup) cleanupFunctions.push(sectionLinksCleanup);
   initToc();
   attachCopyToClipboardButton("pre.highlight");
   themeToggle();
