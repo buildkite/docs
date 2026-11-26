@@ -6,13 +6,17 @@ Distributed tracing with [OpenTelemetry](https://opentelemetry.io/) lets you gai
 
 Before starting the Buildkite agent, install and configure an OpenTelemetry Collector. Learn more about this from OpenTelemetry's [Install the Collector](https://opentelemetry.io/docs/collector/installation/) page of their documentation.
 
-Once the Collector is up and running, start the Buildkite agent with:
+Once the Collector is running, start the Buildkite agent with the command for your version. For v4:
 
 ```bash
 buildkite-agent start --opentelemetry-tracing
 ```
 
-This enables OpenTelemetry tracing and sends traces to an OpenTelemetry Collector.
+For v3:
+
+```bash
+buildkite-agent start --tracing-backend=opentelemetry
+```
 
 By default, the agent sends traces over OTLP gRPC to `localhost:4317`. To use a different endpoint, set `OTEL_EXPORTER_OTLP_ENDPOINT` when starting the agent. If your collector uses HTTP, set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf`. See [endpoint and transport troubleshooting](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace-troubleshoot-missing-spans) for the difference between the generic and traces-specific endpoint variables.
 
@@ -24,9 +28,9 @@ This interface shows active and sampled spans and is helpful for troubleshooting
 
 <%= image "open-telemetry.png", size: "2202x444", alt: "Open telemetry dashboard with spans" %>
 
-To set the OpenTelemetry service name, provide `--telemetry-service-name example-buildkite-agent`. The default service name is `buildkite-agent`.
+The default OpenTelemetry service name is `buildkite-agent`. To change it, use `--telemetry-service-name` on v4 or `--tracing-service-name` on v3.
 
-When the Buildkite Pipelines control plane sends a job's trace context, the agent uses it to join the same trace. See [Verify your first build trace](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace) to view agent and control-plane spans together.
+When the Buildkite Pipelines control plane sends a job's trace context, v4 agents use it to join the same trace. For manually configured v3 agents, also pass `--tracing-propagate-traceparent`. See [Verify your first build trace](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace) to view agent and control-plane spans together.
 
 ### Agent job spans
 
@@ -34,7 +38,7 @@ The top-level agent span for a job is named `organization/pipeline/step-key`, us
 
 Child spans cover phases such as `checkout`, `command`, and `artifacts`. For example, `checkout` includes checkout hooks. Its `repo-checkout` child isolates the agent's Git operations. The spans you see depend on what the job runs.
 
-Starting with Buildkite agent version [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0), you can inspect individual Git operations under `repo-checkout`. A long `git.fetch` span points to time spent fetching from the remote. A long `git.mirror.lock_wait.update` span shows time spent waiting to lock a shared Git mirror for an update. See [Git checkout optimization](/docs/pipelines/best-practices/git-checkout-optimization#how-to-monitor-git-operations-opentelemetry-tracing) for more on diagnosing checkout performance.
+Starting with Buildkite agent version [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0), you can inspect individual Git operations under `repo-checkout`. The `git.fetch` span measures the fetch operation, including retries. The `git.mirror.lock_wait.update` span measures time spent waiting to lock a shared Git mirror for an update. See [Git checkout optimization](/docs/pipelines/best-practices/git-checkout-optimization#how-to-monitor-git-operations-opentelemetry-tracing) for more on diagnosing checkout performance.
 
 ### Pull request attributes
 
@@ -62,12 +66,9 @@ To continue the trace in your build script, configure your tracing library to ex
 
 ### Sending OpenTelemetry traces to Honeycomb
 
-To send traces to [Honeycomb](https://www.honeycomb.io/), enable OpenTelemetry tracing and set the following environment variables. Replace the API token in `OTEL_EXPORTER_OTLP_HEADERS` with the token provided by Honeycomb.
+To send traces to [Honeycomb](https://www.honeycomb.io/), set the following environment variables before starting the agent with tracing enabled. Replace the API token in `OTEL_EXPORTER_OTLP_HEADERS` with the token provided by Honeycomb.
 
 ```bash
-export BUILDKITE_OPENTELEMETRY_TRACING="true"
-# service name is configurable
-export BUILDKITE_TELEMETRY_SERVICE_NAME="buildkite-agent"
 # use the gRPC transport
 export OTEL_EXPORTER_OTLP_PROTOCOL="grpc"
 # the gRPC transport requires a port to be specified in the URL
@@ -84,7 +85,7 @@ Exported records reuse the OTLP exporter configuration that the agent already re
 
 ### Enabling job log export
 
-Job log export is independent of tracing, so you can turn it on with or without `--opentelemetry-tracing`. Start the agent with the `--job-logs-otlp` flag:
+Job log export is independent of tracing. Start the agent with the `--job-logs-otlp` flag:
 
 ```bash
 buildkite-agent start --job-logs-otlp
