@@ -4,35 +4,48 @@ toc: false
 
 # Waterfall view
 
-Waterfall view allows you to see build data as a waterfall chart, providing enhanced visibility into your build's job processes, durations and dependencies.
+The Waterfall view shows a build timeline, including job durations and step dependencies. Open a build and select the **Waterfall** tab. This tab is also available on the classic build page.
 
-To access waterfall view:
+<%= image "waterfall-redesigned.png", width: 3760/2, height: 1870/2, alt: "Waterfall timeline showing a wait step, trigger steps, grouped jobs, concurrency limits, and approval steps" %>
 
-1. Navigate to any build page.
-1. Select **View**.
-1. Select **Waterfall** from the dropdown menu.
+## Read the timeline
 
-<%= image "waterfall-view.png", alt: "Image of an example waterfall chart" %>
+The timeline includes running, completed, and canceled jobs, as well as block, input, and wait steps. A row without timing data has no bar.
 
-Waterfall view only displays data for finished steps. If a finished step has jobs that are canceled, timed out, expired or skipped, the row will render as blank for those jobs. Wait, block, and input steps are not included in the chart.
+Job bars show time spent in each phase. In the light theme, the sections are:
 
-Most rows will show bars with three colored sections:
+1. Light gray: time the job spent waiting for an agent to be assigned.
+1. Orange: time elapsed from agent assignment until the agent started running the job.
+1. Green, red, orange, or darker gray: time the agent spent running the job. Green indicates a passed job, red a failed job, orange a running job, and darker gray a canceled job.
 
-1. Gray: time the job spent waiting for an agent to be assigned.
-1. Yellow: time elapsed since the agent was assigned, up until the time the agent started running the job.
-1. Green or Red: time the agent spent running the job. Displayed as green for a **passed** job or red for a **failed** job.
+A dashed line before a job bar shows time spent limited, such as waiting for a concurrency group or platform limit. Hover over the line or bar to see the duration of each phase. Waiting and dispatching times under one second are shown in fractions of a second.
 
-You can hover over a bar to view these durations. Time is rounded to the nearest second.
+<%= image "waterfall-timing-hovercard.png", width: 512/2, height: 290/2, alt: "Job hovercard showing waiting, dispatching, running, and dependency details" %>
 
-<%= image "waterfall-view-popover.png", alt: "Image of a waterfall popover, displaying the job's waiting, dispatching and running durations" %>
+Hover over a step label or timing bar to see its incoming dependencies.
 
-Group, matrix and parallel steps are shown with nested rows underneath a 'parent' row. A parent row displays a solid bar representing the total duration of its child rows. The bar is green if all child rows passed, and red if any of them failed.
+## Read step types
 
-<%= image "waterfall-view-parent-row.png", alt: "Image showing an example of a parent row and its children in a waterfall chart" %>
+The timeline represents each step type differently:
 
-> 📘 Build size limits
-> Waterfall view is available for builds with up to 3,000 jobs and up to 1,800 steps. Builds that exceed either limit will not render the waterfall chart.
+- [Command steps](/docs/pipelines/configure/step-types/command-step): Job bars show waiting, dispatching, and running time. A command step can also upload a pipeline.
+- [Wait steps](/docs/pipelines/configure/step-types/wait-step): A diamond marks when the wait step was released, rather than showing a duration bar.
+- [Block](/docs/pipelines/configure/step-types/block-step) and [input steps](/docs/pipelines/configure/step-types/input-step): A bar shows time waiting for input. Hover over it to see the duration and, if available, who unblocked it.
+- [Trigger steps](/docs/pipelines/configure/step-types/trigger-step): A synchronous trigger waits for the triggered build to finish. An asynchronous trigger continues once the build starts. Hover over the bar to see the active or triggering time.
+- [Group steps](/docs/pipelines/configure/step-types/group-step): A parent row summarizes its nested steps. Parallel and matrix command steps also have parent rows that summarize their jobs.
 
-> 📘 Build time discrepancies in the waterfall view
-> Although canceled jobs appear as a blank line in the waterfall view, their duration still contributes to the total build time. For example, if a job ran for 20 minutes and was then canceled, that job will appear as a blank line in the waterfall view, but contributes 20 minutes to the total build time.
+## Expand grouped steps
 
+Group, parallel, and matrix steps have a parent row with nested rows for their steps or jobs. The parent bar starts when the earliest child becomes runnable or an input step is created. It ends when the last child finishes. If a child is unfinished, the bar extends to the current time. Its color reflects the parent step's state. A limited period is shown as a dashed line before the bar.
+
+If a matrix step's label includes a matrix variable, the parent label shows the variable and each job label shows its resolved value.
+
+<%= image "waterfall-parent-rows.png", width: 3760/2, height: 880/2, alt: "Expanded groups with nested steps, parallel jobs, and matrix jobs" %>
+
+Expand a parent row to inspect its nested rows. Groups start collapsed. Select **Expand all groups** or **Collapse all groups**, or press `G` to toggle all group, parallel, and matrix rows.
+
+## Navigate the timeline
+
+Use the zoom controls to change the visible time range, or select **Fit whole build** to see the full timeline. Drag across the timeline to inspect another time range. Drag the divider beside the step labels to resize the label column.
+
+During a running build, **Follow mode** keeps the timeline on the latest activity. Select **Follow mode** or press `J` to toggle it.
