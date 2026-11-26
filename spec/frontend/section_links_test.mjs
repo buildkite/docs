@@ -9,6 +9,7 @@ test("scrolling updates shareable section links without adding a history entry",
       html { scroll-padding-top: 80px }
       h2, h3 { scroll-margin-top: 40px }
     </style>
+    <body id="top">
     <article class="Article">
       <h2 id="setup" class="Docs__heading"><a class="Docs__heading__anchor" href="#setup">Setup</a></h2>
       <h3 id="setup-options" class="Docs__heading"><a class="Docs__heading__anchor" href="#setup-options">Options</a></h3>
@@ -70,7 +71,7 @@ test("scrolling updates shareable section links without adding a history entry",
   await scroll(400);
   assert.equal(window.location.hash, "#setup");
   await scroll(0);
-  assert.equal(window.location.hash, "");
+  assert.equal(window.location.hash, "#top");
   assert.equal(window.location.search, "?source=example");
   assert.equal(window.history.length, 1);
   assert.deepEqual(window.history.state, {

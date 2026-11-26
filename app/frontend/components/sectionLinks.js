@@ -36,7 +36,8 @@ export function initSectionLinks() {
         atBottom || heading.getBoundingClientRect().top <= padding + margin + 1
       );
     });
-    const hash = link?.hash ?? "";
+    // Datadog RUM treats clearing a fragment as a route change, but ignores real anchors.
+    const hash = link?.hash ?? (currentHash ? "#top" : "");
 
     if (hash !== currentHash) {
       url.hash = hash;
