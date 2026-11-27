@@ -16,11 +16,13 @@ The Test Scheduler API provides endpoints for creating and managing a Test Pool:
 - Test Pools contain Entries, and each Entry has one or more Attempts.
 - Leases assign Attempts to Buildkite Pipelines jobs for execution.
 
-All endpoints on this page use the following base path:
+All endpoints on this page use the following default base path:
 
 ```text
 https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler
 ```
+
+A dedicated `test-scheduler.api.buildkite.com` hostname is planned and is not live yet. Continue using `api.buildkite.com` as the default hostname. See [Dedicated hostname](#endpoints-dedicated-hostname) for details.
 
 The Test Scheduler API provides these endpoints:
 
@@ -39,6 +41,28 @@ POST | `/pools/{pool.id}/leases/release` | [Release attempts](#release-attempts)
 GET | `/pools/{pool.id}/metrics` | [Get pool metrics](#get-pool-metrics)
 GET | `/pools/{pool.id}/jobs/{job.id}` | [Get job failure participation](#get-job-failure-participation)
 {: class="responsive-table"}
+
+### Dedicated hostname
+
+> 📘 Not live yet
+> The `test-scheduler.api.buildkite.com` hostname is not live yet. Continue sending all Test Scheduler API requests to `api.buildkite.com`. All runnable examples on this page use `api.buildkite.com`.
+
+A dedicated hostname for the Test Scheduler API is planned:
+
+```text
+https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler
+```
+
+The `api.buildkite.com` hostname remains the current default and will remain supported after `test-scheduler.api.buildkite.com` becomes available, with no forced cutover. Both hostnames serve the same pools and data.
+
+Once `test-scheduler.api.buildkite.com` is live, the dedicated hostname has the following behavior:
+
+- **Same endpoints and limits:** All Test Scheduler endpoints under `/v2/organizations/{org.slug}/test-scheduler` use the same HTTP methods, paths, request and response schemas, authentication, and [rate limits](#rate-limits) on both hostnames. Rate limits and quotas are shared across both hostnames.
+- **Test Scheduler paths only:** `test-scheduler.api.buildkite.com` serves only `/v2/organizations/{org.slug}/test-scheduler` paths. Other Buildkite REST API endpoints, including `/v2/analytics` endpoints, remain on `api.buildkite.com`. Test result ingestion endpoints remain on `analytics-api.buildkite.com` and `tests-otlp.buildkite.com`. Requests for other paths on `test-scheduler.api.buildkite.com` return `403 Forbidden` or `404 Not Found`.
+- **No cross-host redirects:** The Test Scheduler API does not redirect requests between `api.buildkite.com` and `test-scheduler.api.buildkite.com`.
+- **HTTPS only:** `test-scheduler.api.buildkite.com` accepts HTTPS only (TLS 1.2 or later with Server Name Indication) and does not redirect plain HTTP requests to HTTPS.
+- **Unchanged OIDC audience:** Continue requesting job OIDC tokens with the test suite URL (`https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`) as the audience. Do not set the OIDC token audience to `test-scheduler.api.buildkite.com`. A token requested for the test suite audience works on both hostnames.
+- **Outbound network access:** If your build environment restricts outbound traffic through a proxy or firewall allowlist, allow outbound HTTPS connections on port `443` to `test-scheduler.api.buildkite.com` before routing Test Scheduler requests to that hostname once it is live.
 
 ## Authentication
 
@@ -77,7 +101,7 @@ The OIDC token must:
 
 - Match the organization in the request URL, suite in the token audience, and pipeline and build in the request.
 - Identify the job that owns a lease through the `job_id` claim. Another job cannot heartbeat, complete, or release that lease.
-- Use the test suite URL as its audience: `https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`.
+- Use the test suite URL as its audience: `https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`. Do not use `test-scheduler.api.buildkite.com` as the audience once the [dedicated hostname](#endpoints-dedicated-hostname) is live.
 - Be permitted by the test suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) with the endpoints required scope, either `read_test_pool` or `write_test_pool`.
 - Include the `organization_id`, `pipeline_id`, and `build_id` claims. Lease endpoints and the job failure participation endpoint also require the `job_id` claim.
 
