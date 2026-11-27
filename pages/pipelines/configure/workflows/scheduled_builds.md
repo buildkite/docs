@@ -108,15 +108,15 @@ You can also use the offset + operator alongside a modulo value. For instance, a
 
 #### Validation rules
 
-A schedule interval must be either one of the [predefined intervals](#predefined-intervals) or a crontab expression that follows these rules:
+Buildkite Pipelines supports the [predefined intervals](#predefined-intervals) and the crontab syntax described on this page. The following rules apply when validating a schedule interval:
 
 - **Fields**: A crontab expression has five space-separated fields: minute, hour, day of month, month, and day of week. An optional sixth segment sets the time zone.
 - **Ranges**: Minute accepts `0`-`59`, hour accepts `0`-`23`, day of month accepts `1`-`31`, month accepts `1`-`12`, and day of week accepts `0`-`6` (Sunday to Saturday).
 - **Time zone**: The optional time zone segment accepts an IANA Time Zone name or a UTC offset. When it is omitted, the schedule runs in UTC.
-- **Minimum granularity**: Intervals shorter than 10 minutes are not accepted.
+- **Minimum granularity**: By default, selected minutes must be at least 10 minutes apart, including across the hour boundary. Only the minute field is checked for this rule. For example, `0,55 9 * * *` is rejected because the gap from `:55` to `:00` is five minutes, even though the hour field confines runs to a single hour each day.
 - **Rejected operators**: The `~` random-value operator, for example `0 ~ * * *`, is rejected.
 
-The accepted syntax is defined by the rules on this page. Buildkite Pipelines applies restrictions that a standard cron parser does not, such as the 10-minute minimum granularity. Validate expressions against the rules on this page rather than against a third-party cron parser.
+A third-party cron parser can help check expression syntax, but a successful parse does not guarantee that Buildkite Pipelines will accept the schedule. Buildkite Pipelines also applies the validation rules above.
 
 #### Validating schedule expressions
 
