@@ -46,7 +46,7 @@ Builds created by [trigger steps](/docs/pipelines/configure/step-types/trigger-s
 
 ## What happens to overdue builds
 
-Buildkite Pipelines scans hourly for overdue builds, then processes them in the background. A build can appear active after its deadline. Use a [command timeout](/docs/pipelines/configure/build-timeouts#command-timeouts) when a job must stop within a specific period.
+Buildkite Pipelines scans periodically for overdue builds, then processes them in the background. A build can appear active after its deadline. Use a [command timeout](/docs/pipelines/configure/build-timeouts#command-timeouts) when a job must stop within a specific period.
 
 A blocked build has a separate _blocked state_ that records the outcome of its work while it waits for approval. Buildkite Pipelines uses this value to determine whether an overdue blocked build passes, fails, or enters cancellation.
 

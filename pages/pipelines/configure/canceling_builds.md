@@ -4,7 +4,7 @@ Buildkite Pipelines provides several ways to cancel builds and jobs, either auto
 
 ## Maximum build lifetime
 
-Buildkite Pipelines scans hourly for builds that have reached their maximum lifetime. Scheduled, running, and failing builds enter cancellation, as do blocked builds whose blocked state is running. These builds become `canceled` once cancellation completes, with the `maximum_lifetime_reached` reason.
+Buildkite Pipelines scans periodically for builds that have reached their maximum lifetime. Scheduled, running, and failing builds enter cancellation, as do blocked builds whose blocked state is running. These builds become `canceled` once cancellation completes, with the `maximum_lifetime_reached` reason.
 
 Other blocked builds finish as passed or failed rather than being canceled. Builds already in a terminal state do not change.
 
