@@ -4,7 +4,7 @@ toc: false
 
 # Waterfall view
 
-The Waterfall view shows a build timeline, including job durations and step dependencies. Open a build and select the **Waterfall** tab. This tab is also available on the classic build page.
+The Waterfall view shows a build timeline, including job durations and step dependencies. Open a build and select the **Waterfall** tab.
 
 <%= image "waterfall-redesigned.png", width: 3760/2, height: 1870/2, alt: "Waterfall timeline showing a wait step, trigger steps, grouped jobs, concurrency limits, and approval steps" %>
 
