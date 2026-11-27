@@ -106,11 +106,21 @@ Modulo can only be used with the "day of week" field. For example, `0 0 * * 0` r
 
 You can also use the offset + operator alongside a modulo value. For instance, adding an offset of 1 to our previous example `0 0 * * 0%3+1` will create a schedule to run a build every third Sunday that is an odd calendar number. Modulo is calculated based on the time since 2019-01-01.
 
-For more information on how modulo works, see the official documentation of [Fugit](https://github.com/floraison/fugit?tab=readme-ov-file#the-modulo-extension), which is used for extending the POSIX cron syntax in Buildkite.
+#### Validation rules
 
-#### Unsupported syntax
+A schedule interval must be either one of the [predefined intervals](#predefined-intervals) or a crontab expression that follows these rules:
 
-The `~` random-value operator (for example, `0 ~ * * *`) is not supported in Buildkite Pipelines schedules and will be rejected at validation time.
+- **Fields**: A crontab expression has five space-separated fields: minute, hour, day of month, month, and day of week. An optional sixth segment sets the time zone.
+- **Ranges**: Minute accepts `0`-`59`, hour accepts `0`-`23`, day of month accepts `1`-`31`, month accepts `1`-`12`, and day of week accepts `0`-`6` (Sunday to Saturday).
+- **Time zone**: The optional time zone segment accepts an IANA Time Zone name or a UTC offset. When it is omitted, the schedule runs in UTC.
+- **Minimum granularity**: Intervals shorter than 10 minutes are not accepted.
+- **Rejected operators**: The `~` random-value operator, for example `0 ~ * * *`, is rejected.
+
+The accepted syntax is defined by the rules on this page. Buildkite Pipelines applies restrictions that a standard cron parser does not, such as the 10-minute minimum granularity. Validate expressions against the rules on this page rather than against a third-party cron parser.
+
+#### Validating schedule expressions
+
+To check a schedule expression as part of a CI workflow, submit it to the [pipeline schedules REST API](/docs/apis/rest-api/pipeline-schedules) or the [Buildkite GraphQL API](/docs/apis/graphql-api), then read the validation error returned for an invalid expression. This checks the expression against the same rules that Buildkite Pipelines applies when a schedule runs, which a local cron parser cannot guarantee.
 
 #### Examples
 
