@@ -3282,7 +3282,7 @@ A token used to connect an agent in cluster to Buildkite
 """
 type ClusterToken implements Node {
   """
-  Whether new registrations may use any queue in this cluster. Returns null until queue binding enforcement is enabled.
+  Whether new registrations may use any queue in this cluster.
   """
   allowAllQueues: Boolean
 
@@ -3293,8 +3293,7 @@ type ClusterToken implements Node {
   allowedIpAddresses: String
 
   """
-  ClusterQueue IDs allowed for new registrations. Empty with allowAllQueues
-  false denies all queues. Returns null until queue binding enforcement is enabled.
+  ClusterQueue IDs allowed for new registrations. Empty with allowAllQueues false denies all queues.
   """
   allowedQueueIds: [ID!]
   cluster: Cluster
@@ -3312,7 +3311,7 @@ type ClusterToken implements Node {
   id: ID!
 
   """
-  The stored Agent API permission allow list. Returns null when scoped token management is not enabled for the organization.
+  The stored Agent API permission allow list.
   """
   permissions: [String!]
 
