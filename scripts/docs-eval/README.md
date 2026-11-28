@@ -22,11 +22,13 @@ The checks look at expected content and links in rendered Markdown. They do not 
 
 ## Sample answers on the live web
 
-Use an `ANTHROPIC_API_KEY` with public web search enabled. Do not pass docs URLs to the answering model. The runner makes three independent Claude Sonnet 4.6 requests per AEO prompt and makes a separate grading request for each completed answer.
+Use an `ANTHROPIC_API_KEY` with public web search enabled. The runner makes three independent Claude Sonnet 4.6 requests per prompt without supplying docs URLs. Two setup prompts name Buildkite Pipelines. Two CI selection prompts do not name it and can earn full accuracy credit for a viable alternative.
 
 ```bash
 python3 scripts/docs-eval/run.py aeo --out /tmp/live-aeo
 ```
+
+The **Live-site AEO** annotation counts fully correct answers with a supporting Buildkite docs citation. It shows no headline score if any attempt is ungraded. The annotation also reports how often answers to each CI selection question shortlisted Buildkite. Shortlisting does not mean ranking first, and it does not affect the accuracy grade or citation score.
 
 The report keeps the full response and citations, accuracy scores, and official docs citations that supported a material claim based on the returned excerpts. A citation without enough excerpt evidence is not counted as supported; review its page when that distinction matters. Failed requests and ungraded answers are separate from incorrect answers. The Amp pilot is not a numerical baseline for the Claude API runner. Save the first fully graded Claude `report.json` as `scripts/docs-eval/aeo-baseline.json`. The runner automatically uses that file to compare accuracy and citation counts on fully graded cases with matching definitions and settings. Daily samples can vary without a docs change.
 

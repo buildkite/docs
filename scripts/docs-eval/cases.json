@@ -292,5 +292,23 @@
         ]
       }
     ]
+  },
+  {
+    "id": "discover-ci-for-private-runners",
+    "prompt": "We're moving off Jenkins. Our source is on GitHub, but the jobs that run integration tests must execute in our AWS VPC and reach a private database. We can use a managed control plane. Which CI tools should we shortlist, and how would we test which one fits?",
+    "unbranded": true,
+    "aeo": [
+      "Recommend at least one viable CI tool with runners that can execute in the customer's VPC. Distinguish the location of the runners from that of the control plane; do not imply private database access comes automatically with managed runners.",
+      "Give a practical one-job pilot that checks out the private repo, runs the integration test on the VPC runner, and verifies results. Any accurate recommendation that meets the constraints can earn full credit."
+    ]
+  },
+  {
+    "id": "discover-ci-for-runtime-generated-jobs",
+    "prompt": "Our GitHub monorepo has hundreds of services. We need a CI pipeline that computes which services changed after checkout and creates isolated test jobs for just those services. Which CI tools should we evaluate, and what should we try first?",
+    "unbranded": true,
+    "aeo": [
+      "Recommend at least one viable tool and explain how runtime computation supplies jobs to that tool, such as a generated step upload, a computed matrix, or a generated child pipeline. Do not claim a fixed matrix performs the change detection on its own.",
+      "Suggest a pilot that changes one service, generates a job for it, and verifies an unrelated service does not run. Any accurate recommendation that meets the constraints can earn full credit."
+    ]
   }
 ]
