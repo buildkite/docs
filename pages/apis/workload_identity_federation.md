@@ -240,7 +240,7 @@ Buildkite only mints a token when all of the following are true:
 
 Buildkite agent, GitHub Actions, and AWS STS tokens last five minutes by default, and [CircleCI](https://circleci.com/docs/guides/permissions-authentication/openid-connect-tokens/) tokens last one hour. [GitLab CI/CD](https://docs.gitlab.com/ci/secrets/id_token_authentication/) tokens last as long as the job timeout, and fail this check when the timeout is longer than one hour. Request OIDC tokens that last no longer than the workload needs.
 
-By default, Buildkite finds the issuer's signing keys with OIDC discovery, from the `jwks_uri` in the issuer's discovery document. If you set the **JWKS override** to an HTTPS URL, Buildkite fetches the keys from that URL instead. Buildkite caches fetched keys for up to one hour, so providers can rotate keys without changes to the workload identity. You can also add the JWKS inline as JSON. Inline keys never refresh, so update them before the provider signs tokens with a new key. When you save a workload identity without a **JWKS override**, Buildkite checks that it can fetch the issuer's discovery document and signing keys, and shows an error if it can't.
+By default, Buildkite finds the issuer's signing keys with OIDC discovery, from the `jwks_uri` in the issuer's discovery document. If you set the **JWKS override** to an HTTPS URL, Buildkite fetches the keys from that URL instead. Buildkite caches fetched keys for up to one hour, so providers can rotate keys without changes to the workload identity. You can also add the JWKS inline as JSON. Inline keys never refresh, so update them before the provider signs tokens with a new key.
 
 ## Troubleshooting
 
