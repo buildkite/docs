@@ -28,7 +28,7 @@ Creating pipelines and managing [pipeline templates](/docs/pipelines/governance/
 
 With cluster access, a token can manage those clusters and their queues, agent tokens, maintainers, and secrets, and read, pause, and stop the agents that connect to them. Learn more in the [Clusters](/docs/apis/rest-api/clusters) and [Agents](/docs/apis/rest-api/agents) API references.
 
-Creating clusters requires **All** cluster access. A cluster grant covers every queue and secret in the cluster, and never includes unclustered agents. A token can't read secret values.
+Creating clusters requires **All** cluster access. A cluster grant covers every queue and secret in the cluster, and never includes unclustered agents.
 
 ## Teams
 
