@@ -57,7 +57,7 @@ To create a workload identity:
 
 The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token). These values aren't secrets, so you can store them in CI variables or commit them to your repository.
 
-A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on.
+A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on. Each Buildkite organization can have up to 100 workload identities by default.
 
 ## Lock tokens to an owner with claims
 
@@ -123,7 +123,7 @@ Buildkite won't save an expression that:
 
 - **Pipelines:** Pipelines and their builds, jobs, and artifacts
 - **Teams:** Teams, their members, and their pipeline assignments. Reading a team's pipeline assignments also requires access to those pipelines.
-- **Clusters:** Clusters and their resources, such as queues, agent tokens, maintainers, and agents. Unclustered agents are never included.
+- **Clusters:** Clusters and their resources, such as queues, agent tokens, secrets, maintainers, and agents. Unclustered agents are never included.
 - **Test suites:** [Buildkite Test Engine](/docs/pipelines/configure/tests) test suites and their runs, tests, test plans, and workflows.
 - **Package registries:** [Buildkite Package Registries](/docs/package-registries) registries and their packages and registry tokens.
 
@@ -240,7 +240,7 @@ Buildkite only mints a token when all of the following are true:
 
 Buildkite agent, GitHub Actions, and AWS STS tokens last five minutes by default, and [CircleCI](https://circleci.com/docs/guides/permissions-authentication/openid-connect-tokens/) tokens last one hour. [GitLab CI/CD](https://docs.gitlab.com/ci/secrets/id_token_authentication/) tokens last as long as the job timeout, and fail this check when the timeout is longer than one hour. Request OIDC tokens that last no longer than the workload needs.
 
-By default, Buildkite finds the issuer's signing keys with OIDC discovery, from the `jwks_uri` in the issuer's discovery document. If you set the **JWKS override** to an HTTPS URL, Buildkite fetches the keys from that URL instead. Buildkite caches fetched keys for up to one hour, so providers can rotate keys without changes to the workload identity. You can also add the JWKS inline as JSON. Inline keys never refresh, so update them before the provider signs tokens with a new key.
+By default, Buildkite finds the issuer's signing keys with OIDC discovery, from the `jwks_uri` in the issuer's discovery document. If you set the **JWKS override** to an HTTPS URL, Buildkite fetches the keys from that URL instead. Buildkite caches fetched keys for up to one hour, so providers can rotate keys without changes to the workload identity. You can also add the JWKS inline as JSON. Inline keys never refresh, so update them before the provider signs tokens with a new key. When you save a workload identity without a **JWKS override**, Buildkite checks that it can fetch the issuer's discovery document and signing keys, and shows an error if it can't.
 
 ## Troubleshooting
 
