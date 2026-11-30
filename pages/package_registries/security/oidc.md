@@ -69,6 +69,8 @@ where:
 
 However, more [complex OIDC policies](#define-an-oidc-policy-for-a-registry-complex-oidc-policy-example) can be created.
 
+A statement like this one, which doesn't include an `organization_id` claim rule, is still restricted to the organization that owns the registry. Learn more in [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
+
 ### Complex OIDC policy example
 
 The following OIDC policy for a Buildkite registry contains two [_statements_](#statements)—one for a registry in Package Registries and another for GitHub Actions.
@@ -198,6 +200,33 @@ organization_slug: your-org
 organization_slug:
   equals: your-org
 ```
+
+<a id="organization-identity-for-buildkite-tokens"></a>
+
+#### Organization identity for Buildkite tokens
+
+For statements whose `iss` is `https://agent.buildkite.com`, Buildkite Package Registries binds trust to the Buildkite organization's immutable UUID, not its slug. An organization slug can be released and later claimed by a different organization, so a statement that only checks `organization_slug` could otherwise start trusting a different organization once the original slug is reused.
+
+If a Buildkite statement's `claims` don't include an `organization_id` claim rule, the registry requires the token's `organization_id` to match the UUID of the organization that owns the registry. This same-organization fallback applies automatically, even when the statement already restricts access using `organization_slug` or other claims.
+
+To grant access to a different Buildkite organization, add an explicit `organization_id` claim rule to the statement, using the `equals` matcher with a single organization UUID, or the `in` matcher with a list of organization UUIDs:
+
+```yaml
+- iss: https://agent.buildkite.com
+  scopes:
+    - read_packages
+  claims:
+    organization_id:
+      in:
+        - 0184990a-477b-4fa8-9968-496074483cec
+        - 0184990a-477b-4fa8-9968-496074483fff
+```
+
+An `organization_id` claim rule in a Buildkite statement must use `equals` with a single UUID, or `in` with a list of UUIDs. Other matchers, such as `not_equals`, `not_in`, or `matches`, and values that aren't valid UUIDs, are not allowed for this claim. If any statement in the policy fails this validation, the entire policy is rejected.
+
+You can find an organization's UUID using the [Organizations REST API](/docs/apis/rest-api/organizations).
+
+This behavior only applies to tokens issued by Buildkite agents. Statements for other token issuers, such as GitHub Actions or CircleCI, are unaffected.
 
 ## Configure a Buildkite pipeline to authenticate to a registry
 
