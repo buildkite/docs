@@ -118,11 +118,7 @@ Buildkite Pipelines supports the [predefined intervals](#schedule-intervals-pred
 - **Minimum granularity**: By default, selected minutes must be at least 10 minutes apart, including across the hour boundary. Only the minute field is checked for this rule. For example, `0,55 9 * * *` is rejected because the gap from `:55` to `:00` is five minutes, even though the hour field confines runs to a single hour each day.
 - **Rejected operators**: The `~` random-value operator, for example `0 ~ * * *`, is rejected.
 
-A third-party cron parser can help check expression syntax, but a successful parse does not guarantee that Buildkite Pipelines will accept the schedule. Buildkite Pipelines also applies the validation rules above.
-
-#### Validating schedule expressions
-
-To check a schedule expression as part of a CI workflow, submit it to the [pipeline schedules REST API](/docs/apis/rest-api/pipeline-schedules) or the [Buildkite GraphQL API](/docs/apis/graphql-api), then read the validation error returned for an invalid expression. This checks the expression against the same rules that Buildkite Pipelines applies when a schedule runs, which a local cron parser cannot guarantee.
+A third-party cron parser can help check expression syntax. A successful parse does not guarantee that Buildkite Pipelines will accept the schedule. Buildkite Pipelines also applies the validation rules above.
 
 #### Examples
 
