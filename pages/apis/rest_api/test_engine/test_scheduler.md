@@ -16,13 +16,13 @@ The Test Scheduler API provides endpoints for creating and managing a Test Pool:
 - Test Pools contain Entries, and each Entry has one or more Attempts.
 - Leases assign Attempts to Buildkite Pipelines jobs for execution.
 
-All endpoints on this page use the following default base path:
+All endpoints on this page use the following base path:
 
 ```text
-https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler
+https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler
 ```
 
-A dedicated `test-scheduler.api.buildkite.com` hostname is planned and is not live yet. Continue using `api.buildkite.com` as the default hostname. See [Dedicated hostname](#endpoints-dedicated-hostname) for details.
+Requests sent to `api.buildkite.com` may continue to work during a limited transition period. Update all Test Scheduler API calls to use `test-scheduler.api.buildkite.com`. See [Hostname requirements](#endpoints-hostname-requirements) for details.
 
 The Test Scheduler API provides these endpoints:
 
@@ -42,27 +42,15 @@ GET | `/pools/{pool.id}/metrics` | [Get pool metrics](#get-pool-metrics)
 GET | `/pools/{pool.id}/jobs/{job.id}` | [Get job failure participation](#get-job-failure-participation)
 {: class="responsive-table"}
 
-### Dedicated hostname
+### Hostname requirements
 
-> 📘 Not live yet
-> The `test-scheduler.api.buildkite.com` hostname is not live yet. Continue sending all Test Scheduler API requests to `api.buildkite.com`. All runnable examples on this page use `api.buildkite.com`.
+Send all Test Scheduler API requests to `test-scheduler.api.buildkite.com`. Requests to `api.buildkite.com` may continue to work for a limited transition period. Update existing integrations to use `test-scheduler.api.buildkite.com`.
 
-A dedicated hostname for the Test Scheduler API is planned:
-
-```text
-https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler
-```
-
-The `api.buildkite.com` hostname remains the current default and will remain supported after `test-scheduler.api.buildkite.com` becomes available, with no forced cutover. Both hostnames serve the same pools and data.
-
-Once `test-scheduler.api.buildkite.com` is live, the dedicated hostname has the following behavior:
-
-- **Same endpoints and limits:** All Test Scheduler endpoints under `/v2/organizations/{org.slug}/test-scheduler` use the same HTTP methods, paths, request and response schemas, authentication, and [rate limits](#rate-limits) on both hostnames. Rate limits and quotas are shared across both hostnames.
 - **Test Scheduler paths only:** `test-scheduler.api.buildkite.com` serves only `/v2/organizations/{org.slug}/test-scheduler` paths. Other Buildkite REST API endpoints, including `/v2/analytics` endpoints, remain on `api.buildkite.com`. Test result ingestion endpoints remain on `analytics-api.buildkite.com` and `tests-otlp.buildkite.com`. Requests for other paths on `test-scheduler.api.buildkite.com` return `403 Forbidden` or `404 Not Found`.
-- **No cross-host redirects:** The Test Scheduler API does not redirect requests between `api.buildkite.com` and `test-scheduler.api.buildkite.com`.
 - **HTTPS only:** `test-scheduler.api.buildkite.com` accepts HTTPS only (TLS 1.2 or later with Server Name Indication) and does not redirect plain HTTP requests to HTTPS.
-- **Unchanged OIDC audience:** Continue requesting job OIDC tokens with the test suite URL (`https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`) as the audience. Do not set the OIDC token audience to `test-scheduler.api.buildkite.com`. A token requested for the test suite audience works on both hostnames.
-- **Outbound network access:** If your build environment restricts outbound traffic through a proxy or firewall allowlist, allow outbound HTTPS connections on port `443` to `test-scheduler.api.buildkite.com` before routing Test Scheduler requests to that hostname once it is live.
+- **No cross-host redirects:** The Test Scheduler API does not redirect requests between `api.buildkite.com` and `test-scheduler.api.buildkite.com`. During the transition period, both hostnames serve the same pools and share the same [rate limits](#rate-limits) and quotas.
+- **Unchanged OIDC audience:** Request job OIDC tokens with the test suite URL (`https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`) as the audience. Do not set the OIDC token audience to `test-scheduler.api.buildkite.com`.
+- **Outbound network access:** If your build environment restricts outbound traffic through a proxy or firewall allowlist, allow outbound HTTPS connections on port `443` to `test-scheduler.api.buildkite.com`.
 
 ## Authentication
 
@@ -101,7 +89,7 @@ The OIDC token must:
 
 - Match the organization in the request URL, suite in the token audience, and pipeline and build in the request.
 - Identify the job that owns a lease through the `job_id` claim. Another job cannot heartbeat, complete, or release that lease.
-- Use the test suite URL as its audience: `https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`. Do not use `test-scheduler.api.buildkite.com` as the audience once the [dedicated hostname](#endpoints-dedicated-hostname) is live.
+- Use the test suite URL as its audience: `https://buildkite.com/organizations/{org.slug}/analytics/suites/{suite.slug}`. Do not use `test-scheduler.api.buildkite.com` as the audience.
 - Be permitted by the test suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) with the endpoints required scope, either `read_test_pool` or `write_test_pool`.
 - Include the `organization_id`, `pipeline_id`, and `build_id` claims. Lease endpoints and the job failure participation endpoint also require the `job_id` claim.
 
@@ -116,7 +104,7 @@ REST API access tokens can read expired pools while their history is retained. O
 Provide the token in the `Authorization` header. For example, to get a pool:
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}?build_id={build.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}?build_id={build.id}" \
   --header "Authorization: Bearer $TOKEN"
 ```
 
@@ -148,7 +136,7 @@ Returns a cursor-paginated list of pools for a pipeline and build. Results are o
 This endpoint accepts an OIDC token or a REST API access token with `read_test_pool`. Results include only pools whose test suites the user can access. The user must also have access to the build through pipeline permissions.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools?pipeline_id={pipeline.id}&build_id={build.id}&key=rspec-main" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools?pipeline_id={pipeline.id}&build_id={build.id}&key=rspec-main" \
   -H "Authorization: Bearer $OIDC_TOKEN"
 ```
 
@@ -184,7 +172,7 @@ curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools
     }
   ],
   "links": {
-    "next": "https://api.buildkite.com/v2/organizations/example-org/test-scheduler/pools?pipeline_id=23456789-****-****-****-6789abcdef01&build_id=3456789a-****-****-****-789abcdef012&after=NEXT_CURSOR"
+    "next": "https://test-scheduler.api.buildkite.com/v2/organizations/example-org/test-scheduler/pools?pipeline_id=23456789-****-****-****-6789abcdef01&build_id=3456789a-****-****-****-789abcdef012&after=NEXT_CURSOR"
   }
 }
 ```
@@ -240,14 +228,14 @@ Returns a pool using either OIDC authentication or REST API authentication with 
 For OIDC authentication, the pool must belong to the suite, pipeline, and build identified by the token. The suite's OIDC policy must permit `read_test_pool`. No `build_id` query string parameter is required because the build context comes from the token claims:
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}" \
   --header "Authorization: Bearer $OIDC_TOKEN"
 ```
 
 For REST API authentication, provide the pool's build UUID as `build_id`. The user must have access to both the build and suite, as described in [REST API authentication](#authentication-rest-api-authentication):
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}?build_id={build.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}?build_id={build.id}" \
   --header "Authorization: Bearer $TOKEN"
 ```
 
@@ -290,7 +278,7 @@ Success response: `200 OK`
 Creates a pool for a build. The combination of build and pool key must be unique.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -435,7 +423,7 @@ Policy keys must meet these requirements:
 The following example creates a pool with a `default` policy that runs an entry once. The `alternate` policy runs an entry three times:
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -492,7 +480,7 @@ For a pool with multiple policies, the `attempt_policy` property in the response
 Entries use the `default` policy when `entries[].attempt_policy` is omitted or set to `default`. To select another policy, set `entries[].attempt_policy` to that policy's key:
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -650,7 +638,7 @@ Success response: `201 Created`
 Marks the initial entry upload as finished. Send `"populating": false` once the producer has uploaded all initial entries.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}" \
   --request PATCH \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -713,7 +701,7 @@ Uploads a batch of entries to a pool. Each entry describes work that the produce
 Affinity groups require separate enablement for your Buildkite organization. To request access, contact [Buildkite Support](mailto:support@buildkite.com). Without access, omit `affinity_group` to upload entries without a group. A nonblank `affinity_group` returns `422 Unprocessable Entity` and the API creates no entries from that request.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -854,7 +842,7 @@ Error responses with `Idempotency-Key`:
 Returns a cursor-paginated list of a pool's entries in descending UUID order. Each entry includes its lifecycle state, terminal result, and attempt counts.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries?state=pending&per_page=2" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/entries?state=pending&per_page=2" \
   --header "Authorization: Bearer $OIDC_TOKEN"
 ```
 
@@ -896,8 +884,8 @@ curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools
     }
   ],
   "links": {
-    "self": "https://api.buildkite.com/v2/organizations/example-org/test-scheduler/pools/0192f2fb-****-****-****-4a0d6a7c1000/entries?state=pending&per_page=2",
-    "next": "https://api.buildkite.com/v2/organizations/example-org/test-scheduler/pools/0192f2fb-****-****-****-4a0d6a7c1000/entries?state=pending&per_page=2&after=NEXT_CURSOR"
+    "self": "https://test-scheduler.api.buildkite.com/v2/organizations/example-org/test-scheduler/pools/0192f2fb-****-****-****-4a0d6a7c1000/entries?state=pending&per_page=2",
+    "next": "https://test-scheduler.api.buildkite.com/v2/organizations/example-org/test-scheduler/pools/0192f2fb-****-****-****-4a0d6a7c1000/entries?state=pending&per_page=2&after=NEXT_CURSOR"
   }
 }
 ```
@@ -947,7 +935,7 @@ Success response: `200 OK`
 Claims a time-bounded batch of waiting attempts for the requesting job. Multiple jobs can lease from the same pool. Both `populating` and `consuming` pools can lease attempts. A consumed pool returns a successful response with no lease. The API rejects lease requests for expired or destroyed pools.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -1083,7 +1071,7 @@ Success response: `200 OK`
 Extends one or more active leases owned by the requesting job.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/heartbeat" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/heartbeat" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -1153,7 +1141,7 @@ Success response: `200 OK`
 Marks selected leased attempts as completed and records a result for each attempt.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/complete" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/complete" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -1259,7 +1247,7 @@ Success response: `200 OK`
 Returns selected leased attempts to the `waiting` state so they can be leased again. Omit `attempt_ids` to release all active attempts held by a lease.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/release" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/leases/release" \
   --request POST \
   --header "Authorization: Bearer $OIDC_TOKEN" \
   --header "Content-Type: application/json" \
@@ -1337,14 +1325,14 @@ Returns a point-in-time snapshot of aggregate progress for a pool. Metrics may l
 For REST API authentication, provide the pool's build UUID as `build_id`. The user must have access to both the build and suite, as described in [REST API authentication](#authentication-rest-api-authentication):
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/metrics?build_id={build.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/metrics?build_id={build.id}" \
   --header "Authorization: Bearer $TOKEN"
 ```
 
 For OIDC authentication, the suite's OIDC policy must permit `read_test_pool`. The build context comes from the token claims, so no `build_id` query string parameter is required:
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/metrics" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/metrics" \
   --header "Authorization: Bearer $OIDC_TOKEN"
 ```
 
@@ -1478,7 +1466,7 @@ Use a job OIDC token. The `job.id` in the path must match the token's `job_id` c
 The endpoint returns `404 Not Found` if the pool has expired or is no longer available to the job.
 
 ```bash
-curl "https://api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/jobs/{job.id}" \
+curl "https://test-scheduler.api.buildkite.com/v2/organizations/{org.slug}/test-scheduler/pools/{pool.id}/jobs/{job.id}" \
   --header "Authorization: Bearer $OIDC_TOKEN"
 ```
 
