@@ -52,6 +52,7 @@ The basic format for a Buildkite registry's OIDC policy is:
   scopes:
     - read_packages
   claims:
+    organization_id: organization-uuid
     organization_slug: organization-slug
     pipeline_slug: pipeline-slug
     build_branch: main
@@ -63,13 +64,14 @@ where:
 - the `scopes` field identifies the actions that the token can perform. The only supported scopes are `read_packages`, `write_packages`, and `delete_packages`.
 - the `claims` field contains:
 
+    * `organization-uuid`, which is the UUID of your Buildkite organization, available on your organization's **Settings** page.
     * `organization-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Package Registries** or **Pipelines** in the global navigation of your organization in Buildkite.
     * `pipeline-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Pipelines** in the global navigation of your organization in Buildkite.
     * `main` or whichever branch of the repository you want to restrict package publication/uploads from pipeline builds.
 
 However, more [complex OIDC policies](#define-an-oidc-policy-for-a-registry-complex-oidc-policy-example) can be created.
 
-A statement like this one, which doesn't include an `organization_id` claim rule, is still restricted to the organization that owns the registry. Learn more in [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
+If a statement doesn't include an `organization_id` claim rule, it will restrict registry's access to the organization that owns the registry. For cross-organization registry's access, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
 
 ### Complex OIDC policy example
 
@@ -218,8 +220,8 @@ To grant access to a different Buildkite organization, add an explicit `organiza
   claims:
     organization_id:
       in:
-        - 0184990a-477b-4fa8-9968-496074483cec
-        - 0184990a-477b-4fa8-9968-496074483fff
+        - another-organization-uuid-1
+        - another-organization-uuid-2
 ```
 
 An `organization_id` claim rule in a Buildkite statement must use `equals` with a single UUID, or `in` with a list of UUIDs. Other matchers, such as `not_equals`, `not_in`, or `matches`, and values that aren't valid UUIDs, are not allowed for this claim. If any statement in the policy fails this validation, the entire policy is rejected.
