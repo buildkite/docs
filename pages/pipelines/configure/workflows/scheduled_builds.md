@@ -108,7 +108,7 @@ You can also use the offset + operator alongside a modulo value. For instance, a
 
 #### Validation rules
 
-Buildkite Pipelines supports the [predefined intervals](#predefined-intervals) and the crontab syntax described on this page. The following rules apply when validating a schedule interval:
+Buildkite Pipelines supports the [predefined intervals](#schedule-intervals-predefined-intervals) and the crontab syntax described on this page. The following rules apply when validating a schedule interval:
 
 - **Fields**: A crontab expression has five space-separated fields: minute, hour, day of month, month, and day of week. An optional sixth segment sets the time zone.
 - **Ranges**: Minute accepts `0`-`59`, hour accepts `0`-`23`, day of month accepts `1`-`31`, month accepts `1`-`12`, and day of week accepts `0`-`6` (Sunday to Saturday).
