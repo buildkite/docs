@@ -320,7 +320,7 @@ The token endpoint returns [RFC 6749 §5.2](https://datatracker.ietf.org/doc/htm
 | `invalid_client` | "JWT has already been used (jti)" | The `jti` has already been consumed. Generate a new unique `jti` for each request |
 | `invalid_client` | "JWT must contain a \`jti\` claim" | Your organization requires a `jti` claim. Add a unique `jti` (for example, a UUID) to your JWT payload |
 | `invalid_request` | "Subject user must be an active member of the organization" | Verify the user UUID belongs to an active member of the target organization |
-| `invalid_request` | "Subject email address is not verified." | Verify the email address on the subject user's Buildkite account. |
+| `invalid_request` | "Subject email address is not verified" | Verify the email address on the subject user's Buildkite account. |
 | `invalid_scope` | "Requested scopes exceed grantable scopes" | Only request scopes that are in the app's configured grantable scopes |
 | `invalid_target` | "Invalid audience organization" | Use the organization slug (from the URL, not the display name) or the organization UUID |
 | `unsupported_grant_type` | "Token exchange is not enabled for this organization" | OAuth Token Exchange must be enabled for the organization. Contact support@buildkite.com |
