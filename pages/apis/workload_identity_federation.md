@@ -55,7 +55,7 @@ To create a workload identity:
 
 1. Select **Create Workload Identity**.
 
-The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token). These values aren't secrets, so you can store them in CI variables or commit them to your repository.
+The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token), and the number of active tokens. These values aren't secrets, so you can store them in CI variables or commit them to your repository.
 
 A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on. Each Buildkite organization can have up to 100 workload identities by default.
 
@@ -141,10 +141,6 @@ For resources outside the token's access, the REST API returns `404 Not Found`. 
 
 > 🚧 Limited API support
 > Workload identity federation supports a subset of REST API endpoints and scopes. Resource access doesn't enable every operation on a resource. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints) for the supported operations.
-
-## Review issued tokens
-
-The **Tokens** tab of a workload identity's page lists the API access tokens that it issued in the last 24 hours, with their scopes, when and from which IP address they were last used, and when they expire. To revoke the tokens, disable or delete the workload identity.
 
 ## Exchange an OIDC token
 

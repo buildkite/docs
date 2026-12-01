@@ -22,7 +22,7 @@ Choose the scopes in **Grantable Scopes**, as described in [Create a workload id
 
 With pipeline access, a token can work with those pipelines in Buildkite Pipelines: manage the pipelines, their schedules, triggers, and rules, create and manage builds and jobs, and read and delete job logs and artifacts. Learn more in the [Pipelines](/docs/apis/rest-api/pipelines), [Builds](/docs/apis/rest-api/builds), and [Jobs](/docs/apis/rest-api/jobs) API references.
 
-Creating pipelines and managing [pipeline templates](/docs/pipelines/governance/templates) require **All** pipeline access, because they affect pipelines outside any selection. Rebuilds and failed-job retries don't reach builds in pipelines outside the token's access, such as the build that triggered the one being rebuilt. A token can't unblock jobs on behalf of another person, or unblock jobs that are restricted to specific teams.
+Creating pipelines and managing [pipeline templates](/docs/pipelines/governance/templates) require **All** pipeline access, because they affect pipelines outside any selection. To create a pipeline in a cluster other than the default, or assign it to teams, a token also needs access to that cluster and those teams. Rebuilds and retries, including retries of trigger jobs, don't reach builds in pipelines outside the token's access. A token can't change a pipeline's visibility. A token can't unblock jobs on behalf of another person, or unblock jobs that are restricted to specific teams.
 
 ## Agents and clusters
 
