@@ -2042,8 +2042,7 @@ Additional properties available for GitHub:
     <tr>
       <th><code>github_workflow_access_tokens_enabled</code></th>
       <td>Whether jobs can request GitHub access tokens bounded by workflow permissions. This setting is not supported for GitHub Enterprise Server pipelines.
-        <p>The organization feature and this pipeline setting must both be enabled. See <a href="/docs/pipelines/migration/run-github-actions-workflows#supported-functionality-and-limitations-credentials-secrets-and-oidc">credentials, secrets, and OIDC</a> for requirements and limitations.</p>
-        <p>This feature is currently in private preview. Contact <a href="mailto:support@buildkite.com">Buildkite support</a> to enable it for your organization.</p>
+        <p>Set this to <code>true</code> to enable workflow access tokens for the pipeline. See <a href="/docs/pipelines/migration/run-github-actions-workflows#supported-functionality-and-limitations-credentials-secrets-and-oidc">credentials, secrets, and OIDC</a> for requirements and limitations.</p>
         <p class="Docs__api-param-eg"><em>Values:</em> <code>true</code>, <code>false</code></p>
       </td>
     </tr>

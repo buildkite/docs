@@ -198,8 +198,6 @@ where:
 <%= render_markdown partial: 'apis/descriptions/common_create_queue_fields' %>
 
 - `hostedAgents` (required) an object that configures this queue to use [Buildkite hosted agents](/docs/agent/buildkite-hosted), which makes this a _Buildkite hosted queue_, and defines the instance shape (within its `instanceShape` parameter) for this queue's [Linux-](#create-a-buildkite-hosted-queue-instance-shape-values-for-linux), [macOS-](#create-a-buildkite-hosted-queue-instance-shape-values-for-macos), or [Windows-](#create-a-buildkite-hosted-queue-instance-shape-values-for-windows)based Buildkite hosted agent. For example:
-<!-- You can also specify a custom agent image that this Buildkite hosted queue uses (a [private preview](/docs/agent/buildkite-hosted/linux/custom-agent-images) feature only), by passing its URL as the value to its `agentImageRef` parameter.
--->
 
     ```json
     "hostedAgents": {
@@ -209,16 +207,7 @@ where:
 
     To create a Windows hosted queue, use one of the [Windows instance shape values](#create-a-buildkite-hosted-queue-instance-shape-values-for-windows), such as `WINDOWS_AMD64_2X8`. Windows hosted queues require a Trial, Pro, or Enterprise plan.
 
-<!--
-    or for an example using a custom agent image:
-
-    ```json
-    "hostedAgents": {
-      "instanceShape": "LINUX_AMD64_2X4",
-      "agentImageRef": "my-registry.example.com/my-org/my-image:tag"
-    }
-    ```
--->
+    To set a custom default image for a Linux hosted queue, [update the queue](/docs/apis/rest-api/clusters/queues#update-a-queue) after creating it. REST queue creation does not accept `agentImageRef`.
 
 ### Using the GraphQL API
 
@@ -275,8 +264,6 @@ where:
 <%= render_markdown partial: 'apis/descriptions/common_create_queue_fields' %>
 
 - `hostedAgents` (required) an object that configures this queue to use [Buildkite hosted agents](/docs/agent/buildkite-hosted), which makes this a _Buildkite hosted queue_, and defines the instance shape (within its `instanceShape` field) for this queue's [Linux-](#create-a-buildkite-hosted-queue-instance-shape-values-for-linux), [macOS-](#create-a-buildkite-hosted-queue-instance-shape-values-for-macos), or [Windows-](#create-a-buildkite-hosted-queue-instance-shape-values-for-windows)based Buildkite hosted agent. For example:
-<!-- You can also specify a custom agent image that this Buildkite hosted queue uses (a [private preview](/docs/agent/buildkite-hosted/linux/custom-agent-images) feature only) by passing its URL as the value to its `agentImageRef` field nested within `linux`, then `platformSettings` objects.
--->
 
     ```graphql
     hostedAgents: {
@@ -286,20 +273,7 @@ where:
 
     To create a Windows hosted queue, use one of the [Windows instance shape values](#create-a-buildkite-hosted-queue-instance-shape-values-for-windows), such as `WINDOWS_AMD64_2X8`. Windows hosted queues require a Trial, Pro, or Enterprise plan.
 
-<!--
-    or for an example using a custom agent image:
-
-    ```graphql
-    hostedAgents: {
-      instanceShape: LINUX_AMD64_2X4
-      platformSettings: {
-        linux: {
-          agentImageRef: "my-registry.example.com/my-org/my-image:tag"
-        }
-      }
-    }
-    ```
--->
+    To set a [custom default image for a Linux hosted queue](/docs/apis/graphql/cookbooks/hosted-agents#set-a-custom-image-url-for-a-buildkite-hosted-queue) at creation, specify `hostedAgents.platformSettings.linux.agentImageRef`.
 
 ### Instance shape values for Linux
 

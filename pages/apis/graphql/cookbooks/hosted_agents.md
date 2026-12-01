@@ -128,7 +128,7 @@ mutation {
 }
 ```
 
-The `agentImageRef` value is a URL or reference to a custom image. The image must be publicly available or pushed to the [internal container registry](/docs/pipelines/hosted-agents/internal-container-registry). Setting it requires access to the custom agent images feature.
+The `agentImageRef` value is a URL or reference to a custom image. The image must be publicly available or pushed to the [internal container registry](/docs/agent/buildkite-hosted/internal-container-registry).
 
 > 📘
 > The `hostedAgents.agentImageRef` input field is deprecated; use `platformSettings.linux.agentImageRef` instead. Only one of the two can be provided in a single mutation, and providing both results in a validation error.
