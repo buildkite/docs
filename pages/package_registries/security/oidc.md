@@ -71,7 +71,7 @@ where:
 
 However, more [complex OIDC policies](#define-an-oidc-policy-for-a-registry-complex-oidc-policy-example) can be created.
 
-If a statement doesn't include an `organization_id` claim rule, it will restrict registry's access to the organization that owns the registry. For cross-organization registry's access, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
+If a statement doesn't include an `organization_id` claim rule, access to the registry is restricted to the organization that owns it. For cross-organization access to a registry, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
 
 ### Complex OIDC policy example
 
