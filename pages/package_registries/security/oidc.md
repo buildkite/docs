@@ -71,7 +71,7 @@ where:
 
 However, more [complex OIDC policies](#define-an-oidc-policy-for-a-registry-complex-oidc-policy-example) can be created.
 
-If a statement doesn't include an `organization_id` claim rule, access to the registry is restricted to the organization that owns it. For cross-organization access to a registry, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
+If a statement for Buildkite agent tokens doesn't include an `organization_id` claim rule, only tokens from the organization that owns the registry can match that statement. Other statements in the same policy can still grant access. For cross-organization access, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
 
 ### Complex OIDC policy example
 
@@ -224,11 +224,11 @@ To grant access to a different Buildkite organization, add an explicit `organiza
         - another-organization-uuid-2
 ```
 
-An `organization_id` claim rule in a Buildkite statement must use `equals` with a single UUID, or `in` with a list of UUIDs. Other matchers, such as `not_equals`, `not_in`, or `matches`, and values that aren't valid UUIDs, are not allowed for this claim. If any statement in the policy fails this validation, the entire policy is rejected.
+An `organization_id` claim rule in a Buildkite statement must include either `equals` with a valid UUID or `in` with a nonempty array of valid UUIDs. Other matchers, such as `not_equals`, `not_in`, or `matches`, can further restrict the claim but don't satisfy the UUID requirement on their own.
 
 You can find an organization's UUID using the [Organizations REST API](/docs/apis/rest-api/organizations).
 
-This behavior only applies to tokens issued by Buildkite agents. Statements for other token issuers, such as GitHub Actions or CircleCI, are unaffected.
+Statements for other issuers don't have this UUID requirement. However, if a Buildkite statement fails this validation, the registry rejects the entire policy. Tokens from all issuers, including GitHub Actions and CircleCI, are then rejected.
 
 ## Configure a Buildkite pipeline to authenticate to a registry
 
