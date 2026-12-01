@@ -113,6 +113,22 @@ attributes:
     required: false
     desc: |
       The amount of time given to a subprocess to handle the cancel signal before SIGKILL is sent
+  - name: "pre-bootstrap-timeout"
+    env_var: |
+      $BUILDKITE_PRE_BOOTSTRAP_TIMEOUT
+    default_value: |
+      10s
+    required: false
+    desc: |
+      Maximum runtime of the pre-bootstrap hook (requires --experiment pre-bootstrap-hook-timeout); timeout rejects the job
+  - name: "post-bootstrap-timeout"
+    env_var: |
+      $BUILDKITE_POST_BOOTSTRAP_TIMEOUT
+    default_value: |
+      1s
+    required: false
+    desc: |
+      Maximum runtime of the experimental post-bootstrap hook (requires --experiment post-bootstrap-hook); timeout does not change the job result
   - name: "enable-job-log-tmpfile"
     env_var: |
       $BUILDKITE_ENABLE_JOB_LOG_TMPFILE
@@ -441,6 +457,54 @@ attributes:
     required: false
     desc: |
       Number of checkout attempts (including the initial attempt). Failed attempts are retried with exponential backoff (factor of 2, starting at 1s: 1s, 2s, 4s, ...)
+  - name: "executor"
+    env_var: |
+      $BUILDKITE_EXECUTOR
+    default_value: |
+
+    required: false
+    desc: |
+      How to launch each job's bootstrap. One of: exec, which runs --bootstrap-script as a local process, or docker (Linux only; requires --experiment docker-executor). Default: exec
+  - name: "executor-docker-image"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_IMAGE
+    default_value: |
+
+    required: false
+    desc: |
+      Default image when Buildkite does not specify one. The image must supply the configured shell, Git and CA certificates
+  - name: "executor-docker-mount-socket"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_MOUNT_SOCKET
+    default_value: |
+
+    required: false
+    desc: |
+      Mount the Docker daemon socket into job containers, giving jobs control of the Docker host
+  - name: "executor-docker-mount"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_MOUNT
+    default_value: |
+
+    required: false
+    desc: |
+      An extra bind mount for docker executor job containers, as src:dst or src:dst:ro. HOME in the container is /tmp/buildkite-home, but ssh reads its config and keys from the agent user's home directory in /etc/passwd, so mount ~/.ssh at that path. Can be repeated
+  - name: "executor-docker-env"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_ENV
+    default_value: |
+
+    required: false
+    desc: |
+      An extra environment variable for docker executor job containers, as KEY=VALUE, or KEY to copy the value from the agent's environment (use KEY for values containing commas). Job environment variables take precedence. Can be repeated
+  - name: "executor-docker-network"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_NETWORK
+    default_value: |
+      Docker's default bridge network
+    required: false
+    desc: |
+      The Docker network mode for docker executor job containers
   - name: "bootstrap-script"
     env_var: |
       $BUILDKITE_BOOTSTRAP_SCRIPT_PATH
@@ -825,7 +889,7 @@ attributes:
 
     required: false
     desc: |
-      The directory for files the agent uses to coordinate with the processes running the job: the job env files, the job timeout marker file, and, in Kubernetes mode, the coordination socket (buildkite.sock). With agent-stack-k8s, leave this unset: the stack manages the shared /workspace volume that Kubernetes mode defaults to. When running --kubernetes-exec under your own orchestration, set this on every container to the path where the shared volume is mounted in that container. Outside Kubernetes mode it defaults to the system temporary directory and rarely needs changing
+      The directory for files the agent uses to coordinate with the processes running the job: the job env files, the job timeout marker file, and, in Kubernetes mode, the coordination socket (buildkite.sock). With agent-stack-k8s, leave this unset: the stack manages the shared /workspace volume that Kubernetes mode defaults to. When running --kubernetes-exec under your own orchestration, set this on every container to the path where the shared volume is mounted in that container. With --executor docker only a private per-job subdirectory is mounted into each job container. Otherwise it defaults to the system temporary directory and rarely needs changing
   - name: "redacted-vars"
     env_var: |
       $BUILDKITE_REDACTED_VARS

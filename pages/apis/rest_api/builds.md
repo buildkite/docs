@@ -81,6 +81,10 @@ Note that some API request types on this page, especially those involving only a
     <td>When the build was created</td>
   </tr>
   <tr>
+    <th><code>max_lifetime_at</code></th>
+    <td>The timestamp when the build reaches its <a href="/docs/pipelines/configure/maximum-build-lifetime">maximum lifetime</a></td>
+  </tr>
+  <tr>
     <th><code>scheduled_at</code></th>
     <td>When the build was scheduled</td>
   </tr>
@@ -118,6 +122,15 @@ Note that some API request types on this page, especially those involving only a
   </tr>
 </tbody>
 </table>
+
+A build canceled after reaching its maximum lifetime includes the following values:
+
+```json
+{
+  "state": "canceled",
+  "cancel_reason": "maximum_lifetime_reached"
+}
+```
 
 ## Job data model
 
@@ -442,7 +455,7 @@ The following response shows the embedded jobs returned when you omit `exclude_j
     "web_url": "https://buildkite.com/my-great-org/my-pipeline/builds/1",
     "number": 1,
     "state": "passed",
-    "cancel_reason": "reason for a canceled build",
+    "cancel_reason": null,
     "blocked": false,
     "message": "Bumping to version 0.2-beta.6",
     "commit": "abcd0b72a1e580e90712cdd9eb26d3fb41cd09c8",
@@ -843,7 +856,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   "web_url": "https://buildkite.com/my-great-org/my-pipeline/builds/1",
   "number": 1,
   "state": "scheduled",
-  "cancel_reason": "reason for a canceled build",
+  "cancel_reason": null,
   "blocked": false,
   "message": "Testing all the things \:rocket\:",
   "commit": "abcd0b72a1e580e90712cdd9eb26d3fb41cd09c8",
@@ -1205,6 +1218,8 @@ Error responses:
 
 Creates a new build that copies the commit, branch, message, environment variables, and pull request data from the original build. A rebuild does not fetch the current state from the source control provider. Anything captured on the original build, including pull request labels, draft state, and base branch, is replayed on the new build. To run a build against the current state of a pull request or branch, use [Create a build](#create-a-build) instead.
 
+You can rebuild a root build after it reaches its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime). Rebuilding a triggered build before its parent's deadline retries the parent's trigger job. At or after the parent's deadline, rebuilds of both synchronous and asynchronous builds create independent root builds with fresh lifetimes. The new build retains `rebuilt_from` but has no `triggered_from` relationship. The parent and its trigger job remain unchanged.
+
 Returns the newly created build.
 
 ```bash
@@ -1222,7 +1237,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   "web_url": "https://buildkite.com/my-great-org/my-pipeline/builds/1",
   "number": 2,
   "state": "scheduled",
-  "cancel_reason": "reason for a canceled build",
+  "cancel_reason": null,
   "blocked": false,
   "message": "Bumping to version 0.2-beta.6",
   "commit": "abcd0b72a1e580e90712cdd9eb26d3fb41cd09c8",
@@ -1380,7 +1395,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   "web_url": "https://buildkite.com/my-great-org/my-pipeline/builds/1",
   "number": 2,
   "state": "scheduled",
-  "cancel_reason": "reason for a canceled build",
+  "cancel_reason": null,
   "blocked": false,
   "message": "Bumping to version 0.2-beta.6",
   "commit": "abcd0b72a1e580e90712cdd9eb26d3fb41cd09c8",
@@ -1530,6 +1545,10 @@ Error responses:
   <tr>
     <th><code>400 Invalid</code></th>
     <td><code>{ "message": "Invalid states: invalid. Valid states are canceled, expired, failed, soft_failed, timed_out." }</code></td>
+  </tr>
+  <tr>
+    <th><code>422 Unprocessable Entity</code></th>
+    <td><code>{ "message": "This job can't be retried because the build has reached its maximum lifetime" }</code></td>
   </tr>
 </tbody>
 </table>

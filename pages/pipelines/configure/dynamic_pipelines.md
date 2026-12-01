@@ -287,7 +287,9 @@ When a dynamic pipeline misbehaves, the cause is usually one of three things: a 
 
 ### Handling upload failures
 
-In a static pipeline, a YAML syntax error is caught before the build runs. In a dynamic pipeline, the YAML is generated and uploaded mid-build, so a rejected upload (invalid YAML, validation error) or transient failure happens while the build is already running. `pipeline upload` exits non-zero in both cases, but Bash does not exit on errors by default, so a failed upload inside a script does not fail the build step, and the build continues with no record that steps were expected.
+In a static pipeline, a YAML syntax error is caught before the build runs. In a dynamic pipeline, the YAML is generated and uploaded mid-build, so a rejected upload (invalid YAML, validation error, or a build that has reached its [maximum lifetime](/docs/pipelines/configure/maximum-build-lifetime)) or transient failure happens while the build is already running. `pipeline upload` exits non-zero in these cases, but Bash does not exit on errors by default, so a failed upload inside a script does not fail the build step, and the build continues with no record that steps were expected.
+
+After the build reaches its maximum lifetime, the pipeline upload API returns HTTP 422 with the message `Unable to upload new steps because the build has reached its maximum lifetime`, and `buildkite-agent pipeline upload` exits non-zero.
 
 Add [`set -euo pipefail`](/docs/pipelines/configure/writing-build-scripts) to the top of every pipeline generator script:
 

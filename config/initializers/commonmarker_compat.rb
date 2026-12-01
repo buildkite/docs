@@ -52,7 +52,7 @@ class << Commonmarker::Node
   end
 end
 
-module Commonmarker
+class Commonmarker
   class Node
     # 0.23 exposed `next`, 2.x renamed it to `next_sibling`
     alias_method :next, :next_sibling unless method_defined?(:next)

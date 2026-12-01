@@ -7,9 +7,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "Fetching latest agent version..."
 AGENT_VERSION="$("${SCRIPT_DIR}/fetch-latest-agent-version.sh")"
 echo "Using agent version: ${AGENT_VERSION}"
-AGENT_MAJOR="${AGENT_VERSION#v}"
-AGENT_MAJOR="${AGENT_MAJOR%%.*}"
-AGENT_MODULE="github.com/buildkite/agent/v${AGENT_MAJOR}"
 
 # Locally, things tend to get installed to $(go env GOBIN), but in CI, they get installed to $(go env GOPATH)/bin
 # TIL these can be different!
@@ -18,14 +15,13 @@ if [[ -z $INSTALL_PATH ]]; then
   INSTALL_PATH="$(go env GOPATH)/bin"
 fi
 
-# Note that go install names the binary "agent", when it is normally
-# "buildkite-agent". Rather than renaming, I'm leaving it, so that we avoid
+# Keep the binary named "agent" rather than "buildkite-agent" so that we avoid
 # accidentally calling an existing buildkite-agent.
 AGENT="${INSTALL_PATH}/agent"
 
 echo "Installing buildkite-agent ${AGENT_VERSION} to ${AGENT}"
 
-go install "${AGENT_MODULE}@${AGENT_VERSION}"
+bash "${SCRIPT_DIR}/install-agent.sh" "${AGENT_VERSION}" "${AGENT}"
 
 echo "Installing agent_cli_discover"
 go install -buildvcs=false ./scripts/agent_cli_discover
