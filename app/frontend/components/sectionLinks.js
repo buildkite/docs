@@ -24,6 +24,20 @@ export function initSectionLinks() {
     const root = document.documentElement;
     const padding =
       parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+
+    // Keep explicit anchors such as table rows until the reader scrolls away.
+    // Turbo can set the fragment before rendering and scroll to it afterward.
+    const target = currentHash && document.getElementById(currentHash.slice(1));
+    if (
+      target &&
+      target !== document.body &&
+      !links.some((link) => link.parentElement === target) &&
+      target.getClientRects().length
+    ) {
+      const { top, bottom } = target.getBoundingClientRect();
+      if (bottom >= padding - 1 && top < root.clientHeight) return;
+    }
+
     const atBottom =
       window.scrollY > 0 &&
       root.scrollHeight - root.clientHeight - window.scrollY <= 1;
