@@ -1,5 +1,8 @@
 # Maximum build lifetime
 
+> 📘 Enforcement starts January 11, 2027
+> Buildkite Pipelines will enforce maximum build lifetimes from January 11, 2027.
+
 Buildkite Pipelines limits the lifetime of a build to [30 days by default](/docs/platform/limits#pipelines-limits). Once that time has passed, you cannot retry jobs, unblock steps, or upload steps to a build. Builds that remain in a non-terminal state past their maximum lifetime are either canceled or marked as passed or failed, depending on their state.
 
 To check a build's maximum lifetime, see [API behavior](#api-behavior). Your organization's limit can be lowered by contacting support.
