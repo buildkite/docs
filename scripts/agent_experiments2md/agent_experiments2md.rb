@@ -155,7 +155,7 @@ def format_experiment_name(name)
     else
       word.downcase
     end
-  end.join(' ')
+  end.join(' ').sub(/\A(Pre|Post) bootstrap\b/, '\1-bootstrap')
 end
 
 def release_tag(version)
@@ -224,6 +224,7 @@ def generate_markdown(experiments_data, descriptions)
         .gsub(/\n\n+/, "\n\n")
         .gsub(/\bvia\b/, 'using')
         .gsub(/\bdownloader\b/, 'download tool')
+        .gsub('](docs/', '](https://github.com/buildkite/agent/blob/main/docs/')
         .lines.map { |line| line.rstrip }.join("\n")
         .strip
       output << desc

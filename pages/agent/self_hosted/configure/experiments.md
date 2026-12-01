@@ -46,6 +46,34 @@ The API is exposed using a Unix Domain Socket. The path to the socket is not ava
 > 🛠
 > To use this feature, set <code>experiment="agent-api"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
 
+### Docker executor
+
+On a dedicated Linux agent with a static agent binary and Docker listening on
+`/var/run/docker.sock`, run:
+
+```bash
+buildkite-agent start --experiment docker-executor --executor docker \
+  --executor-docker-image your-registry.example/ci-tools:stable
+```
+
+The job image from the Agent API takes precedence over `--executor-docker-image`.
+If neither is set, the job fails rather than running on the host. The image must
+provide the configured shell and any tools the job uses, including Git and CA
+certificates for normal Git checkout. Docker and Compose clients are not injected.
+
+Agents that require valid step signatures reject per-job images because the
+signature does not cover the resolved image. Use an operator-configured image
+without a job image on those agents.
+
+The executor mounts the local Docker socket by default, giving jobs control of
+the Docker host. Use only with trusted workloads. Pass `--executor-docker-mount-socket=false`
+to omit that bind mount. This does not isolate jobs from shared host paths or any
+access you grant through operator mounts or networking. Keep experimental agents
+in a separate queue; other executors do not consume the Agent API image field.
+
+> 🛠
+> To use this feature, set <code>experiment="docker-executor"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
 ### Interpolation prefers runtime env
 
 When interpolating the pipeline level environment block, a pipeline level environment variable could take precedence over environment variables depending on the ordering. This may contravene Buildkite's [documentation](https://buildkite.com/docs/pipelines/environment-variables#environment-variable-precedence) that suggests the Job runtime environment takes precedence over that defined by combining environment variables defined in a pipeline.
@@ -142,6 +170,36 @@ already-created mirrors remain usable.
 > 🛠
 > To use this feature, set <code>experiment="origin-clonekit"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
 
+### Post-bootstrap hook
+
+Enables the agent-side `post-bootstrap` hook after each bootstrap attempt,
+including when the bootstrap is killed with SIGKILL. Install the hook in the
+agent's configured hooks path and opt in with
+`buildkite-agent start --experiment post-bootstrap-hook` or
+`experiment="post-bootstrap-hook"` in the agent config. Without the experiment,
+the hook is ignored.
+
+This is a last-resort notification backstop: report a problem or notify an
+independent watchdog to recover leftover resources, rather than perform recovery
+inside the hook. It has a one-second default timeout and runs before the agent
+reports the job finished. Hook failure or timeout does not change the job result.
+See [agent-side bootstrap hooks](https://github.com/buildkite/agent/blob/main/docs/agent-start.md#agent-side-bootstrap-hooks)
+for environment, timeout configuration, and shutdown limits.
+
+> 🛠
+> To use this feature, set <code>experiment="post-bootstrap-hook"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
+### Pre-bootstrap hook timeout
+
+Opts in to a ten-second default timeout for the agent-side `pre-bootstrap`
+hook. The agent rejects the job on timeout rather than running it without a
+successful hook result. Without this experiment, `pre-bootstrap` still runs
+with no dedicated timeout. See [agent-side bootstrap hooks](https://github.com/buildkite/agent/blob/main/docs/agent-start.md#agent-side-bootstrap-hooks)
+for configuration and reporting.
+
+> 🛠
+> To use this feature, set <code>experiment="pre-bootstrap-hook-timeout"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
 ### Program status
 
 Shows [OSC 7501 program status](https://www.superlogical.com/rex/docs/build/program-status) reports in the job log. Programs send these escape sequences to say whether they're working, blocked, done or failed. The Buildkite log viewer hides escape sequences it doesn't recognise, so with this experiment the agent writes a line after each report, such as:
@@ -163,6 +221,18 @@ The agent also reports the job's own progress, on records with these ids, so the
 - `hook/plugin/<plugin>/<hook>` for plugin hooks, such as `hook/plugin/docker/pre-command`.
 
 These reports don't add a line to the log, because the log already has a header for each of them. The agent attaches its reports to the end of a log line, so they never come before a section header. When the job ends, the agent clears the records that finished successfully, except `command`.
+
+With OpenTelemetry tracing enabled, reports also become `buildkite.program_status` events on the active hook or phase span. This includes the agent's own reports, program output, repeated reports and progress updates. Events have these attributes:
+
+| Attribute | OSC key | Meaning |
+| --- | --- | --- |
+| `buildkite.program_status.id` | `id` | Record path. An empty string means the root record. |
+| `buildkite.program_status.state` | `state` | `idle`, `working`, `done`, `blocked`, `error` or `clear`. |
+| `buildkite.program_status.message` | `msg` | Decoded message, or an empty string when absent. |
+
+Record IDs and messages are secret-redacted before export. Event timestamps record when the agent processes each report. Events do not change the span's error status: an OSC `error` report can appear on a command span that exits successfully. Events export when their span ends, are subject to the OpenTelemetry SDK's event limit, and do not require OTLP job log export.
+
+The [protocol's available keys](https://www.superlogical.com/rex/docs/build/program-status#keys) also include `kind` (`permission`, `question` or `auth`, for `blocked`), `progress` (0–100, for `working` or `blocked`), `app` (program identifier), and `title` (base64-encoded label). These four keys are not exported as event attributes yet. Both `msg` and `title` are base64-encoded on the wire; log descriptions decode them.
 
 > 🛠
 > To use this feature, set <code>experiment="program-status"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
