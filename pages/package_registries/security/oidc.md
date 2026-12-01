@@ -64,7 +64,7 @@ where:
 - the `scopes` field identifies the actions that the token can perform. The only supported scopes are `read_packages`, `write_packages`, and `delete_packages`.
 - the `claims` field contains:
 
-    * `organization-uuid`, which is the UUID of your Buildkite organization, available on your organization's **Settings** page.
+    * `organization-uuid`, which is the UUID of your Buildkite organization, available from the `id` field of the [Organizations REST API](/docs/apis/rest-api/organizations).
     * `organization-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Package Registries** or **Pipelines** in the global navigation of your organization in Buildkite.
     * `pipeline-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Pipelines** in the global navigation of your organization in Buildkite.
     * `main` or whichever branch of the repository you want to restrict package publication/uploads from pipeline builds.
