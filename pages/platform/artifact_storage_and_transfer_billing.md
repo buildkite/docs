@@ -70,6 +70,8 @@ Artifacts expire after your organization's retention period. Expired artifacts c
 
 Where retention settings are available, organization administrators can choose a shorter period. See [Artifact retention](/docs/pipelines/configure/artifact-retention) for availability and instructions.
 
+When a shorter retention period takes effect at 00:00 UTC, existing artifacts older than the new limit expire and stop counting toward storage that day. Storage counted on earlier days still contributes to the monthly average.
+
 ## Viewing your usage
 
 The **Artifacts** tab of the [**Usage** page](https://buildkite.com/organizations/~/usage) shows cards for storage, downloads, and uploads with usage for the current period against your plan's inclusion, and how much of that inclusion remains or by how much you've gone over:
