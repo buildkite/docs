@@ -52,6 +52,7 @@ The basic format for a Buildkite registry's OIDC policy is:
   scopes:
     - read_packages
   claims:
+    organization_id: organization-uuid
     organization_slug: organization-slug
     pipeline_slug: pipeline-slug
     build_branch: main
@@ -63,11 +64,14 @@ where:
 - the `scopes` field identifies the actions that the token can perform. The only supported scopes are `read_packages`, `write_packages`, and `delete_packages`.
 - the `claims` field contains:
 
+    * `organization-uuid`, which is the UUID of your Buildkite organization, available from the `id` field of the [Organizations REST API](/docs/apis/rest-api/organizations).
     * `organization-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Package Registries** or **Pipelines** in the global navigation of your organization in Buildkite.
     * `pipeline-slug`, which can be obtained from the end of your Buildkite URL, after accessing **Pipelines** in the global navigation of your organization in Buildkite.
     * `main` or whichever branch of the repository you want to restrict package publication/uploads from pipeline builds.
 
 However, more [complex OIDC policies](#define-an-oidc-policy-for-a-registry-complex-oidc-policy-example) can be created.
+
+If a statement for Buildkite agent tokens doesn't include an `organization_id` claim rule, only tokens from the organization that owns the registry can match that statement. Other statements in the same policy can still grant access. For cross-organization access, see [Organization identity for Buildkite tokens](#organization-identity-for-buildkite-tokens).
 
 ### Complex OIDC policy example
 
@@ -198,6 +202,33 @@ organization_slug: your-org
 organization_slug:
   equals: your-org
 ```
+
+<a id="organization-identity-for-buildkite-tokens"></a>
+
+#### Organization identity for Buildkite tokens
+
+For statements whose `iss` is `https://agent.buildkite.com`, Buildkite Package Registries binds trust to the Buildkite organization's immutable UUID, not its slug. An organization slug can be released and later claimed by a different organization, so a statement that only checks `organization_slug` could otherwise start trusting a different organization once the original slug is reused.
+
+If a Buildkite statement's `claims` don't include an `organization_id` claim rule, the registry requires the token's `organization_id` to match the UUID of the organization that owns the registry. This same-organization fallback applies automatically, even when the statement already restricts access using `organization_slug` or other claims.
+
+To grant access to a different Buildkite organization, add an explicit `organization_id` claim rule to the statement, using the `equals` matcher with a single organization UUID, or the `in` matcher with a list of organization UUIDs:
+
+```yaml
+- iss: https://agent.buildkite.com
+  scopes:
+    - read_packages
+  claims:
+    organization_id:
+      in:
+        - another-organization-uuid-1
+        - another-organization-uuid-2
+```
+
+An `organization_id` claim rule in a Buildkite statement must include either `equals` with a valid UUID or `in` with a nonempty array of valid UUIDs. Other matchers, such as `not_equals`, `not_in`, or `matches`, can further restrict the claim but don't satisfy the UUID requirement on their own.
+
+You can find an organization's UUID using the [Organizations REST API](/docs/apis/rest-api/organizations).
+
+Statements for other issuers don't have this UUID requirement. However, if a Buildkite statement fails this validation, the registry rejects the entire policy. Tokens from all issuers, including GitHub Actions and CircleCI, are then rejected.
 
 ## Configure a Buildkite pipeline to authenticate to a registry
 
