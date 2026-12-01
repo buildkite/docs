@@ -19,7 +19,7 @@ keywords: OpenTelemetry, tracing, observability, Datadog, honeycomb, otlp
 Control-plane spans show how long a job waited to start and how long it ran. Add agent spans to see which phases, such as checkout or command execution, took the most time. To verify that both sets of spans appear in the same trace:
 
 1. Set up the [notification service](#opentelemetry-tracing-notification-service-creating-a-new-service) and [agent tracing](#opentelemetry-tracing-from-buildkite-agent). Send both sets of spans to the same observability backend. If you configure a v3 agent manually, enable [trace context propagation](#opentelemetry-tracing-from-buildkite-agent-propagating-traces-to-buildkite-agents).
-1. Run a build with a command step on a pipeline and branch covered by the notification service. Wait for the build to finish.
+1. Start a build from the Buildkite dashboard on a pipeline and branch covered by the notification service. Use a build with a command step and no inherited `TRACEPARENT`. Wait for the build to finish.
 1. In your observability backend, find the `buildkite.build` span using the `buildkite.build.web_url` attribute. Expand the trace to find the `buildkite.job` span for your command job and the [agent spans](/docs/agent/self-hosted/monitoring-and-observability/tracing#using-opentelemetry-tracing-agent-job-spans) beneath it. The default service names are `buildkite` for control-plane spans and `buildkite-agent` for agent spans, so search across both services.
 1. Compare the job span duration with `buildkite.job.wait_time_ms`. For a command job, the span covers the time from start to finish. The attribute measures the time from when the job became runnable to when it started. If the job was slow after it started, look at the agent's `checkout` and `command` spans to see where it spent that time.
 
@@ -28,6 +28,8 @@ Control-plane spans show how long a job waited to start and how long it ran. Add
 - **No control-plane spans:** Check that the service is enabled and its pipeline scope and branch filter match the build. The service sends spans as builds, jobs, and supported steps finish, not when they start. If available, check the [request log](#opentelemetry-tracing-notification-service-request-log) for delivery errors.
 - **No agent spans:** Check that tracing is enabled and the agent can reach its OTLP endpoint. For cluster-managed tracing, check the agent startup log for `Control-plane tracing configuration applied`. If the line includes `exporter=ignored`, a local OTLP endpoint or header setting takes precedence over the cluster exporter. Agents must register again to pick up cluster configuration changes.
 - **Agent spans appear in a separate trace:** Check that an enabled notification service covers the job's pipeline and branch. Buildkite Pipelines supplies the job's parent trace context only when a service matches. For manually configured v3 agents, check that `--tracing-propagate-traceparent` is enabled. For cluster-managed v3 agents, `propagate_traceparent=false` in the startup log means the local configuration has turned it off.
+
+    If the build carries a valid `TRACEPARENT` from a trigger step or API request, the agent can join that trace even when the control-plane spans don't. To include both, the organization needs [control-plane trace joining](#opentelemetry-tracing-notification-service-propagating-traces-from-external-systems).
 
 Check the endpoint and transport for the exporter that is missing spans:
 
@@ -365,7 +367,7 @@ If you aren't using automatic configuration through a cluster, use the flags or 
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://otel-collector:4317` |
 | `OTEL_EXPORTER_OTLP_HEADERS` | See the _Authentication_ section below |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `grpc` (default) or `http/protobuf` |
-| `OTEL_RESOURCE_ATTRIBUTES` | `key1=value1,key2=value2` |
+| `OTEL_RESOURCE_ATTRIBUTES` | `key1=value1,key2=value2` (v4 only) |
 {: class="responsive-table"}
 
 See [OpenTelemetry SDK documentation](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) for more information on available environment variables.
@@ -426,7 +428,7 @@ To export OpenTelemetry traces from Buildkite hosted agents, select an OpenTelem
 
 Already registered agents keep their current configuration until they restart or reconnect. Local OTLP destination settings, including `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_HEADERS`, take precedence over the cluster configuration.
 
-For manual configuration, you can instead use a custom Linux agent image. Create custom images in the cluster's **Settings**. This example uses v4. For v3, use the [environment variables for your agent version](#opentelemetry-tracing-from-buildkite-agent-manual-configuration-with-agent-flags-and-environment-variables).
+To configure tracing manually, set the following environment variables in a [custom Linux agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images). This example uses v4. For v3, use the [v3 environment variables](#opentelemetry-tracing-from-buildkite-agent-manual-configuration-with-agent-flags-and-environment-variables) and [enable trace context propagation](#opentelemetry-tracing-from-buildkite-agent-propagating-traces-to-buildkite-agents) to join agent and control-plane spans.
 
 ```dockerfile
 # this is the same as --opentelemetry-tracing

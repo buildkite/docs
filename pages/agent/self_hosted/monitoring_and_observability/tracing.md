@@ -6,6 +6,12 @@ Distributed tracing with [OpenTelemetry](https://opentelemetry.io/) lets you gai
 
 Before starting the Buildkite agent, install and configure an OpenTelemetry Collector. Learn more about this from OpenTelemetry's [Install the Collector](https://opentelemetry.io/docs/collector/installation/) page of their documentation.
 
+The agent defaults to OTLP over gRPC with TLS at `localhost:4317`. If you're using a local Collector without TLS, set its endpoint before starting the agent:
+
+```bash
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+```
+
 Once the Collector is running, start the Buildkite agent with the command for your version. For v4:
 
 ```bash
@@ -18,7 +24,7 @@ For v3:
 buildkite-agent start --tracing-backend=opentelemetry
 ```
 
-By default, the agent sends traces over OTLP gRPC to `localhost:4317`. To use a different endpoint, set `OTEL_EXPORTER_OTLP_ENDPOINT` when starting the agent. If your collector uses HTTP, set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf`. See [endpoint and transport troubleshooting](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace-troubleshoot-missing-spans) for the difference between the generic and traces-specific endpoint variables.
+For a different Collector, set `OTEL_EXPORTER_OTLP_ENDPOINT` to its URL. If your Collector uses OTLP/HTTP, set `OTEL_EXPORTER_OTLP_PROTOCOL` to `http/protobuf` and use the HTTP endpoint. See [endpoint and transport troubleshooting](/docs/pipelines/integrations/observability/opentelemetry#verify-your-first-build-trace-troubleshoot-missing-spans) for the difference between the generic and traces-specific endpoint variables.
 
 If your collector has the `zpages` extension enabled on the default port, you can inspect its internal traces at:
 
