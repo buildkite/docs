@@ -268,7 +268,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   </tr>
   <tr>
     <th><code>concurrency_method</code></th>
-    <td>The job's <a href="/docs/pipelines/configure/step-types/command-step#concurrency-attributes">scheduling method</a>, <code>ordered</code> or <code>eager</code>. <code>null</code> when the job has no concurrency group or its step configuration isn't available.</td>
+    <td>The job's <a href="/docs/pipelines/configure/step-types/command-step#concurrency-attributes">scheduling method</a>, <code>ordered</code> or <code>eager</code>. If the job has a concurrency group and its step configuration is available but doesn't specify a method, the response returns <code>ordered</code>. If the job has no concurrency group or its step configuration isn't available, the response returns <code>null</code>.</td>
   </tr>
   <tr>
     <th><code>priority</code></th>
