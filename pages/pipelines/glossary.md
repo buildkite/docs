@@ -52,6 +52,12 @@ To learn more, see [Block step](/docs/pipelines/configure/step-types/block-step)
 
 A build is a single run of a pipeline. You can trigger a build in various ways, including through the dashboard, API, as the result of a webhook, on a schedule, or even from another pipeline using a [trigger step](#trigger-step).
 
+## Maximum build lifetime
+
+The maximum build lifetime limits how long you can retry jobs, unblock steps, or upload steps to a build. Buildkite Pipelines processes overdue builds in the background, canceling them or marking them as passed or failed according to their state.
+
+To learn more, see [Maximum build lifetime](/docs/pipelines/configure/maximum-build-lifetime).
+
 ## Build matrix
 
 A build matrix expands a single command step into multiple [jobs](#job), one for each combination of values across one or more dimensions (for example, operating system and language version). It is a concise way to run the same command across many configurations without defining each [step](#step) by hand.

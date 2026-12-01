@@ -550,6 +550,8 @@
           path: "pipelines/configure/cache"
         - name: "Build timeouts"
           path: "pipelines/configure/build-timeouts"
+        - name: "Maximum build lifetime"
+          path: "pipelines/configure/maximum-build-lifetime"
         - name: "Pipeline tags"
           path: "pipelines/configure/tags"
         - name: "Build retention"
