@@ -56,16 +56,17 @@ A token can't create, update, or delete portals.
 
 ## Access that outlives the token
 
-Some changes that a token makes stay in place after the token expires or the workload identity is disabled:
+Some access that a token creates or reads stays in place after the token expires or the workload identity is disabled:
 
 - Agent tokens that it creates keep working, and their agents can run jobs from any pipeline that uses the cluster.
 - Users and teams that it adds as cluster maintainers keep their access.
 - Schedules that it creates keep running builds.
 - Workflows that it adds to a test suite keep sending notifications.
 - Registry tokens that it creates don't expire, so they keep working.
+- Test suite API tokens that it reads keep working until you regenerate them in the suite's settings.
 - People that it invites keep their access after they accept.
 
-Remove these separately when you no longer need them, and grant `write_clusters`, `write_pipelines`, `write_suites`, and `write_registries` only to workloads that you trust.
+Remove or regenerate these separately when you no longer need them, and grant `write_clusters`, `write_pipelines`, `read_suites`, `write_suites`, and `write_registries` only to workloads that you trust.
 
 ## Unsupported APIs and scopes
 
