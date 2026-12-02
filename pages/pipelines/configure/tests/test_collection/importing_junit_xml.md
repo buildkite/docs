@@ -70,7 +70,7 @@ Note that when a payload is processed, Buildkite validates and queues each test 
 
 Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
 
-A single file can have a maximum of 5000 test results, and if that limit is exceeded then the upload request will fail. To upload more than 5000 test results for a single run upload multiple smaller files with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 #### Upload level custom tags
 
@@ -119,7 +119,7 @@ Note that when a payload is processed, Buildkite validates and queues each test 
 
 Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
 
-A single file can have a maximum of 5000 test results, and if that limit is exceeded then the upload request will fail. To upload more than 5000 test results for a single run upload multiple smaller files with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 ## How to import JUnit XML in GitHub Actions
 
@@ -152,4 +152,4 @@ Note that when a payload is processed, Buildkite validates and queues each test 
 
 Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
 
-A single file can have a maximum of 5000 test results, and if that limit is exceeded then the upload request will fail. To upload more than 5000 test results for a single run upload multiple smaller files with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
