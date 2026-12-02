@@ -98,7 +98,7 @@ For example, to import the contents of a [JSON-formatted test results](#json-tes
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see the [Buildkite](/docs/pipelines/configure/tests/test-collection/ci-environments#buildkite) or [Other CI providers](/docs/pipelines/configure/tests/test-collection/ci-environments#other-ci-providers) (including manually) on the [CI environments](/docs/pipelines/configure/tests/test-collection/ci-environments) page.
 
-To group results from multiple files into one run, upload each file separately with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 #### Upload level custom tags
 
@@ -144,7 +144,7 @@ For example, to import the contents of a `test-results.json` file in a CircleCI 
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > CircleCI](/docs/pipelines/configure/tests/test-collection/ci-environments#circleci) page section.
 
-To group results from multiple files into one run, upload each file separately with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 ## How to import JSON in GitHub Actions
 
@@ -173,7 +173,7 @@ For example, to import the contents of a `test-results.json` file in a GitHub Ac
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > GitHub Actions](/docs/pipelines/configure/tests/test-collection/ci-environments#github-actions) page section.
 
-To group results from multiple files into one run, upload each file separately with the same `run_env[key]`.
+To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 ## JSON test results data reference
 
