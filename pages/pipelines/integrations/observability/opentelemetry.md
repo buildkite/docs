@@ -367,7 +367,7 @@ If you aren't using automatic configuration through a cluster, use the flags or 
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://otel-collector:4317` |
 | `OTEL_EXPORTER_OTLP_HEADERS` | See the _Authentication_ section below |
 | `OTEL_EXPORTER_OTLP_PROTOCOL` | `grpc` (default) or `http/protobuf` |
-| `OTEL_RESOURCE_ATTRIBUTES` | `key1=value1,key2=value2` (v4 only) |
+| `OTEL_RESOURCE_ATTRIBUTES` | `key1=value1,key2=value2` |
 {: class="responsive-table"}
 
 See [OpenTelemetry SDK documentation](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/) for more information on available environment variables.
