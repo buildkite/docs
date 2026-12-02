@@ -66,9 +66,7 @@ For example, to import the contents of a `junit.xml` file in a Buildkite pipelin
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see the [Buildkite](/docs/pipelines/configure/tests/test-collection/ci-environments#buildkite) or [Other CI providers](/docs/pipelines/configure/tests/test-collection/ci-environments#other-ci-providers) (including manually) on the [CI environments](/docs/pipelines/configure/tests/test-collection/ci-environments) page.
 
-Note that when a payload is processed, Buildkite validates and queues each test execution result in a loop. For that reason, it is possible for some to be queued and others to be skipped. Even when some or all test executions get skipped, REST API will respond with a `202 Accepted` because the upload and the run were created in the database, but the skipped test execution results were not ingested.
-
-Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
 
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
@@ -115,9 +113,7 @@ For example, to import the contents of a `junit.xml` file in a CircleCI pipeline
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > CircleCI](/docs/pipelines/configure/tests/test-collection/ci-environments#circleci) page section.
 
-Note that when a payload is processed, Buildkite validates and queues each test execution result in a loop. For that reason, it is possible for some to be queued and others to be skipped. Even when some or all test executions get skipped, REST API will respond with a `202 Accepted` because the upload and the run were created in the database, but the skipped test execution results were not ingested.
-
-Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
 
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
@@ -148,8 +144,6 @@ For example, to import the contents of a `junit.xml` file in a GitHub Actions pi
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > GitHub Actions](/docs/pipelines/configure/tests/test-collection/ci-environments#github-actions) page section.
 
-Note that when a payload is processed, Buildkite validates and queues each test execution result in a loop. For that reason, it is possible for some to be queued and others to be skipped. Even when some or all test executions get skipped, REST API will respond with a `202 Accepted` because the upload and the run were created in the database, but the skipped test execution results were not ingested.
-
-Currently, the errors returned contain no information on individual records that failed the validation. This may complicate the process of fixing and retrying the request.
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
 
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
