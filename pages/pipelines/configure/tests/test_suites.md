@@ -75,8 +75,6 @@ A period picker lets you switch between a one-day and a seven-day view. One day 
 
 ## Test statistics
 
-> 📘 This feature is currently available in preview and must be enabled by Buildkite for your organization. Until it's enabled, the **Summary** page shows test statistics by team only, without the **Group by** dropdown. Contact [Buildkite support](mailto:support@buildkite.com) to request access.
-
 The **Summary** page of a test suite includes a **Test statistics** widget that breaks down test counts and execution duration. Use the **Group by** dropdown at the top of the widget to switch between **Team** (the default) and any available [tag](/docs/pipelines/configure/tests/test-suites/tags). The widget is shown by default, and users with **Full Access** to the suite can move or hide it. Learn more in [Customize the Summary layout](#trends-and-analysis-customize-the-summary-layout).
 
 - Grouping by **Team** shows a row for each team assigned to the suite, based on [test ownership](/docs/pipelines/configure/tests/test-suites/test-ownership). If your organization doesn't have teams or a TESTOWNERS file set up, Buildkite Test Engine shows a prompt to set up test ownership instead of the table.
@@ -105,8 +103,6 @@ You can also annotate span information to help investigate problems, and see det
 <%= image "span-timeline.png", width: 1868, height: 1430, alt: "Screenshot of span timeline with user-defined annotation" %>
 
 ### Summary widgets
-
-> 📘 Summary widgets and layout editing are currently available in preview and must be enabled by Buildkite for your organization. Until they're enabled, the **Summary** page shows its existing charts and tables, without the **Edit layout** button. Contact [Buildkite support](mailto:support@buildkite.com) to request access.
 
 The **Summary** page shows your suite's charts and tables in widgets. Chart widgets show a key metric above the chart, so you can see the headline value at a glance. On wider screens, widgets sit side by side in a grid. On narrower screens, they stack.
 
