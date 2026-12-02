@@ -39,6 +39,7 @@ exceptions:
   - Amazon Web Services
   - AMI
   - ANSI
+  - Anthropic
   - Anyfile
   - API(s)
   - Artifactory
@@ -279,6 +280,7 @@ exceptions:
   - Scripted
   - Secret Manager
   - Sequoia
+  - Session Manager
   - SLA
   - Slack
   - Slack Workspace

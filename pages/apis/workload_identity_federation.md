@@ -55,9 +55,9 @@ To create a workload identity:
 
 1. Select **Create Workload Identity**.
 
-The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token). These values aren't secrets, so you can store them in CI variables or commit them to your repository.
+The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token), and the number of active tokens. These values aren't secrets, so you can store them in CI variables or commit them to your repository.
 
-A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on.
+A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on. Each Buildkite organization can have up to 100 workload identities by default.
 
 ## Lock tokens to an owner with claims
 
@@ -123,8 +123,9 @@ Buildkite won't save an expression that:
 
 - **Pipelines:** Pipelines and their builds, jobs, and artifacts
 - **Teams:** Teams, their members, and their pipeline assignments. Reading a team's pipeline assignments also requires access to those pipelines.
-- **Clusters:** Clusters and their resources, such as queues, agent tokens, maintainers, and agents. Unclustered agents are never included.
+- **Clusters:** Clusters and their resources, such as queues, agent tokens, secrets, maintainers, and agents. Unclustered agents are never included.
 - **Test suites:** [Buildkite Test Engine](/docs/pipelines/configure/tests) test suites and their runs, tests, test plans, and workflows.
+- **Package registries:** [Buildkite Package Registries](/docs/package-registries) registries and their packages and registry tokens.
 
 Each row has three options:
 
@@ -140,10 +141,6 @@ For resources outside the token's access, the REST API returns `404 Not Found`. 
 
 > 🚧 Limited API support
 > Workload identity federation supports a subset of REST API endpoints and scopes. Resource access doesn't enable every operation on a resource. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints) for the supported operations.
-
-## Review issued tokens
-
-The **Tokens** tab of a workload identity's page lists the API access tokens that it issued in the last 24 hours, with their scopes, when and from which IP address they were last used, and when they expire. To revoke the tokens, disable or delete the workload identity.
 
 ## Exchange an OIDC token
 

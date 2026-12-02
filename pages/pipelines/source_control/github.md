@@ -12,7 +12,7 @@ To complete this integration, you need admin privileges for your GitHub reposito
 You can use the [Buildkite app for GitHub](#connect-your-buildkite-account-to-github-using-the-github-app) to connect a Buildkite organization to a GitHub organization.
 
 > 📘 Benefits of using the GitHub App
-> Using the GitHub App removes the reliance on individual user connections to report build statuses. See the <a href="https://buildkite.com/changelog/102-github-app-integration">changelog announcement</a>.
+> Using the GitHub App removes the reliance on individual user connections to report build statuses. See the <a href="https://buildkite.com/resources/changelog/102-github-app-integration/">changelog announcement</a>.
 
 If you want to [connect using OAuth](#connect-your-buildkite-account-to-github-using-oauth), you can still do so from your **Personal Settings**.
 
@@ -55,7 +55,7 @@ Connecting Buildkite and GitHub using the GitHub App lets your GitHub organizati
 1. Open your Buildkite organization's **Settings**.
 1. Select [**Repository Providers**](https://buildkite.com/organizations/~/repository-providers).
 1. Select **GitHub** or **GitHub (Limited Access)** depending on your requirements. See [GitHub repository provider options](#github-repository-provider-options) to determine which option is right for you.
-    <%= image "repository-providers.png", alt: "Screenshot of the Buildkite Repository Providers" %>
+    <%= image "repository-providers.png", width: 1956/2, height: 2090/2, alt: "Repository Providers selected in Settings, with GitHub and GitHub (Limited Access) highlighted in the complete Add Provider list" %>
 1. Select **Connect to a new GitHub Account**. If you have never connected your Buildkite and GitHub accounts before, you will first need to select **Connect** and authorize Buildkite.
 1. Select the GitHub organization you want to connect to your Buildkite organization.
 1. Choose which repositories Buildkite should have access to, then select **Install**.
@@ -285,6 +285,8 @@ Beyond pushes, pull requests, and tags, Buildkite Pipelines can trigger builds f
 - **Deployment statuses**: trigger builds when a deployment status changes. Requires the **Deployment** trigger mode.
 - **Branch and tag creation**: trigger builds when a new branch or tag is created.
 - **Issue activity**: trigger builds from GitHub issue activity, such as an issue being opened, edited, labeled, or closed. See [Running builds on issue activity](#running-builds-on-additional-github-events-running-builds-on-issue-activity) for requirements and limitations.
+
+For both issue comments and pull request review comments, set **Command word** to a single word such as `/bk`, not `/bk review`. With `contains` matching, the comment can include other text. The saved command must still be a single word.
 
 > 🚧 Configure the GitHub webhook for issue comments
 > To trigger builds from pull request comments, configure the repository webhook in GitHub to send both **Issue comments** and **Pull requests** events. Buildkite Pipelines uses the `pull_request` event to identify the pull request branch and commit when processing a later `issue_comment` event.
