@@ -273,7 +273,18 @@ where:
 
     To create a Windows hosted queue, use one of the [Windows instance shape values](#create-a-buildkite-hosted-queue-instance-shape-values-for-windows), such as `WINDOWS_AMD64_2X8`. Windows hosted queues require a Trial, Pro, or Enterprise plan.
 
-    To set a [custom default image for a Linux hosted queue](/docs/apis/graphql/cookbooks/hosted-agents#set-a-custom-image-url-for-a-buildkite-hosted-queue) at creation, specify `hostedAgents.platformSettings.linux.agentImageRef`.
+    You can also specify a [custom agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images) for a Linux hosted queue by passing its URL as the value of the `agentImageRef` field, nested within the `platformSettings` and `linux` objects. The image must be publicly available or pushed to the [internal container registry](/docs/agent/buildkite-hosted/internal-container-registry). For example:
+
+    ```graphql
+    hostedAgents: {
+      instanceShape: LINUX_AMD64_2X4
+      platformSettings: {
+        linux: {
+          agentImageRef: "my-registry.example.com/my-org/my-image:tag"
+        }
+      }
+    }
+    ```
 
 ### Instance shape values for Linux
 
