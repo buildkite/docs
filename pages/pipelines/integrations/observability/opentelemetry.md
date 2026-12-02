@@ -388,7 +388,7 @@ To export OpenTelemetry traces from Buildkite hosted agents, select an OpenTelem
 
 Already registered agents keep their current configuration until they restart or reconnect. Local OTLP destination settings, including `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_HEADERS`, take precedence over the cluster configuration.
 
-For manual configuration, you can instead use a custom Linux agent image with the following environment variables set. Create custom images in the cluster's **Settings**.
+For manual configuration, you can instead use a [custom Linux agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images) with the following environment variables set.
 
 ```dockerfile
 # this is the same as --opentelemetry-tracing
