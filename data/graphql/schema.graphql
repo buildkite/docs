@@ -387,6 +387,11 @@ type AgentConnection implements Connection {
   A list of edges.
   """
   edges: [AgentEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Agent]
   pageInfo: PageInfo
 }
 
@@ -572,6 +577,11 @@ type AgentTokenConnection implements Connection {
   A list of edges.
   """
   edges: [AgentTokenEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [AgentToken]
   pageInfo: PageInfo
 }
 
@@ -733,6 +743,11 @@ type AnnotationConnection implements Connection {
   A list of edges.
   """
   edges: [AnnotationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Annotation]
   pageInfo: PageInfo
 }
 
@@ -907,6 +922,11 @@ type ArtifactConnection implements Connection {
   A list of edges.
   """
   edges: [ArtifactEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Artifact]
   pageInfo: PageInfo
 }
 
@@ -1490,14 +1510,36 @@ type AuthorizationBitbucket implements Authorization & Node {
   id: ID!
 }
 
+"""
+The connection type for Authorization.
+"""
 type AuthorizationConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [AuthorizationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Authorization]
   pageInfo: PageInfo
 }
 
+"""
+An edge in a connection.
+"""
 type AuthorizationEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: Authorization
 }
 
@@ -1936,9 +1978,21 @@ type BuildCancelPayload {
   clientMutationId: String
 }
 
+"""
+The connection type for Build.
+"""
 type BuildConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [BuildEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Build]
   pageInfo: PageInfo
 }
 
@@ -1997,8 +2051,15 @@ Either a `User` or an `UnregisteredUser` type
 """
 union BuildCreator = UnregisteredUser | User
 
+"""
+An edge in a connection.
+"""
 type BuildEdge {
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: Build
 }
 
@@ -2027,6 +2088,11 @@ type BuildMetaDataConnection implements Connection {
   A list of edges.
   """
   edges: [BuildMetaDataEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [BuildMetaData]
   pageInfo: PageInfo
 }
 
@@ -2383,6 +2449,11 @@ type CacheRegistryConnection implements Connection {
   A list of edges.
   """
   edges: [CacheRegistryEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [CacheRegistry]
   pageInfo: PageInfo
 }
 
@@ -2628,9 +2699,21 @@ type Cluster implements Node {
   uuid: ID!
 }
 
+"""
+The connection type for ClusterToken.
+"""
 type ClusterAgentTokenConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [ClusterAgentTokenEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ClusterToken]
   pageInfo: PageInfo
 }
 
@@ -2694,8 +2777,15 @@ type ClusterAgentTokenCreatePayload {
   tokenValue: String!
 }
 
+"""
+An edge in a connection.
+"""
 type ClusterAgentTokenEdge {
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: ClusterToken
 }
 
@@ -2783,6 +2873,11 @@ type ClusterConnection implements Connection {
   A list of edges.
   """
   edges: [ClusterEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Cluster]
   pageInfo: PageInfo
 }
 
@@ -3001,6 +3096,11 @@ type ClusterQueueConnection implements Connection {
   A list of edges.
   """
   edges: [ClusterQueueEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ClusterQueue]
   pageInfo: PageInfo
 }
 
@@ -3474,6 +3574,11 @@ type DependencyConnection implements Connection {
   A list of edges.
   """
   edges: [DependencyEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Dependency]
   pageInfo: PageInfo
 }
 
@@ -3566,6 +3671,11 @@ type DeploymentArtifactConnection implements Connection {
   A list of edges.
   """
   edges: [DeploymentArtifactEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [DeploymentArtifact]
   pageInfo: PageInfo
 }
 
@@ -3704,6 +3814,11 @@ type DeploymentArtifactVersionConnection implements Connection {
   A list of edges.
   """
   edges: [DeploymentArtifactVersionEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [DeploymentArtifactVersion]
   pageInfo: PageInfo
 }
 
@@ -3821,6 +3936,11 @@ type EmailConnection implements Connection {
   A list of edges.
   """
   edges: [EmailEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Email]
   pageInfo: PageInfo
 }
 
@@ -4428,14 +4548,36 @@ input JobConcurrencySearch {
   group: [String!]
 }
 
+"""
+The connection type for Job.
+"""
 type JobConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [JobEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Job]
   pageInfo: PageInfo
 }
 
+"""
+An edge in a connection.
+"""
 type JobEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: Job
 }
 
@@ -4675,14 +4817,36 @@ type JobEventChanged implements JobEvent & Node {
   uuid: ID!
 }
 
+"""
+The connection type for JobEvent.
+"""
 type JobEventConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [JobEventEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [JobEvent]
   pageInfo: PageInfo
 }
 
+"""
+An edge in a connection.
+"""
 type JobEventEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: JobEvent!
 }
 
@@ -7380,7 +7544,14 @@ type Organization implements Node {
     revoked: Boolean
   ): AgentTokenConnection
   agents(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
 
     """
@@ -7397,12 +7568,20 @@ type Organization implements Node {
     Pass `false` to exclude agents that belong to a cluster queue
     """
     clustered: Boolean = true
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
 
     """
     Filter agents by whether they are running a job or not
     """
     isRunningJob: Boolean
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7460,9 +7639,25 @@ type Organization implements Node {
     Filter the events by the type of actor who initiated them
     """
     actorType: [AuditActorType!]
+
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7602,9 +7797,24 @@ type Organization implements Node {
   iconUrl: String
   id: ID!
   invitations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7699,19 +7909,34 @@ type Organization implements Node {
   Returns users within the organization
   """
   members(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
 
     """
     The primary email of the team member
     """
     email: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
 
     """
     Filter to members with a 'last seen at' value that is nil or before the given date
     """
     inactiveSince: DateTime
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7753,9 +7978,24 @@ type Organization implements Node {
   Return all the pipeline templates the current user has access to for this organization
   """
   pipelineTemplates(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7768,6 +8008,9 @@ type Organization implements Node {
   Return all the pipelines the current user has access to for this organization
   """
   pipelines(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
 
     """
@@ -7775,6 +8018,10 @@ type Organization implements Node {
     provided, all pipelines are returned regardless of archived state.
     """
     archived: Boolean
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
 
     """
@@ -7794,7 +8041,15 @@ type Organization implements Node {
     Only return favorited pipelines
     """
     favorite: Boolean
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7828,11 +8083,26 @@ type Organization implements Node {
   Return all the registries the current user has access to for this organization
   """
   registries(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
     createdAtFrom: DateTime
     createdAtTo: DateTime
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -8022,11 +8292,26 @@ type Organization implements Node {
   Return all the suite the current user has access to for this organization
   """
   suites(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
     createdAtFrom: DateTime
     createdAtTo: DateTime
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -8049,9 +8334,24 @@ type Organization implements Node {
   Returns teams within the organization that the viewer can see
   """
   teams(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -8211,14 +8511,36 @@ type OrganizationAPIIPAllowlistUpdateMutationPayload {
   organization: Organization
 }
 
+"""
+The connection type for AuditEvent.
+"""
 type OrganizationAuditEventConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [OrganizationAuditEventEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [AuditEvent]
   pageInfo: PageInfo
 }
 
+"""
+An edge in a connection.
+"""
 type OrganizationAuditEventEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: AuditEvent
 }
 
@@ -8330,14 +8652,33 @@ type OrganizationBannerUpsertPayload {
   clientMutationId: String
 }
 
+"""
+The connection type for Organization.
+"""
 type OrganizationConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [OrganizationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Organization]
   pageInfo: PageInfo
 }
 
+"""
+An edge in a connection.
+"""
 type OrganizationEdge {
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: Organization
 }
 
@@ -8464,6 +8805,11 @@ type OrganizationInvitationConnection implements Connection {
   A list of edges.
   """
   edges: [OrganizationInvitationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [OrganizationInvitation]
   pageInfo: PageInfo
 }
 
@@ -8651,6 +8997,11 @@ type OrganizationInvitationTeamAssignmentConnection implements Connection {
   A list of edges.
   """
   edges: [OrganizationInvitationTeamAssignmentEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [OrganizationInvitationTeamAssignment]
   pageInfo: PageInfo
 }
 
@@ -8757,9 +9108,24 @@ type OrganizationMember implements Node {
   Teams that this user is a part of within the organization
   """
   teams(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -8785,6 +9151,11 @@ type OrganizationMemberConnection implements Connection {
   A list of edges.
   """
   edges: [OrganizationMemberEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [OrganizationMember]
   pageInfo: PageInfo
 }
 
@@ -8882,6 +9253,11 @@ type OrganizationMemberPipelineConnection implements Connection {
   A list of edges.
   """
   edges: [OrganizationMemberPipelineEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [OrganizationMemberPipeline]
   pageInfo: PageInfo
 }
 
@@ -9618,6 +9994,11 @@ type PipelineConnection implements Connection {
   A list of edges.
   """
   edges: [PipelineEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Pipeline]
   pageInfo: PageInfo
 }
 
@@ -9934,6 +10315,11 @@ type PipelineMetricConnection implements Connection {
   A list of edges.
   """
   edges: [PipelineMetricEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [PipelineMetric]
   pageInfo: PageInfo
 }
 
@@ -10143,6 +10529,11 @@ type PipelineScheduleConnection implements Connection {
   A list of edges.
   """
   edges: [PipelineScheduleEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [PipelineSchedule]
   pageInfo: PageInfo
 }
 
@@ -10381,6 +10772,11 @@ type PipelineTemplateConnection implements Connection {
   A list of edges.
   """
   edges: [PipelineTemplateEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [PipelineTemplate]
   pageInfo: PageInfo
 }
 
@@ -11099,6 +11495,11 @@ type RegistryConnection implements Connection {
   A list of edges.
   """
   edges: [RegistryEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Registry]
   pageInfo: PageInfo
 }
 
@@ -11239,6 +11640,11 @@ type ReleaseComponentConnection implements Connection {
   A list of edges.
   """
   edges: [ReleaseComponentEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseComponent]
   pageInfo: PageInfo
 }
 
@@ -11337,6 +11743,11 @@ type ReleaseComponentInstanceConnection implements Connection {
   A list of edges.
   """
   edges: [ReleaseComponentInstanceEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseComponentInstance]
   pageInfo: PageInfo
 }
 
@@ -11403,6 +11814,11 @@ type ReleaseComponentInstanceStatusConnection implements Connection {
   A list of edges.
   """
   edges: [ReleaseComponentInstanceStatusEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseComponentInstanceStatus]
   pageInfo: PageInfo
 }
 
@@ -11554,6 +11970,11 @@ type ReleaseObservationConnection implements Connection {
   A list of edges.
   """
   edges: [ReleaseObservationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseObservation]
   pageInfo: PageInfo
 }
 
@@ -11804,6 +12225,11 @@ type ReleaseTargetConnection implements Connection {
   A list of edges.
   """
   edges: [ReleaseTargetEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseTarget]
   pageInfo: PageInfo
 }
 
@@ -13096,6 +13522,11 @@ type RuleConnection implements Connection {
   A list of edges.
   """
   edges: [RuleEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Rule]
   pageInfo: PageInfo
 }
 
@@ -13327,6 +13758,11 @@ type SSOAuthorizationConnection implements Connection {
   A list of edges.
   """
   edges: [SSOAuthorizationEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [SSOAuthorization]
   pageInfo: PageInfo
 }
 
@@ -13478,9 +13914,21 @@ interface SSOProvider {
   uuid: ID!
 }
 
+"""
+The connection type for SSOProvider.
+"""
 type SSOProviderConnection implements Connection {
   count: Int!
+
+  """
+  A list of edges.
+  """
   edges: [SSOProviderEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [SSOProvider]
   pageInfo: PageInfo
 }
 
@@ -13571,8 +14019,18 @@ type SSOProviderDisablePayload {
   ssoProvider: SSOProvider!
 }
 
+"""
+An edge in a connection.
+"""
 type SSOProviderEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
   node: SSOProvider
 }
 
@@ -14492,6 +14950,11 @@ type SuiteConnection implements Connection {
   A list of edges.
   """
   edges: [SuiteEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Suite]
   pageInfo: PageInfo
 }
 
@@ -14689,9 +15152,24 @@ type Team implements Node {
   Users that are part of this team
   """
   members(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -14767,14 +15245,29 @@ type Team implements Node {
   Pipelines associated with this team
   """
   pipelines(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
 
     """
     Filter pipelines by archive status; omit to include all pipelines
     """
     archived: Boolean
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -14797,9 +15290,24 @@ type Team implements Node {
   Registries associated with this team
   """
   registries(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -14817,9 +15325,24 @@ type Team implements Node {
   Suites associated with this team
   """
   suites(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
     after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
     before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -14844,6 +15367,11 @@ type TeamConnection implements Connection {
   A list of edges.
   """
   edges: [TeamEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [Team]
   pageInfo: PageInfo
 }
 
@@ -15013,6 +15541,11 @@ type TeamMemberConnection implements Connection {
   A list of edges.
   """
   edges: [TeamMemberEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [TeamMember]
   pageInfo: PageInfo
 }
 
@@ -15263,6 +15796,11 @@ type TeamPipelineConnection implements Connection {
   A list of edges.
   """
   edges: [TeamPipelineEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [TeamPipeline]
   pageInfo: PageInfo
 }
 
@@ -15464,6 +16002,11 @@ type TeamRegistryConnection implements Connection {
   A list of edges.
   """
   edges: [TeamRegistryEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [TeamRegistry]
   pageInfo: PageInfo
 }
 
@@ -15645,6 +16188,11 @@ type TeamSuiteConnection implements Connection {
   A list of edges.
   """
   edges: [TeamSuiteEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [TeamSuite]
   pageInfo: PageInfo
 }
 
@@ -15888,8 +16436,25 @@ type User implements Node {
   Returns builds that this user has created.
   """
   builds(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
     branch: [String!]
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
     metaData: [String!]
 
@@ -15959,8 +16524,25 @@ type Viewer implements Node {
     type: [AuthorizationType!]
   ): AuthorizationConnection
   builds(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
     branch: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
     metaData: [String!]
 
