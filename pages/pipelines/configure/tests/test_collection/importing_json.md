@@ -98,6 +98,8 @@ For example, to import the contents of a [JSON-formatted test results](#json-tes
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see the [Buildkite](/docs/pipelines/configure/tests/test-collection/ci-environments#buildkite) or [Other CI providers](/docs/pipelines/configure/tests/test-collection/ci-environments#other-ci-providers) (including manually) on the [CI environments](/docs/pipelines/configure/tests/test-collection/ci-environments) page.
 
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
+
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 #### Upload level custom tags
@@ -144,6 +146,8 @@ For example, to import the contents of a `test-results.json` file in a CircleCI 
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > CircleCI](/docs/pipelines/configure/tests/test-collection/ci-environments#circleci) page section.
 
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
+
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
 ## How to import JSON in GitHub Actions
@@ -172,6 +176,8 @@ For example, to import the contents of a `test-results.json` file in a GitHub Ac
     ```
 
 To learn more about passing through environment variables to `run_env`-prefixed fields, see [CI environments > GitHub Actions](/docs/pipelines/configure/tests/test-collection/ci-environments#github-actions) page section.
+
+The upload API responds with `202 Accepted` before it processes the test results. The response includes an `upload_url`, which links to a page that shows whether the upload was processed successfully and, if not, the reason. During processing, test results that fail validation are skipped and valid results from the same upload are still ingested. The upload page doesn't list which individual test results were skipped.
 
 To group results from multiple files into one run (for example, one file for each parallel job), upload each file separately with the same `run_env[key]` value.
 
