@@ -174,7 +174,7 @@ AWS Key Management Service (AWS KMS) is a web service that securely protects cry
 AWS KMS has a myriad of options when creating keys, for pipeline signing we require that you use some specific settings.
 
 1. The key type must be Asymmetric and have a usage type of `SIGN_VERIFY`.
-2. The key spec must be `ECC_NIST_P256`.
+2. The key spec must be one of the supported key specs listed below. The `ECC_NIST_P256` key spec is the only key spec that works on agent versions earlier than 4.15.0.
 
 If you're using the AWS CLI the key can be created as follows:
 
@@ -191,6 +191,20 @@ aws kms create-alias \
   --alias-name alias/example-alias \
   --target-key-id 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+#### Supported key specs
+
+The agent reads the algorithm from the key spec and selects the matching JWS algorithm for signatures. The following AWS KMS key specs are supported:
+
+AWS KMS key spec | JWS algorithm
+---------------- | -------------
+`ECC_NIST_P256`  | `ES256`
+`ECC_NIST_P384`  | `ES384`
+`ECC_NIST_P521`  | `ES512`
+{: class="two-column"}
+
+> 🚧 Key specs other than ECC_NIST_P256 require agent version 4.15.0 or later
+> Agent versions earlier than 4.15.0 only support `ECC_NIST_P256` keys. On these versions, configuring a key with any other key spec stops the agent from starting, and causes `buildkite-agent pipeline upload` and `buildkite-agent tool sign` to fail with an `unsupported key spec` error. If any of your agents run a version earlier than 4.15.0, use an `ECC_NIST_P256` key.
 
 ### Step 2: Configure the agents
 
