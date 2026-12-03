@@ -203,8 +203,6 @@ AWS KMS key spec | JWS algorithm
 `ECC_NIST_P521`  | `ES512`
 {: class="two-column"}
 
-RSA key specs aren't supported, because an RSA key's spec doesn't determine which of its several signing algorithms and hash functions to use.
-
 > 🚧 Key specs other than ECC_NIST_P256 require agent version 4.15.0 or later
 > Agent versions earlier than 4.15.0 only support `ECC_NIST_P256` keys. On these versions, configuring a key with any other key spec stops the agent from starting, and causes `buildkite-agent pipeline upload` and `buildkite-agent tool sign` to fail with an `unsupported key spec` error. If any of your agents run a version earlier than 4.15.0, use an `ECC_NIST_P256` key.
 
