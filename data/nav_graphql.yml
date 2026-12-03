@@ -20,6 +20,8 @@
     path: apis/graphql/schemas/query/job
   - name: node
     path: apis/graphql/schemas/query/node
+  - name: nodes
+    path: apis/graphql/schemas/query/nodes
   - name: notificationService
     path: apis/graphql/schemas/query/notificationservice
   - name: organization
@@ -198,6 +200,12 @@
     path: apis/graphql/schemas/mutation/releasecomponentunarchive
   - name: releaseComponentUpdate
     path: apis/graphql/schemas/mutation/releasecomponentupdate
+  - name: releaseLabelCreate
+    path: apis/graphql/schemas/mutation/releaselabelcreate
+  - name: releaseLabelDelete
+    path: apis/graphql/schemas/mutation/releaselabeldelete
+  - name: releaseLabelUpdate
+    path: apis/graphql/schemas/mutation/releaselabelupdate
   - name: releaseObservationsReport
     path: apis/graphql/schemas/mutation/releaseobservationsreport
   - name: releaseTargetArchive
@@ -790,6 +798,20 @@
     path: apis/graphql/schemas/object/releasecomponentunarchivepayload
   - name: ReleaseComponentUpdatePayload
     path: apis/graphql/schemas/object/releasecomponentupdatepayload
+  - name: ReleaseLabel
+    path: apis/graphql/schemas/object/releaselabel
+  - name: ReleaseLabelConnection
+    path: apis/graphql/schemas/object/releaselabelconnection
+  - name: ReleaseLabelCreatePayload
+    path: apis/graphql/schemas/object/releaselabelcreatepayload
+  - name: ReleaseLabelDeletePayload
+    path: apis/graphql/schemas/object/releaselabeldeletepayload
+  - name: ReleaseLabelEdge
+    path: apis/graphql/schemas/object/releaselabeledge
+  - name: ReleaseLabelEntry
+    path: apis/graphql/schemas/object/releaselabelentry
+  - name: ReleaseLabelUpdatePayload
+    path: apis/graphql/schemas/object/releaselabelupdatepayload
   - name: ReleaseObservation
     path: apis/graphql/schemas/object/releaseobservation
   - name: ReleaseObservationConnection
@@ -1172,6 +1194,8 @@
     path: apis/graphql/schemas/enum/releasecatalogresolutionreason
   - name: ReleaseCatalogResolutionStatus
     path: apis/graphql/schemas/enum/releasecatalogresolutionstatus
+  - name: ReleaseLabelValueType
+    path: apis/graphql/schemas/enum/releaselabelvaluetype
   - name: ReleaseObservationType
     path: apis/graphql/schemas/enum/releaseobservationtype
   - name: RevokeInactiveTokenPeriod
@@ -1406,6 +1430,14 @@
     path: apis/graphql/schemas/input-object/releasecomponentunarchiveinput
   - name: ReleaseComponentUpdateInput
     path: apis/graphql/schemas/input-object/releasecomponentupdateinput
+  - name: ReleaseLabelCreateInput
+    path: apis/graphql/schemas/input-object/releaselabelcreateinput
+  - name: ReleaseLabelDeleteInput
+    path: apis/graphql/schemas/input-object/releaselabeldeleteinput
+  - name: ReleaseLabelEntryInput
+    path: apis/graphql/schemas/input-object/releaselabelentryinput
+  - name: ReleaseLabelUpdateInput
+    path: apis/graphql/schemas/input-object/releaselabelupdateinput
   - name: ReleaseObservationInput
     path: apis/graphql/schemas/input-object/releaseobservationinput
   - name: ReleaseObservationsReportInput

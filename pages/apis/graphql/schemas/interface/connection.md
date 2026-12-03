@@ -134,6 +134,9 @@ toc: false
 <a href="/docs/apis/graphql/schemas/object/releasecomponentinstancestatusconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentInstanceStatusConnection">
   <code>ReleaseComponentInstanceStatusConnection</code>
 </a>
+<a href="/docs/apis/graphql/schemas/object/releaselabelconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseLabelConnection">
+  <code>ReleaseLabelConnection</code>
+</a>
 <a href="/docs/apis/graphql/schemas/object/releaseobservationconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseObservationConnection">
   <code>ReleaseObservationConnection</code>
 </a>

@@ -2,6 +2,7 @@ ACLs
 addr
 agentic
 allow_any_instance_of
+allowedValues
 allowlist
 allowlisted
 allowlisting

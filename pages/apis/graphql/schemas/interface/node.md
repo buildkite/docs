@@ -218,6 +218,9 @@ An object with an ID.
 <a href="/docs/apis/graphql/schemas/object/releasecomponentinstance" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentInstance">
   <code>ReleaseComponentInstance</code>
 </a>
+<a href="/docs/apis/graphql/schemas/object/releaselabel" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseLabel">
+  <code>ReleaseLabel</code>
+</a>
 <a href="/docs/apis/graphql/schemas/object/releaseobservation" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseObservation">
   <code>ReleaseObservation</code>
 </a>

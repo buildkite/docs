@@ -1813,7 +1813,27 @@ type Build implements Node {
   The message for the build
   """
   message: String
-  metaData(first: Int, last: Int): BuildMetaDataConnection
+  metaData(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+  ): BuildMetaDataConnection
 
   """
   The number of the build
@@ -2602,7 +2622,27 @@ type Cluster implements Node {
   """
   Returns agent tokens for the Cluster
   """
-  agentTokens(first: Int, last: Int): ClusterAgentTokenConnection
+  agentTokens(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+  ): ClusterAgentTokenConnection
 
   """
   Public UUID of the selected OpenTelemetry notification service; null when unconfigured or unavailable to the caller
@@ -2781,6 +2821,9 @@ type ClusterAgentTokenCreatePayload {
 An edge in a connection.
 """
 type ClusterAgentTokenEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
 
   """
@@ -5818,7 +5861,24 @@ type JobTypeCommand implements JobInterface & Node {
   Artifacts uploaded to this job
   """
   artifacts(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -7030,6 +7090,36 @@ type Mutation {
   ): ReleaseComponentUpdatePayload
 
   """
+  Create an organization-wide Releases label definition.
+  """
+  releaseLabelCreate(
+    """
+    Parameters for ReleaseLabelCreate
+    """
+    input: ReleaseLabelCreateInput!
+  ): ReleaseLabelCreatePayload
+
+  """
+  Delete a Releases label definition when no active resources use its key.
+  """
+  releaseLabelDelete(
+    """
+    Parameters for ReleaseLabelDelete
+    """
+    input: ReleaseLabelDeleteInput!
+  ): ReleaseLabelDeletePayload
+
+  """
+  Update a Releases label definition's value type, allowed values, or description.
+  """
+  releaseLabelUpdate(
+    """
+    Parameters for ReleaseLabelUpdate
+    """
+    input: ReleaseLabelUpdateInput!
+  ): ReleaseLabelUpdatePayload
+
+  """
   Append 1–100 observations atomically, including on archived infrastructure.
   Identical retries return the original observations.
   """
@@ -7535,7 +7625,24 @@ type Organization implements Node {
   Returns agent access tokens for an Organization. By default returns all tokens, whether revoked or non-revoked.
   """
   agentTokens(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
     first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
     last: Int
 
     """
@@ -8157,6 +8264,36 @@ type Organization implements Node {
   ): ReleaseComponentConnection
 
   """
+  Find a Releases label definition by key or UUID
+  """
+  releaseLabel(key: String, uuid: ID): ReleaseLabel
+
+  """
+  Organization-wide Releases label definitions, newest first
+  """
+  releaseLabels(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+  ): ReleaseLabelConnection
+
+  """
   Find a Releases target by name or UUID
   """
   releaseTarget(name: String, uuid: ID): ReleaseTarget
@@ -8179,6 +8316,11 @@ type Organization implements Node {
     Returns the first _n_ elements from the list.
     """
     first: Int
+
+    """
+    Filter targets matching all supplied key/value label pairs
+    """
+    labels: [ReleaseLabelEntryInput!]
 
     """
     Returns the last _n_ elements from the list.
@@ -8674,6 +8816,9 @@ type OrganizationConnection implements Connection {
 An edge in a connection.
 """
 type OrganizationEdge {
+  """
+  A cursor for use in pagination.
+  """
   cursor: String!
 
   """
@@ -8783,6 +8928,16 @@ type OrganizationInvitation implements Node {
   Teams that have been assigned to this invitation
   """
   teams(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
     """
     Returns the first _n_ elements from the list.
     """
@@ -9832,7 +9987,27 @@ type Pipeline implements Node {
   be set to this value.
   """
   maximumTimeoutInMinutes: Int
-  metrics(first: Int, last: Int): PipelineMetricConnection
+  metrics(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+  ): PipelineMetricConnection
 
   """
   The name of the pipeline
@@ -9860,7 +10035,22 @@ type Pipeline implements Node {
   """
   Schedules for this pipeline
   """
-  schedules(first: Int): PipelineScheduleConnection
+  schedules(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+  ): PipelineScheduleConnection
 
   """
   When a new build is created on a branch, any previous builds that haven't yet
@@ -11198,6 +11388,16 @@ type Query {
   ): Node
 
   """
+  Fetches a list of objects given a list of IDs.
+  """
+  nodes(
+    """
+    IDs of the objects.
+    """
+    ids: [ID!]!
+  ): [Node]!
+
+  """
   Find a notification service via its UUID
   """
   notificationService(
@@ -11928,6 +12128,166 @@ type ReleaseComponentUpdatePayload {
 }
 
 """
+An organization-wide Releases label definition and optional enum value policy
+"""
+type ReleaseLabel implements Node {
+  allowedValues: [String!]!
+  createdAt: DateTime!
+  description: String
+  id: ID!
+  key: String!
+  organization: Organization!
+  updatedAt: DateTime!
+
+  """
+  The public UUID of this Releases resource
+  """
+  uuid: ID!
+  valueType: ReleaseLabelValueType!
+}
+
+"""
+The connection type for ReleaseLabel.
+"""
+type ReleaseLabelConnection implements Connection {
+  count: Int!
+
+  """
+  A list of edges.
+  """
+  edges: [ReleaseLabelEdge]
+
+  """
+  A list of nodes.
+  """
+  nodes: [ReleaseLabel]
+  pageInfo: PageInfo
+}
+
+"""
+Autogenerated input type of ReleaseLabelCreate
+"""
+input ReleaseLabelCreateInput {
+  allowedValues: [String!]
+
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  description: String
+  key: String!
+  organizationId: ID!
+  valueType: ReleaseLabelValueType!
+}
+
+"""
+Autogenerated return type of ReleaseLabelCreate.
+"""
+type ReleaseLabelCreatePayload {
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  label: ReleaseLabel!
+}
+
+"""
+Autogenerated input type of ReleaseLabelDelete
+"""
+input ReleaseLabelDeleteInput {
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  id: ID!
+}
+
+"""
+Autogenerated return type of ReleaseLabelDelete.
+"""
+type ReleaseLabelDeletePayload {
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  deletedLabelId: ID!
+}
+
+"""
+An edge in a connection.
+"""
+type ReleaseLabelEdge {
+  """
+  A cursor for use in pagination.
+  """
+  cursor: String!
+
+  """
+  The item at the end of the edge.
+  """
+  node: ReleaseLabel
+}
+
+"""
+A key/value label assigned to a Releases resource, with its organization-wide label definition if one exists
+"""
+type ReleaseLabelEntry {
+  key: String!
+
+  """
+  The organization-wide label definition for this key, or null for free-form labels
+  """
+  label: ReleaseLabel
+  value: String!
+}
+
+"""
+A key/value label entry
+"""
+input ReleaseLabelEntryInput {
+  key: String!
+  value: String!
+}
+
+"""
+Autogenerated input type of ReleaseLabelUpdate
+"""
+input ReleaseLabelUpdateInput {
+  allowedValues: [String!]
+
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  description: String
+  id: ID!
+  valueType: ReleaseLabelValueType
+}
+
+"""
+Autogenerated return type of ReleaseLabelUpdate.
+"""
+type ReleaseLabelUpdatePayload {
+  """
+  A unique identifier for the client performing the mutation.
+  """
+  clientMutationId: String
+  label: ReleaseLabel!
+}
+
+enum ReleaseLabelValueType {
+  """
+  Value restricted to allowedValues
+  """
+  ENUM
+
+  """
+  Free-form string value
+  """
+  STRING
+}
+
+"""
 An immutable report in a target's observation history
 """
 type ReleaseObservation implements Node {
@@ -12150,9 +12510,9 @@ type ReleaseTarget implements Node {
   ): ReleaseComponentInstanceConnection
 
   """
-  Target labels, represented as a JSON-encoded string
+  Labels assigned to this target, ordered by key
   """
-  labels: JSON!
+  labels: [ReleaseLabelEntry!]!
   name: String!
 
   """
@@ -12243,9 +12603,9 @@ input ReleaseTargetCreateInput {
   clientMutationId: String
 
   """
-  A JSON-encoded string-to-string map, defaulting to empty and preserving whitespace
+  Key/value label entries, defaulting to empty and preserving whitespace
   """
-  labels: JSON
+  labels: [ReleaseLabelEntryInput!]
   name: String!
   organizationId: ID!
 }
@@ -12309,9 +12669,9 @@ input ReleaseTargetUpdateInput {
   id: ID!
 
   """
-  A JSON-encoded string-to-string map; null is invalid
+  Key/value label entries replacing the target's entire label map; null is invalid
   """
-  labels: JSON
+  labels: [ReleaseLabelEntryInput!]
   name: String
 }
 
@@ -16588,7 +16948,27 @@ type Viewer implements Node {
   """
   id: ID!
   notice(namespace: NoticeNamespaces!, scope: String!): Notice
-  organizations(first: Int, last: Int): OrganizationConnection
+  organizations(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: String
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: String
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+  ): OrganizationConnection
 
   """
   The current user's permissions
