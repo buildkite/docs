@@ -72,7 +72,7 @@ steps:
       # Pin the same helm-deploy build as buildkite/buildkite.
       HELM_DEPLOY_IMAGE: "${ECR_ACCOUNT_ID}.dkr.ecr.us-east-1.amazonaws.com/helm-deploy:246"
       # The commit of buildkite/internal-charts to deploy charts/docs from.
-      INTERNAL_CHARTS_REF: "a9d1ac1c1c0954cc9775773a39d80c1bf1487230"
+      INTERNAL_CHARTS_REF: "d885d6a79216868afcc2d214cb206df99cdc0a24"
       # TAILSCALE_CLIENT_ID, TAILSCALE_TAGS and TAILSCALE_VERIFY_PEER_TAG come
       # from the pipeline env in buildkite/saas-iac, so they aren't mirrored to
       # the public docs repo.
