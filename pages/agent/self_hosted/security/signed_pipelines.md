@@ -174,7 +174,7 @@ AWS Key Management Service (AWS KMS) is a web service that securely protects cry
 AWS KMS has a myriad of options when creating keys, for pipeline signing we require that you use some specific settings.
 
 1. The key type must be Asymmetric and have a usage type of `SIGN_VERIFY`.
-2. The key spec must be `ECC_NIST_P256`.
+2. The key spec must be one of the supported key specs listed below.
 
 If you're using the AWS CLI the key can be created as follows:
 
@@ -191,6 +191,19 @@ aws kms create-alias \
   --alias-name alias/example-alias \
   --target-key-id 1234abcd-12ab-34cd-56ef-1234567890ab
 ```
+
+#### Supported key specs
+
+The agent reads the algorithm from the key spec and selects the matching JWS algorithm for signatures. The following AWS KMS key specs are supported:
+
+AWS KMS key spec | JWS algorithm
+---------------- | -------------
+`ECC_NIST_P256`  | `ES256`
+`ECC_NIST_P384`  | `ES384`
+`ECC_NIST_P521`  | `ES512`
+{: class="two-column"}
+
+RSA key specs aren't supported, because an RSA key's spec doesn't determine which of its several signing algorithms and hash functions to use.
 
 ### Step 2: Configure the agents
 
