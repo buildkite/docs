@@ -33,7 +33,9 @@ The circular chart shows the proportions of connected agents that are in use, id
 
 ### Current wait time
 
-**Current wait time** shows the p50, p95, and p99 dispatch wait-time percentiles for current scheduled and starting jobs. Wait time begins when a job becomes runnable.
+**Current wait time** shows the p50, p95, and p99 dispatch wait-time percentiles for current scheduled and starting jobs. Each job's wait is measured from when it becomes runnable until now (`now − runnable_at`), including time spent in the `reserved`, `assigned`, and `accepted` states.
+
+These values describe the current backlog, not the historical waits of jobs that have started running. For an explanation of how these views differ, see [Queue wait time in cluster insights](/docs/pipelines/insights/clusters#understanding-key-metrics-queue-wait-time).
 
 ## Investigate active jobs
 

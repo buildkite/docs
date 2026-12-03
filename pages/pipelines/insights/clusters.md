@@ -53,7 +53,17 @@ The one-hour default view helps with immediate issue investigation, while the 24
 
 <%= image "queue_wait_time.png", alt: "Screenshot showing queue wait time graph" %>
 
-The queue wait time measures how long jobs wait before an agent starts processing them, directly impacting your build times and developer productivity. While brief spikes during high-activity periods are normal, especially as auto-scaling responds, sustained high wait times may indicate underlying issues.
+The queue wait time measures the interval from when a command job enters the `scheduled` state until it starts running. This includes time spent in the `reserved`, `assigned`, and `accepted` states. For example, reserving a job through the Agent Stack for Kubernetes does not stop the wait-time clock while the job waits for Kubernetes capacity.
+
+A job contributes a wait-time sample when it starts running. Jobs that are still waiting, or that are canceled or expire before starting, do not contribute wait-time samples. Samples are grouped by job start time into one-minute buckets in the **1h** view and hourly buckets in the **24h** and **7d** views.
+
+#### Why wait times differ from the queue details page
+
+The [queue details page's **Current wait time**](/docs/pipelines/insights/queue-metrics#metrics-panels-current-wait-time) measures how long currently scheduled and starting jobs have been runnable (`now − runnable_at`). Cluster insights instead reports the waits experienced by jobs that have started running. A growing backlog can therefore have a high current wait time before those jobs contribute samples to cluster insights.
+
+When comparing the views, select the same queue using the **All clusters** and **All cluster queues** filters, and compare the relevant job start times with the chart's time buckets. Broader dashboard scopes include other queues. For historical per-job analysis, use `started_at − runnable_at` to measure the elapsed wait from becoming runnable to starting.
+
+For current capacity pressure, use **Current wait time** on the queue details page. Use cluster insights to investigate historical trends in the waits of jobs that started running.
 
 When you notice sustained high wait times, investigate these areas:
 
@@ -71,12 +81,13 @@ For recurring spikes, focus on:
 
 <%= image "queued_jobs_waiting.png", alt: "Screenshot showing queued jobs waiting graph with normal and sustained spikes" %>
 
-The queued jobs waiting metric shows the number of jobs awaiting assignment to an agent. It displays peak queue depth for your selected time period and volume trends by cluster. This metric provides critical insight into your build pipeline's throughput capacity.
+The queued jobs waiting metric shows historical counts of command jobs waiting to start running, including reserved, assigned, and accepted jobs. Counts increase when jobs enter the `scheduled` state and decrease when jobs start running or finish without starting.
 
-When interpreting this metric:
+Each chart point uses the last recorded count in its time bucket, not the peak or average count. The **1h** view uses one-minute buckets. The **24h** and **7d** views use hourly buckets. The **Min** and **Max** values are calculated from these chart samples, so a short-lived increase within a bucket might not appear.
 
-- Brief spikes that resolve quickly are normal during high-activity periods and indicate your auto-scaling is working properly.
-- Sustained spikes signal potential agent availability constraints that require attention.
+When a bucket has no recorded count, the chart fills it using the count before the first event in the next bucket with data. If no later bucket has data, the chart uses zero. As new job events arrive, previously empty buckets can change retrospectively. An apparent drop therefore does not necessarily mean that jobs started or agent capacity became available.
+
+Use the [queue details page](/docs/pipelines/insights/queue-metrics) to check the current backlog. Sustained high counts in cluster insights can help identify periods of agent capacity pressure, but the historical chart is not a live queue count.
 
 For sustained high queue depths:
 
