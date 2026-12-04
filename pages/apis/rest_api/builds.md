@@ -1058,10 +1058,59 @@ Error responses:
   </tr>
   <tr>
     <th><code>422 Unprocessable Entity</code></th>
-    <td><code>{ "message": "Reason that the build could not be created" }</code></td>
+    <td><code>{ "message": "Reason that the build could not be created", "code": "ci_skip" }</code></td>
   </tr>
 </tbody>
 </table>
+
+When a build isn't created because it doesn't qualify to run, the `422` response includes a `code` that identifies the reason. Match on `code` rather than `message`, as the message wording may change. Other errors don't include a `code`.
+
+<table>
+<tbody>
+  <tr>
+    <th><code>ci_skip</code></th>
+    <td>The commit message contains <code>[ci skip]</code>, <code>[skip ci]</code>, <code>[ci-skip]</code>, or <code>[skip-ci]</code>. See <a href="/docs/pipelines/configure/skipping#ignore-a-commit">Ignore a commit</a>.</td>
+  </tr>
+  <tr>
+    <th><code>branch_mismatch</code></th>
+    <td>The branch doesn't match the pipeline's <a href="/docs/pipelines/configure/workflows/branch-configuration#pipeline-level-branch-filtering">branch filtering</a> rules.</td>
+  </tr>
+  <tr>
+    <th><code>tag_mismatch</code></th>
+    <td>The tag doesn't match the pipeline's branch filtering rules.</td>
+  </tr>
+  <tr>
+    <th><code>pull_requests_disabled</code></th>
+    <td>Pull request builds are turned off for the pipeline.</td>
+  </tr>
+  <tr>
+    <th><code>pull_request_branch_mismatch</code></th>
+    <td>The branch doesn't match the pipeline's <a href="/docs/pipelines/configure/workflows/branch-configuration#additional-branch-filtering-for-pull-request-builds">pull request branch filtering</a> rules.</td>
+  </tr>
+  <tr>
+    <th><code>branches_disabled</code></th>
+    <td>Branch builds are turned off for the pipeline.</td>
+  </tr>
+  <tr>
+    <th><code>tags_disabled</code></th>
+    <td>Tag builds are turned off for the pipeline.</td>
+  </tr>
+  <tr>
+    <th><code>condition_false</code></th>
+    <td>The build doesn't match the pipeline's <a href="/docs/pipelines/configure/conditionals#conditionals-in-pipelines">build conditional</a>.</td>
+  </tr>
+  <tr>
+    <th><code>condition_failed_parse</code></th>
+    <td>The pipeline's build conditional failed to parse.</td>
+  </tr>
+  <tr>
+    <th><code>condition_too_complex</code></th>
+    <td>The pipeline's build conditional is too complex to evaluate for this build.</td>
+  </tr>
+</tbody>
+</table>
+
+These codes aren't returned when `ignore_pipeline_branch_filters` is `true`, because the build skips these checks.
 
 ## Cancel a build
 
