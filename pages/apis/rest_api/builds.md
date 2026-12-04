@@ -1110,6 +1110,8 @@ When a build isn't created because it doesn't qualify to run, the `422` response
 </tbody>
 </table>
 
+These codes aren't returned when `ignore_pipeline_branch_filters` is `true`, because the build skips these checks.
+
 ## Cancel a build
 
 Cancels the build if its state is either `scheduled`, `running`, or `failing`.
