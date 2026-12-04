@@ -128,7 +128,27 @@ In v4, the default execution order is reversed for post-checkout, post-command, 
 
 ### Changes to flags, environment variables, and agent configuration
 
-The agent now uses a new version of the underlying CLI flag processing package. This change is not expected to cause problems.
+The agent now uses a new version of the underlying CLI flag processing package. This package parses flags anywhere on the command line, not only before positional arguments. As a result, a positional argument that begins with a hyphen (`-`) is now read as a flag. This affects commands that take free-text positional arguments, such as `buildkite-agent meta-data set` and `buildkite-agent annotate`.
+
+For example, the following command sets the value to `-c` in v3. In v4, it fails with the error `flag provided but not defined: -c`:
+
+```bash
+buildkite-agent meta-data set "foo" "-c"
+```
+
+Quoting the value doesn't help, because the shell removes the quotes before the agent receives the argument. To pass a value that begins with a hyphen, use one of these workarounds:
+
+- Add `--` before the value to stop flag parsing. Place any options before the `--`:
+
+    ```bash
+    buildkite-agent meta-data set "foo" -- "-c"
+    ```
+
+- Pass the value through standard input:
+
+    ```bash
+    printf '%s' "-c" | buildkite-agent meta-data set "foo"
+    ```
 
 These CLI flags, environment variables, and agent configuration options have been removed:
 
