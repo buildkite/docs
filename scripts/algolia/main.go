@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
 	"strings"
@@ -15,13 +16,34 @@ type config struct {
 	Synonyms  [][]string           `json:"synonyms"`
 }
 
-func main() {
-	if len(os.Args) != 2 {
-		slog.Error("Usage: go run . <path-to-config.json>")
-		os.Exit(1)
-	}
-	configPath := os.Args[1]
+const usage = `Usage:
+  go run . index <path-to-index-config.json>
+      Update an index's settings and synonyms.
+      Needs ALGOLIA_APP_ID and ALGOLIA_API_KEY.
 
+  go run . crawler <path-to-crawler-config.json>
+      Update a crawler's configuration.
+      Needs ALGOLIA_APP_ID, ALGOLIA_CRAWLER_ID, ALGOLIA_CRAWLER_USER_ID, and ALGOLIA_CRAWLER_API_KEY.
+
+See README.md for details.
+`
+
+func main() {
+	if len(os.Args) == 3 {
+		switch os.Args[1] {
+		case "index":
+			runIndex(os.Args[2])
+			return
+		case "crawler":
+			runCrawler(os.Args[2])
+			return
+		}
+	}
+	fmt.Fprint(os.Stderr, usage)
+	os.Exit(1)
+}
+
+func runIndex(configPath string) {
 	appID := os.Getenv("ALGOLIA_APP_ID")
 	apiKey := os.Getenv("ALGOLIA_API_KEY")
 	if appID == "" || apiKey == "" {
@@ -81,4 +103,23 @@ func main() {
 		}
 		slog.Info("Synonyms updated", "index", cfg.IndexName, "taskID", synonymsResp.TaskID, "updatedAt", synonymsResp.UpdatedAt)
 	}
+}
+
+func runCrawler(configPath string) {
+	appID := os.Getenv("ALGOLIA_APP_ID")
+	crawlerID := os.Getenv("ALGOLIA_CRAWLER_ID")
+	userID := os.Getenv("ALGOLIA_CRAWLER_USER_ID")
+	crawlerAPIKey := os.Getenv("ALGOLIA_CRAWLER_API_KEY")
+	if appID == "" || crawlerID == "" || userID == "" || crawlerAPIKey == "" {
+		slog.Error("ALGOLIA_APP_ID, ALGOLIA_CRAWLER_ID, ALGOLIA_CRAWLER_USER_ID, and ALGOLIA_CRAWLER_API_KEY must be set")
+		os.Exit(1)
+	}
+
+	slog.Info("Updating crawler config", "crawler", crawlerID, "config", configPath)
+	taskID, err := updateCrawler(crawlerAPIURL, configPath, crawlerID, userID, crawlerAPIKey, appID)
+	if err != nil {
+		slog.Error("Failed to update crawler config", "crawler", crawlerID, "error", err)
+		os.Exit(1)
+	}
+	slog.Info("Crawler config updated", "crawler", crawlerID, "taskID", taskID)
 }

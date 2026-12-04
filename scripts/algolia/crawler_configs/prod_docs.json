@@ -1,0 +1,48 @@
+{
+  "indexPrefix": "",
+  "rateLimit": 8,
+  "startUrls": [
+    "https://buildkite.com/docs",
+    "https://buildkite.com/resources/plugins/",
+    "https://buildkite.com/resources/changelog/",
+    "https://buildkite.com/resources/blog/"
+  ],
+  "renderJavaScript": false,
+  "maxDepth": 10,
+  "maxUrls": null,
+  "schedule": "every 1 day",
+  "sitemaps": ["https://buildkite.com/sitemap-0.xml"],
+  "ignoreCanonicalTo": false,
+  "discoveryPatterns": [
+    "https://buildkite.com/docs/**",
+    "https://buildkite.com/resources/**"
+  ],
+  "exclusionPatterns": [
+    "https://buildkite.com/resources/blog/category/**",
+    "https://buildkite.com/resources/blog/tag/**",
+    "https://buildkite.com/resources/blog/page/**",
+    "https://buildkite.com/resources/blog/author/**",
+    "https://buildkite.com/resources/changelog/tag/**",
+    "https://buildkite.com/docs/sdk/python/**",
+    "https://buildkite.com/docs/sdk/typescript/**",
+    "https://buildkite.com/docs/sdk/ruby/**",
+    "**/*.md"
+  ],
+  "actions": [
+    {
+      "indexName": "prod_docs",
+      "pathsToMatch": [
+        "https://buildkite.com/docs/**",
+        "https://buildkite.com/resources/plugins/**",
+        "https://buildkite.com/resources/changelog/**",
+        "https://buildkite.com/resources/blog/**"
+      ],
+      "recordExtractorFile": "prod_docs.js"
+    }
+  ],
+  "safetyChecks": {
+    "beforeIndexPublishing": {
+      "maxLostRecordsPercentage": 30
+    }
+  }
+}
