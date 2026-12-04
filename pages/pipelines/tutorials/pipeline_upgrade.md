@@ -4,8 +4,7 @@ keywords: docs, pipelines, tutorials, upgrade to yaml
 
 # Migrating to YAML steps
 
-This guide explains the differences between the web-based editor and the YAML Steps editor, and shows how to migrate your organization's pipelines to YAML Steps.
-
+YAML is the recommended way to define pipeline steps. Some older pipelines still use the legacy web-based steps editor. This guide explains the differences between the web-based editor and the YAML Steps editor, and shows how to migrate your organization's pipelines to YAML Steps.
 
 There are two parts to migrating:
 

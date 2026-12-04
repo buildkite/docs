@@ -151,11 +151,11 @@ You can use a [bash-parallel-example sample pipeline](https://github.com/buildki
 
 <a class="inline-block" href="https://buildkite.com/new?template=https://github.com/buildkite/bash-parallel-example" target="_blank" rel="nofollow"><img src="https://buildkite.com/button.svg" alt="Add Bash Example to Buildkite" class="no-decoration" width="160" height="30"></a>
 
-Click **Create Pipeline**. Depending on your organization's settings, the next step will vary slightly:
+Click **Create Pipeline**. The next step depends on which steps editor your pipeline uses:
 
-* If your organization uses the web-based steps editor (default), your pipeline is now ready for its first build. You can skip to the next step.
-* If your organization has been upgraded to the [YAML steps editor](/docs/pipelines/tutorials/pipeline-upgrade), you should see a **Choose a Starting Point** wizard. Select **Pipeline Upload** from the list:
+* If your pipeline uses the [YAML steps editor](/docs/pipelines/configure/defining-steps#step-defaults-yaml-steps-editor), which is recommended, you should see a **Choose a Starting Point** wizard. Select **Pipeline Upload** from the list:
   <%= image "buildkite-pipeline-upload.png", size: "#{782/2}x#{400/2}", alt: 'Upload Pipeline from Version Control' %>
+* If your organization still uses the legacy web-based steps editor, your pipeline is now ready for its first build. You can skip to the next step. To convert to YAML steps, see [Migrating to YAML steps](/docs/pipelines/tutorials/pipeline-upgrade).
 
 Click **New Build** in the top right and choose a build message (perhaps a little party `\:partyparrot\:`?):
 
