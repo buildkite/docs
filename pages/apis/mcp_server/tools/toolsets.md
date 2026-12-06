@@ -75,7 +75,7 @@ Also, see [Recommended toolset configurations](#recommended-toolset-configuratio
       },
       {
         "toolset": "tests",
-        "description": "Test Engine [test execution performance](/docs/apis/mcp-server/tools#available-mcp-tools-test-execution-performance), [test workflows](/docs/apis/mcp-server/tools#available-mcp-tools-test-workflows), and [Test Scheduler pools](/docs/apis/mcp-server/tools#available-mcp-tools-test-scheduler-pools)",
+        "description": "Test Engine [tests](/docs/apis/mcp-server/tools#available-mcp-tools-tests), [test execution performance](/docs/apis/mcp-server/tools#available-mcp-tools-test-execution-performance), [test workflows](/docs/apis/mcp-server/tools#available-mcp-tools-test-workflows), and [Test Scheduler pools](/docs/apis/mcp-server/tools#available-mcp-tools-test-scheduler-pools)",
         "tools": "list_test_suites_for_pipeline, list_tests, list_tests_for_build, get_test, list_test_runs, get_test_run, get_failed_executions, slowest_executions_for_build, read_execution_trace, list_span_aggregate_scopes, list_span_aggregate_scopes_for_build, list_span_aggregate_names, list_span_aggregate_names_for_build, list_test_workflows, get_test_workflow, list_test_pools, get_test_pool, get_test_pool_metrics"
       }
     ].select { |field| field[:toolset] }.each do |field| %>
