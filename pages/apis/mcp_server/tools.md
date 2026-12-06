@@ -619,7 +619,7 @@ These MCP tools are used to retrieve details about the annotations resulting fro
 
 ### Tests
 
-These MCP tools retrieve Buildkite [Test Engine](/docs/pipelines/configure/tests) [test suites](/docs/pipelines/configure/tests/test-suites), [tests](/docs/pipelines/glossary#test), and their [runs](/docs/pipelines/glossary#run), including failed test executions.
+These MCP tools retrieve Test Engine [tests](/docs/pipelines/glossary#test), their [runs](/docs/pipelines/glossary#run), including failed test executions, and [test suites](/docs/pipelines/configure/tests/test-suites).
 
 <table>
   <thead>
