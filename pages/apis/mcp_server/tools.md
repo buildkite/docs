@@ -619,7 +619,7 @@ These MCP tools are used to retrieve details about the annotations resulting fro
 
 ### Tests
 
-These MCP tools retrieve Test Engine [tests](/docs/pipelines/glossary#test), their [runs](/docs/pipelines/glossary#run), including failed test executions, and [test suites](/docs/pipelines/configure/tests/test-suites).
+These MCP tools retrieve Buildkite Test Engine [tests](/docs/pipelines/glossary#test), their [runs](/docs/pipelines/glossary#run), including failed test executions, and [test suites](/docs/pipelines/configure/tests/test-suites).
 
 <table>
   <thead>
@@ -683,7 +683,7 @@ These MCP tools retrieve Test Engine [tests](/docs/pipelines/glossary#test), the
 
 ### Test execution performance
 
-These MCP tools find slow Test Engine test executions and summarize their [OpenTelemetry trace data](/docs/pipelines/configure/tests/test-collection/opentelemetry) for an execution, a build, or a test suite. The span aggregate tools report durations in nanoseconds.
+These MCP tools find slow Buildkite Test Engine test executions and summarize their [OpenTelemetry trace data](/docs/pipelines/configure/tests/test-collection/opentelemetry) for an execution, a build, or a test suite. The span aggregate tools report durations in nanoseconds.
 
 <table>
   <thead>
@@ -742,7 +742,7 @@ These MCP tools find slow Test Engine test executions and summarize their [OpenT
 
 ### Test workflows
 
-These MCP tools retrieve the Test Engine [workflows](/docs/pipelines/configure/tests/workflows) configured for a test suite. These tools return configuration, not a record of which actions have run.
+These MCP tools retrieve the Buildkite Test Engine [workflows](/docs/pipelines/configure/tests/workflows) configured for a test suite. These tools return configuration, not a record of which actions have run.
 
 <table>
   <thead>
@@ -784,7 +784,7 @@ These MCP tools retrieve the Test Engine [workflows](/docs/pipelines/configure/t
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-These MCP tools retrieve [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) pools and their progress. Unlike the other Test Engine tools, they require the `read_test_pool` scope rather than `read_suites`.
+These MCP tools retrieve [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) pools and their progress. Unlike the other Buildkite Test Engine tools, they require the `read_test_pool` scope rather than `read_suites`.
 
 <table>
   <thead>
