@@ -63,6 +63,6 @@ New to Test Engine? Work through the [Add a test suite](/docs/pipelines/getting-
 Learn more about:
 
 - The Test Engine [REST API endpoints](/docs/apis/rest-api/test-engine/suites), starting with test suites.
-- The [Buildkite MCP server](/docs/apis/mcp-server) and its Test Engine-specific [tools](/docs/apis/mcp-server/tools#available-mcp-tools-test-engine) and [toolsets](/docs/apis/mcp-server/tools/toolsets#available-toolsets).
+- The [Buildkite MCP server](/docs/apis/mcp-server) and its Test Engine-specific [tools](/docs/apis/mcp-server/tools#available-mcp-tools-tests) and [toolsets](/docs/apis/mcp-server/tools/toolsets#available-toolsets).
 - Test Engine [webhooks](/docs/apis/webhooks/test-engine).
 - Test Engine terms in the Pipelines [glossary](/docs/pipelines/glossary).
