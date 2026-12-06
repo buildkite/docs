@@ -40,7 +40,7 @@ steps:
             - organization_id
             - pipeline_slug
             - build_branch
-      - cultureamp/ecr-scan-results#v1.9.1:
+      - cultureamp/ecr-scan-results#v1.10.1:
           image-name: "${ECR_REPO}:${BUILDKITE_BUILD_NUMBER}"
 
   # If the current user is part of the deploy team, then wait for everything to
@@ -90,7 +90,7 @@ steps:
             enabled: false
           github:
             changes-enabled: true
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: helm-deploy
           config: .buildkite/docker-compose.helm-deploy.yml
           mount-checkout: true
