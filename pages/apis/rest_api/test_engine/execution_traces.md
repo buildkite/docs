@@ -2,14 +2,14 @@
 
 The execution traces API returns the [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry) trace recorded for a single test execution. Use it to find out where the time went in an execution, rolled up by category and ranked by the spans that spent it.
 
-Both the ranking and the rollup use _self time_, which is a span's duration less the time spent in its child spans. This means outer spans aren't credited with work they only waited on.
+The slowest spans are ranked by _self time_, and the category rollup is ordered by it. A span's self time is its duration less the time when at least one of its child spans was running. Overlapping child spans are counted once, and any part of a child span that runs past its parent is ignored. This means outer spans aren't credited with work they only waited on.
 
 > 📘 OpenTelemetry trace ingestion required
 > Traces are only available for Buildkite organizations that send test results to Buildkite Test Engine using [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry). Sending child spans is subject to your plan's trace ingestion limits. To compare spans across many executions, use the [span aggregates API](/docs/apis/rest-api/test-engine/span-aggregates).
 
 ## Get the trace for an execution
 
-Returns the trace for an execution in a test suite. The `{suite.slug}` can be the suite's slug or UUID, and the `{execution.id}` is the execution's UUID.
+Returns the trace for an execution in a test suite. The `{suite.slug}` can be the suite's slug or UUID, and the `{execution.id}` is the execution's UUID (a UUIDv7).
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -59,16 +59,50 @@ curl -H "Authorization: Bearer $TOKEN" \
       "span_id": "b7ad6b7169203331",
       "parent_span_id": "00f067aa0ba902b7",
       "name": "SELECT users",
-      "kind": "client",
+      "kind": "SPAN_KIND_CLIENT",
       "service_name": "example-app",
       "scope_name": "OpenTelemetry::Instrumentation::PG",
       "category": "sql",
       "badge": "SQL",
       "label": "SELECT users",
-      "detail": "SELECT \"users\".* FROM \"users\" WHERE \"users\".\"email\" = $1 LIMIT $2",
+      "detail": null,
       "started_at": "2026-11-30T03:14:07.150Z",
       "duration_ns": 180000000,
       "self_time_ns": 180000000,
+      "error": false,
+      "status_message": null
+    },
+    {
+      "span_id": "c3d9f1e2a4b56789",
+      "parent_span_id": "00f067aa0ba902b7",
+      "name": "GET",
+      "kind": "SPAN_KIND_CLIENT",
+      "service_name": "example-app",
+      "scope_name": "OpenTelemetry::Instrumentation::Net::HTTP",
+      "category": "http",
+      "badge": "HTTP",
+      "label": "GET api.example.com",
+      "detail": "https://api.example.com/v1/verify",
+      "started_at": "2026-11-30T03:14:07.340Z",
+      "duration_ns": 140000000,
+      "self_time_ns": 140000000,
+      "error": false,
+      "status_message": null
+    },
+    {
+      "span_id": "00f067aa0ba902b7",
+      "parent_span_id": null,
+      "name": "User#email is correctly formatted",
+      "kind": "SPAN_KIND_INTERNAL",
+      "service_name": "example-app",
+      "scope_name": "buildkite-test-collector",
+      "category": "test",
+      "badge": "TEST",
+      "label": "User#email is correctly formatted",
+      "detail": null,
+      "started_at": "2026-11-30T03:14:07.120Z",
+      "duration_ns": 412000000,
+      "self_time_ns": 92000000,
       "error": false,
       "status_message": null
     }
@@ -78,7 +112,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "span_id": "00f067aa0ba902b7",
       "parent_span_id": null,
       "name": "User#email is correctly formatted",
-      "kind": "internal",
+      "kind": "SPAN_KIND_INTERNAL",
       "service_name": "example-app",
       "scope_name": "buildkite-test-collector",
       "category": "test",
@@ -95,13 +129,13 @@ curl -H "Authorization: Bearer $TOKEN" \
       "span_id": "b7ad6b7169203331",
       "parent_span_id": "00f067aa0ba902b7",
       "name": "SELECT users",
-      "kind": "client",
+      "kind": "SPAN_KIND_CLIENT",
       "service_name": "example-app",
       "scope_name": "OpenTelemetry::Instrumentation::PG",
       "category": "sql",
       "badge": "SQL",
       "label": "SELECT users",
-      "detail": "SELECT \"users\".* FROM \"users\" WHERE \"users\".\"email\" = $1 LIMIT $2",
+      "detail": null,
       "started_at": "2026-11-30T03:14:07.150Z",
       "duration_ns": 180000000,
       "self_time_ns": 180000000,
@@ -112,7 +146,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "span_id": "c3d9f1e2a4b56789",
       "parent_span_id": "00f067aa0ba902b7",
       "name": "GET",
-      "kind": "client",
+      "kind": "SPAN_KIND_CLIENT",
       "service_name": "example-app",
       "scope_name": "OpenTelemetry::Instrumentation::Net::HTTP",
       "category": "http",
@@ -169,7 +203,7 @@ Response fields:
   </tr>
   <tr>
     <th><code>truncated</code></th>
-    <td><code>true</code> when the response doesn't cover the whole trace. This happens when the rollup reaches its ceiling, in which case the <code>categories</code> totals are lower bounds, or when the <code>spans</code> array is clipped.</td>
+    <td><code>true</code> when the response doesn't cover the whole trace. This happens when the trace has 50,000 or more spans, in which case the rollup stops counting and the <code>categories</code> totals are lower bounds. In the <code>full</code> view, this also happens when the trace has more spans than the <code>spans</code> array can return.</td>
   </tr>
   <tr>
     <th><code>trace_duration_ns</code></th>
@@ -177,15 +211,15 @@ Response fields:
   </tr>
   <tr>
     <th><code>categories</code></th>
-    <td>A rollup of every span in the trace by category, ordered by self time. Each item contains <code>category</code>, <code>span_count</code>, <code>duration_ns</code>, and <code>self_time_ns</code>.</td>
+    <td>A rollup of every span in the trace by category, ordered by self time. Each item contains <code>category</code>, <code>span_count</code>, <code>duration_ns</code>, and <code>self_time_ns</code>. The <code>duration_ns</code> value is the sum of the span durations, so nested spans in the same category are counted more than once.</td>
   </tr>
   <tr>
     <th><code>slowest_spans</code></th>
-    <td>The slowest spans by self time across the whole trace, even when the <code>spans</code> array is truncated.</td>
+    <td>Up to 10 of the slowest spans by self time, ranked across the whole trace even when the <code>spans</code> array is truncated.</td>
   </tr>
   <tr>
     <th><code>spans</code></th>
-    <td>The leading window of spans in the trace, in start time order. This is <code>null</code> in the <code>summary</code> view, which distinguishes spans that weren't requested from a trace with no spans.</td>
+    <td>Up to the first 2,000 spans in the trace, in start time order. This is <code>null</code> in the <code>summary</code> view, which distinguishes spans that weren't requested from a trace with no spans.</td>
   </tr>
 </tbody>
 </table>
@@ -208,7 +242,7 @@ Each span in `slowest_spans` and `spans` contains the following fields. The `nam
   </tr>
   <tr>
     <th><code>kind</code></th>
-    <td>The OpenTelemetry span kind, or <code>null</code>.</td>
+    <td>The OpenTelemetry span kind, such as <code>SPAN_KIND_CLIENT</code>, or <code>null</code>.</td>
   </tr>
   <tr>
     <th><code>service_name</code></th>
@@ -228,7 +262,7 @@ Each span in `slowest_spans` and `spans` contains the following fields. The `nam
   </tr>
   <tr>
     <th><code>label</code></th>
-    <td>What the span did, without repeating the badge. For example, <code>SELECT users</code>.</td>
+    <td>What the span did, without repeating the badge. For example, <code>SELECT users</code>. For a database span that records its query text, this is the query.</td>
   </tr>
   <tr>
     <th><code>detail</code></th>
@@ -244,7 +278,7 @@ Each span in `slowest_spans` and `spans` contains the following fields. The `nam
   </tr>
   <tr>
     <th><code>self_time_ns</code></th>
-    <td>The span duration less the time of its recorded child spans, in nanoseconds. This is clamped at zero when concurrent child spans outlast the span.</td>
+    <td>The span duration less the time when at least one of its recorded child spans was running, in nanoseconds.</td>
   </tr>
   <tr>
     <th><code>error</code></th>
@@ -282,6 +316,6 @@ Status | Description
 ------ | -----------
 `401 Unauthorized` | Authentication failed.
 `403 Forbidden` | The token lacks the required scope or permission.
-`404 Not Found` | The suite doesn't exist, the execution doesn't belong to the suite, or your Buildkite organization isn't enrolled in OpenTelemetry trace ingestion.
-`422 Unprocessable Entity` | A request parameter is invalid.
+`404 Not Found` | The suite doesn't exist, or the execution doesn't exist in the suite. An execution ID that isn't a UUIDv7 also returns this status.
+`422 Unprocessable Entity` | The `view` value isn't `summary` or `full`.
 {: class="responsive-table"}

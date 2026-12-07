@@ -66,7 +66,7 @@ Optional [query string parameters](/docs/api#query-string-parameters):
   <tr>
     <th><code>period</code></th>
     <td>
-      <span>The time period to aggregate over. Valid values are <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, and <code>28days</code>. A period beyond your Buildkite organization's API history allowance returns <code>422 Unprocessable Entity</code>. When omitted, your Buildkite organization's default relative period is used.</span>
+      <span>The time period to aggregate over. Valid values are <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, and <code>28days</code>. Other values, and periods beyond your Buildkite organization's API history allowance, return <code>422 Unprocessable Entity</code>. When omitted, your Buildkite organization's default relative period is used.</span>
       <p class="Docs__api-param-eg"><em>Example:</em> <code>?period=7days</code></p>
     </td>
   </tr>
@@ -94,7 +94,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "name": "SELECT orders",
       "span_count": 4120,
       "duration_ns": 98460000000,
-      "avg_duration_ns": 23898058,
+      "avg_duration_ns": 23898058.25,
       "p50_duration_ns": 12400000,
       "p95_duration_ns": 81200000,
       "max_duration_ns": 1204000000
@@ -103,7 +103,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "name": "UPDATE users",
       "span_count": 1835,
       "duration_ns": 30110000000,
-      "avg_duration_ns": 16408719,
+      "avg_duration_ns": 16408719.35,
       "p50_duration_ns": 9800000,
       "p95_duration_ns": 47500000,
       "max_duration_ns": 312000000
@@ -164,14 +164,14 @@ Optional query string parameters:
   <tr>
     <th><code>period</code></th>
     <td>
-      <span>The time period to aggregate over. Valid values are <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, and <code>28days</code>. A period beyond your Buildkite organization's API history allowance returns <code>422 Unprocessable Entity</code>. When omitted, your Buildkite organization's default relative period is used.</span>
+      <span>The time period to aggregate over. Valid values are <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, and <code>28days</code>. Other values, and periods beyond your Buildkite organization's API history allowance, return <code>422 Unprocessable Entity</code>. When omitted, your Buildkite organization's default relative period is used.</span>
       <p class="Docs__api-param-eg"><em>Example:</em> <code>?period=7days</code></p>
     </td>
   </tr>
   <tr>
     <th><code>sort</code></th>
     <td>
-      <span>The statistic to sort by. Valid values are <code>count</code>, <code>total</code>, <code>avg</code>, <code>p50</code>, <code>p95</code>, and <code>max</code>. Results are sorted in ascending order, unless the value is prefixed with <code>-</code>. Ties are sorted by name in ascending order.</span>
+      <span>The statistic to sort by. Valid values are <code>count</code>, <code>total</code>, <code>avg</code>, <code>p50</code>, <code>p95</code>, and <code>max</code>. Results are sorted in ascending order, unless the value is prefixed with <code>-</code>. Ties are sorted by name in ascending order. Other values return <code>422 Unprocessable Entity</code>.</span>
       <p class="Docs__api-param-eg"><em>Default:</em> <code>-total</code></p>
       <p class="Docs__api-param-eg"><em>Example:</em> <code>?sort=-p95</code></p>
     </td>
@@ -193,7 +193,7 @@ Success response: `200 OK`
 
 ## List span aggregate scopes for a build
 
-Returns the instrumentation scopes for a Buildkite Pipelines build, with span counts and total durations across the whole build. The response and its ordering are the same as when you [list span aggregate scopes for a suite](#list-span-aggregate-scopes-for-a-suite).
+Returns the instrumentation scopes for a Buildkite Pipelines build, with span counts and total durations across the whole build. The build covers spans from when it was created until it finished, or until the current time for a running build. The response and its ordering are the same as when you [list span aggregate scopes for a suite](#list-span-aggregate-scopes-for-a-suite).
 
 The build identifier must be the build UUID, not the pipeline build number. You must have access to the build's pipeline, and results only include test suites you can access.
 
@@ -242,7 +242,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "name": "SELECT orders",
       "span_count": 142,
       "duration_ns": 3398000000,
-      "avg_duration_ns": 23929577,
+      "avg_duration_ns": 23929577.46,
       "p50_duration_ns": 12100000,
       "p95_duration_ns": 80300000,
       "max_duration_ns": 401000000
@@ -269,5 +269,5 @@ Status | Description
 `401 Unauthorized` | Authentication failed.
 `403 Forbidden` | The token lacks the required scope or permission.
 `404 Not Found` | The suite or build doesn't exist or isn't accessible.
-`422 Unprocessable Entity` | A query string parameter is missing or invalid. For example, `scope_name` is missing, `limit` is out of range, or `period` exceeds your Buildkite organization's API history allowance.
+`422 Unprocessable Entity` | A query string parameter is missing or invalid. For example, `scope_name` is missing, `sort` or `limit` is invalid, or `period` is invalid or exceeds your Buildkite organization's API history allowance.
 {: class="responsive-table"}
