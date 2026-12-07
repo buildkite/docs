@@ -44,7 +44,7 @@ The **Usage over time** chart shows REST requests or GraphQL complexity points o
 
 - **User**: the top callers, with everyone else grouped into **Other**.
 - **Type**: **People**, **Machine users**, and **Other**.
-- **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. This shows requests for both APIs, and isn't available with an IP address filter.
+- **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. This shows requests for both APIs.
 
 Select a legend entry to show or hide that series. When stacked by user, select **View all** to see the full [usage table](#exploring-usage-by-user-token-and-route).
 
@@ -85,7 +85,7 @@ When a request cannot be matched to a known user, token, route, or operation, th
 
 ## Response errors
 
-The **Response errors** table lists the HTTP errors the API returned during the time range, such as **401/403 Auth error**, **404 Not found**, **429 Rate limited**, and **5xx Server error**. For each error, the table shows the number of responses and the first and last time it occurred. Select an error to see which users, tokens, and routes or operations received it. An IP address filter hides the table.
+The **Response errors** table lists the HTTP errors the API returned during the time range, such as **401/403 Auth error**, **404 Not found**, **429 Rate limited**, and **5xx Server error**. For each error, the table shows the number of responses and the first and last time it occurred. Select an error to see which users, tokens, and routes or operations received it.
 
 > 📘 429 responses and limit rejections
 > **429 Rate limited** counts HTTP responses. To see how many requests each rate limit rejected, check the [limits table](#limits).
