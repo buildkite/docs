@@ -22,7 +22,9 @@ curl -H "Authorization: Bearer $TOKEN" \
   "name":"passes only on the second try on BK CI",
   "location":"./spec/flaky_spec.rb:6",
   "file_name":"./spec/flaky_spec.rb",
-  "state":"skipped"
+  "state":"skipped",
+  "state_changed_at":"2025-06-12T03:14:15.926Z",
+  "labels":["flaky"]
 }
 ```
 
@@ -46,7 +48,9 @@ curl -H "Authorization: Bearer $TOKEN" \
   "name":"passes only on the second try on BK CI",
   "location":"./spec/flaky_spec.rb:6",
   "file_name":"./spec/flaky_spec.rb",
-  "state":"muted"
+  "state":"muted",
+  "state_changed_at":"2025-06-12T03:14:15.926Z",
+  "labels":["flaky"]
 }
 ```
 
@@ -70,7 +74,9 @@ curl -H "Authorization: Bearer $TOKEN" \
   "name":"passes only on the second try on BK CI",
   "location":"./spec/flaky_spec.rb:6",
   "file_name":"./spec/flaky_spec.rb",
-  "state":"enabled"
+  "state":"enabled",
+  "state_changed_at":null,
+  "labels":["flaky"]
 }
 ```
 
@@ -98,7 +104,9 @@ curl -H "Authorization: Bearer $TOKEN" \
     "name":"passes only on the second try on BK CI",
     "location":"flaky.spec.js:1",
     "file_name":"flaky.spec.js",
-    "state":"muted"
+    "state":"muted",
+    "state_changed_at":"2025-06-12T03:14:15.926Z",
+    "labels":["flaky"]
   }
 ]
 ```
@@ -111,7 +119,7 @@ Success response: `200 OK`
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
-  -X PUT "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/suites/{suite.slug}/tests/skipped"
+  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/suites/{suite.slug}/tests/skipped"
 ```
 
 ```json
@@ -124,7 +132,9 @@ curl -H "Authorization: Bearer $TOKEN" \
     "name":"passes only on the second try on BK CI",
     "location":"flaky.spec.js:1",
     "file_name":"flaky.spec.js",
-    "state":"skipped"
+    "state":"skipped",
+    "state_changed_at":"2025-06-12T03:14:15.926Z",
+    "labels":["flaky"]
   }
 ]
 ```

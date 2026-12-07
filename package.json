@@ -4,8 +4,8 @@
   "devDependencies": {
     "jsdom": "31.0.1",
     "netlify-cli": "^27.0.0",
-    "posthog-js": "1.455.4",
-    "prettier": "3.10.1",
+    "posthog-js": "1.457.11",
+    "prettier": "3.10.2",
     "sass": "^1.66.1",
     "vite": "^8.0.0",
     "vite-plugin-ruby": "^5.2.0"

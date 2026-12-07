@@ -20,7 +20,7 @@ steps:
       - ecr#v2.12.0:
           login: true
           account-ids: public.ecr.aws
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: muffet
           shell: false
           upload-container-logs: always
@@ -48,7 +48,7 @@ steps:
       - ecr#v2.12.0:
           login: true
           account-ids: public.ecr.aws
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: muffet
           shell: false
           upload-container-logs: always
@@ -83,7 +83,7 @@ steps:
       - aws-ssm#v1.1.0:
           parameters:
             GH_TOKEN: /pipelines/buildkite/docs-private/gh-token
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "public.ecr.aws/docker/library/ruby:4.0.10-slim-bookworm"
           propagate-environment: true
           environment:
@@ -108,7 +108,7 @@ steps:
       - ecr#v2.12.0:
           login: true
           account-ids: public.ecr.aws
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: app
           dependencies: false
       - .buildkite/plugins/check-for-changes:
@@ -120,7 +120,7 @@ steps:
     agents:
       queue: "${AGENT_QUEUE:-hosted-m}"
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "golang:1.27.4"
       - .buildkite/plugins/check-for-changes:
           fail_message: "The generated agent CLI docs are out of date, or you edited their content in this repository. Run `scripts/update-agent-help.sh` to get the latest content. If you need to edit it, do so in the canonical source repository `buildkite/agent`."
@@ -131,7 +131,7 @@ steps:
     agents:
       queue: "${AGENT_QUEUE:-hosted-m}"
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "golang:1.27.4"
       - .buildkite/plugins/check-for-changes:
           fail_message: "The generated agent configuration docs are out of date, or you edited their content in this repository. Run `scripts/update-agent-configuration.sh` to get the latest content. If you need to edit it, do so in the canonical source repository `buildkite/agent`."
@@ -142,7 +142,7 @@ steps:
     agents:
       queue: "${AGENT_QUEUE:-hosted-m}"
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "golang:1.27.4"
       - .buildkite/plugins/check-for-changes:
           fail_message: "The generated Buildkite CLI docs are out of date, or you edited their content in this repository. Run `scripts/update-bkcli-help.sh` to get the latest content. If you need to edit it, do so in the canonical source repository `buildkite/cli`."
@@ -153,7 +153,7 @@ steps:
     agents:
       queue: "${AGENT_QUEUE:-hosted-m}"
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "ruby:4.0.10-bookworm"
       - .buildkite/plugins/check-for-changes:
           fail_message: "The generated agent experiments page is out of date, or you edited its content in this repository. Run `scripts/update-agent-experiments.sh` to get the latest content. If you need to edit it, do so in the canonical source repository `buildkite/agent` (the `EXPERIMENTS.md` file)."
@@ -164,7 +164,7 @@ steps:
     agents:
       queue: "${AGENT_QUEUE:-hosted-m}"
     plugins:
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "ruby:4.0.10-bookworm"
       - .buildkite/plugins/check-for-changes:
           fail_message: "The generated agent versions directory page is out of date, or you edited its content in this repository. Run `scripts/update-agent-versions-directory.sh` to get the latest content. If you need to edit it, do so in the canonical source repository `buildkite/agent`."
@@ -192,14 +192,14 @@ steps:
           - ecr#v2.12.0:
               login: true
               account-ids: public.ecr.aws
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "public.ecr.aws/docker/library/node:26-alpine"
 
       - label: ":lint-roller: Linting text and markdown"
         agents:
           queue: hosted
         plugins:
-          - docker-compose#v5.17.0:
+          - docker-compose#v5.18.0:
               run: vale
               config: ./vale/docker-compose.yml
 
@@ -220,7 +220,7 @@ steps:
           # Using the plain Node image, instead of the custom doc Dockerfile
           # version, is way faster because we don't have to wait for Ruby gems to
           # install.
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "public.ecr.aws/docker/library/node:26-alpine"
 
       - label: "Validate YAML"
@@ -239,7 +239,7 @@ steps:
           - ecr#v2.12.0:
               login: true
               account-ids: public.ecr.aws
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "public.ecr.aws/docker/library/node:26-alpine"
 
       - label: ":lint-roller: :markdown: Linting the Markdown"
@@ -256,7 +256,7 @@ steps:
           - ecr#v2.12.0:
               login: true
               account-ids: public.ecr.aws
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "public.ecr.aws/docker/library/node:26-alpine"
 
       - label: ":snake: Linting markdown files for snake case"
@@ -273,7 +273,7 @@ steps:
           - ecr#v2.12.0:
               login: true
               account-ids: public.ecr.aws
-          - docker#v5.14.0:
+          - docker#v5.15.0:
               image: "public.ecr.aws/docker/library/node:26-alpine"
 
   - label: ":rspec: RSpec"
@@ -295,7 +295,7 @@ steps:
       - ecr#v2.12.0:
           login: true
           account-ids: public.ecr.aws
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           run: app
           dependencies: false
           env:
@@ -326,7 +326,7 @@ steps:
       - ecr#v2.12.0:
           login: true
           account-ids: public.ecr.aws
-      - docker-compose#v5.17.0:
+      - docker-compose#v5.18.0:
           build: app
 
   - label: ":junit: Test Summary"
@@ -366,7 +366,7 @@ steps:
       - aws-ssm#v1.1.0:
           parameters:
             GITHUB_TOKEN: /pipelines/buildkite/docs-private/github-token
-      - docker#v5.14.0:
+      - docker#v5.15.0:
           image: "golang:1.27.4-bookworm"
           propagate-environment: true
           environment:
