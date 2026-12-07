@@ -26,7 +26,7 @@ The per-user limit is evaluated for the authenticated user associated with the A
 
 A request counts towards both the per-user limit and the [organization-level limit](#organization-rate-limit). The request is rejected with a `429` status code if either limit is exceeded. Check the `RateLimit-User-Remaining` response header to monitor your per-user quota. See [Exceeding the rate limit](#exceeding-the-rate-limit) for details.
 
-Organization administrators can view the per-user limits that apply to their organization on the [**Service Quotas**](https://buildkite.com/organizations/~/quotas) page, accessible from **Settings** > **Quotas** in the Buildkite interface.
+Organization administrators can view the per-user limits that apply to their organization on the [**Service Quotas**](https://buildkite.com/organizations/~/quotas) page, accessible from **Settings** > **Quotas** in the Buildkite interface. To see which users, tokens, and routes are using your organization's REST API quota, and how many requests each limit rejected, see [API usage](/docs/apis/api-usage).
 
 ## Checking rate limit details
 

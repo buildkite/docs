@@ -160,7 +160,7 @@ If a user exceeds their per-user complexity limit, the response returns HTTP 429
 }
 ```
 
-Organization administrators can view the per-user limits that apply to their organization on the [**Service Quotas**](https://buildkite.com/organizations/~/quotas) page, accessible from **Settings** > **Quotas** in the Buildkite interface.
+Organization administrators can view the per-user limits that apply to their organization on the [**Service Quotas**](https://buildkite.com/organizations/~/quotas) page, accessible from **Settings** > **Quotas** in the Buildkite interface. To see which users, tokens, and operations are using your organization's GraphQL API quota, and how many requests each limit rejected, see [API usage](/docs/apis/api-usage).
 
 ## Accessing limit details
 

@@ -483,6 +483,8 @@ The list of tokens can be filtered by username, scopes, IP address, or whether t
 
 To export the token list, select **Export .csv**. The CSV file includes the following columns: Owner, Owner Email, Owner ID, Token UUID, Token Description, Last Used At, Last Request IP, Created At, and Scopes.
 
+To see which routes or operations a token calls, and how much of your organization's API usage it accounts for, see [API usage](/docs/apis/api-usage).
+
 ### Removing an organization from a token
 
 If you have old API access tokens that should no longer be used, or need to prevent such a token from performing further actions, Buildkite organization administrators can remove the token's access to organization data.
