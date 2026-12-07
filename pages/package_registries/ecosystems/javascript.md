@@ -121,3 +121,6 @@ where:
 <%= render_markdown partial: 'package_registries/org_slug' %>
 
 <%= render_markdown partial: 'package_registries/ecosystems/registry_slug' %>
+
+> 📘 Installing from external CI
+> To install packages from a private JavaScript source registry in external CI, such as GitHub Actions, set the npm `_authToken` to a registry token. You can also use an OIDC token from a supported issuer if it matches a [registry OIDC policy](/docs/package-registries/security/oidc) that grants `read_packages`. Neither option requires the person installing the package to log in to Buildkite.

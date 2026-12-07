@@ -149,3 +149,11 @@ Free plan | Allocated storage and bandwidth volume (combined). | 1 GB per month 
 Pro plan | Allocated storage and bandwidth volume (combined). | 20 GB included per organization per month, then usage-based billing
 Enterprise plan | Allocated storage and bandwidth volume (combined). | Custom allocation with volume pricing
 {: class="responsive-table"}
+
+Package Registries calculates combined usage by adding the highest recorded daily storage total to the total data transfer for the billing period.
+
+On the Free plan, once recorded usage reaches the monthly hard limit, affected requests return `403 Forbidden`. This includes requests to publish and install JavaScript packages using npm. Usage reporting can lag, so enforcement may not start immediately.
+
+If usage limit emails are enabled, Buildkite checks the recorded usage daily and notifies organization administrators and billing contacts when it detects that usage has reached the limit.
+
+Downloads authenticated with [registry tokens](/docs/package-registries/registries/manage#configure-registry-tokens) or [OIDC tokens](/docs/package-registries/security/oidc) count toward your organization's Package Registries transfer usage. These downloads don't count toward your organization's active-user usage.
