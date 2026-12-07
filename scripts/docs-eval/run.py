@@ -168,7 +168,7 @@ def aeo_attempt(case, response_file, deadline):
             and (target.path in ("/docs", "/docs.md") or target.path.startswith("/docs/"))
         }
         result = {"citations": urls, "docs_urls": sorted(docs_urls), "web_searches": len(searches)}
-    except (KeyError, ValueError, URLError, TimeoutError) as exc:
+    except (KeyError, ValueError, URLError, ConnectionError, TimeoutError, IncompleteRead) as exc:
         return {"status": "not_run", "error": str(exc)}
 
     try:
@@ -201,7 +201,7 @@ def aeo_attempt(case, response_file, deadline):
             result["first_choice"] = first_choice
         return {"status": "scored", **result, "accuracy": verdict["accuracy"],
                 "supported_urls": verdict["supported_urls"], "reason": verdict["reason"]}
-    except (KeyError, TypeError, ValueError, URLError, TimeoutError) as exc:
+    except (KeyError, TypeError, ValueError, URLError, ConnectionError, TimeoutError, IncompleteRead) as exc:
         return {"status": "ungraded", **result, "error": str(exc)}
 
 
