@@ -2041,7 +2041,7 @@ Read-only properties returned in responses for GitHub and GitHub Enterprise (ign
   <tbody>
     <tr>
       <th><code>commit_status_paused</code></th>
-      <td>Whether Buildkite has paused commit status updates for this pipeline because every available GitHub App installation and connected GitHub OAuth account was rejected for repository access. Always <code>false</code> when updates are not paused, and always <code>false</code> for GitHub Enterprise Server pipelines. See <a href="/docs/pipelines/source-control/github#customizing-commit-statuses-pausing-and-recovering-commit-statuses-on-access-failures">pausing and recovering commit statuses on access failures</a> for details.
+      <td><code>true</code> while Buildkite has paused commit status updates for this pipeline because every available GitHub App installation and connected GitHub OAuth account was rejected for repository access. Otherwise <code>false</code>. Always <code>false</code> for GitHub Enterprise pipelines. See <a href="/docs/pipelines/source-control/github#customizing-commit-statuses-pausing-and-recovering-commit-statuses-on-access-failures">pausing and recovering commit statuses on access failures</a> for details.
         <p class="Docs__api-param-eg"><em>Values:</em> <code>true</code>, <code>false</code></p>
       </td>
     </tr>

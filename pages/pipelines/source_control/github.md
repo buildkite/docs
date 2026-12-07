@@ -423,24 +423,32 @@ steps:
 
 When you set a custom commit status on a group step, GitHub only displays one status for the group. A passing result only shows when all jobs in the group pass. If you want to show custom commit statuses for each job, set them on the individual step.
 
+> 📘 Commit statuses and GitHub API rate limits
+> Enabling **Create a status for each job** generates at least two GitHub API requests per job. Pipelines with high job counts can consume a significant portion of your hourly rate limit budget. See [GitHub API rate limits](/docs/pipelines/source-control/github#github-api-rate-limits) for details on monitoring and managing your usage.
+
 ### Pausing and recovering commit statuses on access failures
 
 If every available GitHub App installation and connected GitHub OAuth account is rejected when posting commit statuses to a GitHub.com repository, Buildkite pauses commit status updates for that pipeline instead of disabling your **Update commit statuses** setting. A pause applies to all four GitHub commit status kinds: automatic build statuses, automatic per-step statuses, YAML build `notify` statuses, and YAML step `notify` statuses.
 
 While a pipeline is paused:
 
-- Buildkite keeps recording commit status updates and periodically checks whether repository access has returned, starting after 10 minutes and backing off up to 1 hour between checks.
-- If the first check confirms access is still unavailable, Buildkite emails organization administrators once for that outage and shows a notice on the pipeline's GitHub settings page.
-- Once a check succeeds, Buildkite clears the pause and resumes delivering pending updates automatically. Status updates older than 12 hours expire and are not sent.
-- Turning off **Update commit statuses** and saving stops automatic commit statuses and clears an active pause. Because YAML `notify` commit statuses are independent of **Update commit statuses**, you can dismiss a YAML-only pause from the pipeline's GitHub settings page by selecting **Clear paused commit status notice** and saving after removing `github_commit_status` blocks from your pipeline YAML.
+- The pipeline's GitHub settings page shows a notice explaining the pause.
+- Buildkite keeps queuing commit status updates and periodically checks whether repository access has returned. The first check runs after ten minutes, and the interval doubles after each failed check, up to one hour.
+- If the first check fails, Buildkite emails organization administrators once for that outage.
+- Once a check succeeds, Buildkite clears the pause and sends the queued updates. Updates older than 12 hours expire and are not sent.
 
-You can also inspect whether a pipeline's commit statuses are paused programmatically:
+To stop automatic commit statuses instead, clear **Update commit statuses** and save. This also clears an active pause.
 
-- **REST API:** Read `provider.settings.commit_status_paused`, `provider.settings.commit_status_error`, and `provider.settings.commit_status_error_at` from the [Pipelines API](/docs/apis/rest-api/pipelines#provider-settings-properties).
-- **GraphQL API:** Query `commitStatusPaused`, `commitStatusError`, and `commitStatusErrorAt` on `RepositoryProviderGithubSettings` (under `pipeline.repository.provider.settings`).
+YAML `notify` commit statuses don't depend on **Update commit statuses**, so they can still cause a pause when that setting is off. To dismiss this kind of pause:
 
-> 📘 Commit statuses and GitHub API rate limits
-> Enabling **Create a status for each job** generates at least two GitHub API requests per job. Pipelines with high job counts can consume a significant portion of your hourly rate limit budget. See [GitHub API rate limits](/docs/pipelines/source-control/github#github-api-rate-limits) for details on monitoring and managing your usage.
+1. Remove the `github_commit_status` notifications from your pipeline YAML.
+1. On the pipeline's GitHub settings page, select **Clear paused commit status notice**. This checkbox only appears when **Update commit statuses** is cleared.
+1. Save the settings.
+
+You can also check whether a pipeline's commit statuses are paused using the APIs:
+
+- **REST API**: Read `provider.settings.commit_status_paused`, `provider.settings.commit_status_error`, and `provider.settings.commit_status_error_at` from the [Pipelines API](/docs/apis/rest-api/pipelines#provider-settings-properties).
+- **GraphQL API**: Query `commitStatusPaused`, `commitStatusError`, and `commitStatusErrorAt` on `RepositoryProviderGitHubSettings` (under `pipeline.repository.provider.settings`).
 
 ## GitHub API rate limits
 
