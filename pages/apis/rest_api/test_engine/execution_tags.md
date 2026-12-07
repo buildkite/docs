@@ -38,4 +38,19 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 Required scope: `write_suites`
 
-Success response: `200 OK`
+Success response: `200 OK` with an empty JSON object (`{}`)
+
+Error responses:
+
+<table class="responsive-table">
+<tbody>
+  <tr>
+    <th><code>429 Too Many Requests</code></th>
+    <td>Rate limit exceeded. Wait before retrying.</td>
+  </tr>
+  <tr>
+    <th><code>503 Service Unavailable</code></th>
+    <td>Temporarily unavailable. Retry later.</td>
+  </tr>
+</tbody>
+</table>
