@@ -1,11 +1,11 @@
 # Execution traces API
 
-The execution traces API returns the [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry) trace recorded for a test execution, showing where its time went.
+The execution traces API returns the [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry) trace recorded for a test execution, showing where its time went. To compare spans across many executions, use the [span aggregates API](/docs/apis/rest-api/test-engine/span-aggregates).
 
 Spans are ranked by _self time_, which is a span's duration less the time when any of its child spans were running. This means outer spans aren't credited with work they only waited on.
 
 > 📘 OpenTelemetry required
-> Traces are only available for executions sent to Buildkite Test Engine using [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry). To compare spans across many executions, use the [span aggregates API](/docs/apis/rest-api/test-engine/span-aggregates).
+> Traces are only available for executions sent to Buildkite Test Engine using OpenTelemetry. Child spans are subject to your plan's trace ingestion limits.
 
 ## Get the trace for an execution
 
@@ -111,7 +111,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 }
 ```
 
-Traces are kept for 14 days. An execution without a trace returns an empty trace, and `trace_status` explains why.
+Traces are available for 14 days after the execution. An execution without a trace returns an empty trace, and `trace_status` explains why.
 
 Response fields:
 
@@ -135,7 +135,7 @@ Response fields:
   </tr>
   <tr>
     <th><code>truncated</code></th>
-    <td><code>true</code> when the <code>spans</code> array doesn't include every span, or when the trace has 50,000 or more spans. In the second case, <code>span_count</code>, <code>categories</code>, and <code>slowest_spans</code> only cover the first 50,000 spans.</td>
+    <td><code>true</code> when the trace has 50,000 or more spans, or when the view is <code>full</code> and the trace has more than 2,000 spans. At 50,000 spans, <code>span_count</code>, <code>categories</code>, and <code>slowest_spans</code> only cover the first 50,000 spans.</td>
   </tr>
   <tr>
     <th><code>trace_duration_ns</code></th>
@@ -155,6 +155,8 @@ Response fields:
   </tr>
 </tbody>
 </table>
+
+Text values from your instrumentation, such as `name`, `label`, and `detail`, are truncated to 2,000 characters.
 
 Span fields:
 

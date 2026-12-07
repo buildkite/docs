@@ -2,14 +2,14 @@
 
 The span aggregates API summarizes the [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry) spans recorded by test executions across a test suite or a Buildkite Pipelines build. Use it to find slow operations that add up across many tests.
 
-Spans are grouped by instrumentation scope, which is the instrumentation library that recorded them, and then by span name. All durations are in nanoseconds, and totals are sums of span durations rather than wall-clock time. To inspect a single execution, use the [execution traces API](/docs/apis/rest-api/test-engine/execution-traces).
+Spans are grouped by instrumentation scope, which is the instrumentation library that recorded them, and then by span name. All durations are in nanoseconds, and totals are sums of span durations rather than wall-clock time. Aggregates have hourly precision and are kept for one month, for both suites and builds. To inspect a single execution, use the [execution traces API](/docs/apis/rest-api/test-engine/execution-traces).
 
 > 📘 OpenTelemetry required
-> Span aggregates are only available for executions sent to Buildkite Test Engine using [OpenTelemetry](/docs/pipelines/configure/tests/test-collection/opentelemetry).
+> Span aggregates are only available for executions sent to Buildkite Test Engine using OpenTelemetry. Child spans are subject to your plan's trace ingestion limits.
 
 ## List span aggregate scopes for a suite
 
-Returns every instrumentation scope in a test suite, with its span count and total duration, ordered by total duration. The `{suite.slug}` can be the suite's slug or UUID. Aggregates have hourly precision and are kept for one month.
+Returns every instrumentation scope in a test suite during the period, with its span count and total duration, longest total duration first. The `{suite.slug}` can be the suite's slug or UUID.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -19,17 +19,17 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```json
 [
   {
-    "name": "pg",
+    "name": "OpenTelemetry::Instrumentation::PG",
     "span_count": 184230,
     "duration_ns": 912345000000
   },
   {
-    "name": "net_http",
+    "name": "OpenTelemetry::Instrumentation::Net::HTTP",
     "span_count": 20511,
     "duration_ns": 401230000000
   },
   {
-    "name": "redis",
+    "name": "OpenTelemetry::Instrumentation::Redis",
     "span_count": 96002,
     "duration_ns": 58210000000
   }
@@ -44,7 +44,7 @@ Optional [query string parameters](/docs/api#query-string-parameters):
     <th><code>period</code></th>
     <td>
       <span>The time period to aggregate over: <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, or <code>28days</code>. The period can't exceed your Buildkite organization's API history allowance.</span>
-      <p class="Docs__api-param-eg"><em>Default:</em> Your Buildkite organization's default period</p>
+      <p class="Docs__api-param-eg"><em>Default:</em> Your Buildkite organization's default Test Engine time window</p>
       <p class="Docs__api-param-eg"><em>Example:</em> <code>?period=7days</code></p>
     </td>
   </tr>
@@ -55,18 +55,18 @@ Required scope: `read_suites`
 
 Success response: `200 OK`
 
-## Get span name statistics for a suite scope
+## Get span name statistics for a scope in a suite
 
 Returns statistics for the span names in an instrumentation scope of a test suite. The `{suite.slug}` can be the suite's slug or UUID.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
-  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/suites/{suite.slug}/span-aggregates/span-names?period=7days&scope_name=pg&sort=-p95&limit=10"
+  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/suites/{suite.slug}/span-aggregates/span-names?period=7days&scope_name=OpenTelemetry::Instrumentation::PG&sort=-p95&limit=10"
 ```
 
 ```json
 {
-  "scope_name": "pg",
+  "scope_name": "OpenTelemetry::Instrumentation::PG",
   "span_names": [
     {
       "name": "SELECT orders",
@@ -100,8 +100,8 @@ Required [query string parameters](/docs/api#query-string-parameters):
   <tr>
     <th><code>scope_name</code></th>
     <td>
-      <span>The instrumentation scope. An empty value selects the unnamed scope.</span>
-      <p class="Docs__api-param-eg"><em>Example:</em> <code>?scope_name=pg</code></p>
+      <span>The instrumentation scope. An empty value selects the unnamed scope. An unknown scope returns an empty <code>span_names</code> array.</span>
+      <p class="Docs__api-param-eg"><em>Example:</em> <code>?scope_name=OpenTelemetry::Instrumentation::PG</code></p>
     </td>
   </tr>
 </tbody>
@@ -115,7 +115,7 @@ Optional query string parameters:
     <th><code>period</code></th>
     <td>
       <span>The time period to aggregate over: <code>1hour</code>, <code>4hours</code>, <code>1day</code>, <code>7days</code>, <code>14days</code>, or <code>28days</code>. The period can't exceed your Buildkite organization's API history allowance.</span>
-      <p class="Docs__api-param-eg"><em>Default:</em> Your Buildkite organization's default period</p>
+      <p class="Docs__api-param-eg"><em>Default:</em> Your Buildkite organization's default Test Engine time window</p>
       <p class="Docs__api-param-eg"><em>Example:</em> <code>?period=7days</code></p>
     </td>
   </tr>
@@ -156,12 +156,12 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```json
 [
   {
-    "name": "pg",
+    "name": "OpenTelemetry::Instrumentation::PG",
     "span_count": 6214,
     "duration_ns": 31877000000
   },
   {
-    "name": "net_http",
+    "name": "OpenTelemetry::Instrumentation::Net::HTTP",
     "span_count": 702,
     "duration_ns": 14020000000
   }
@@ -172,20 +172,20 @@ Required scope: `read_suites`
 
 Success response: `200 OK`
 
-## Get span name statistics for a build scope
+## Get span name statistics for a scope in a build
 
-Returns statistics for the span names in an instrumentation scope of a Buildkite Pipelines build, from test suites you can access. The response and the `scope_name`, `sort`, and `limit` query string parameters are the same as [getting span name statistics for a suite scope](#get-span-name-statistics-for-a-suite-scope). There's no `period` parameter.
+Returns statistics for the span names in an instrumentation scope of a Buildkite Pipelines build, from test suites you can access. The response and the `scope_name`, `sort`, and `limit` query string parameters are the same as [getting span name statistics for a scope in a suite](#get-span-name-statistics-for-a-scope-in-a-suite). There's no `period` parameter.
 
 The build identifier must be the build UUID, not the pipeline build number.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
-  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/builds/{build.id}/span-aggregates/span-names?scope_name=pg&sort=-total&limit=20"
+  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/builds/{build.id}/span-aggregates/span-names?scope_name=OpenTelemetry::Instrumentation::PG&sort=-total&limit=20"
 ```
 
 ```json
 {
-  "scope_name": "pg",
+  "scope_name": "OpenTelemetry::Instrumentation::PG",
   "span_names": [
     {
       "name": "SELECT orders",
