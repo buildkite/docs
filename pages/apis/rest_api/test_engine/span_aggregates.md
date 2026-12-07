@@ -57,7 +57,7 @@ Success response: `200 OK`
 
 ## Get span name statistics for a scope in a suite
 
-Returns statistics for the span names in an instrumentation scope of a test suite. The `{suite.slug}` can be the suite's slug or UUID.
+Returns statistics for the span names in an instrumentation scope of a test suite. Get scope names from the [list span aggregate scopes](#list-span-aggregate-scopes-for-a-suite) endpoint. The `{suite.slug}` can be the suite's slug or UUID.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
