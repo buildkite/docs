@@ -57,7 +57,7 @@ Success response: `200 OK`
 
 ## Get span name statistics for a scope in a suite
 
-Returns statistics for the span names in an instrumentation scope of a test suite. Get scope names from the [list span aggregate scopes](#list-span-aggregate-scopes-for-a-suite) endpoint. The `{suite.slug}` can be the suite's slug or UUID.
+Returns statistics for the span names in an instrumentation scope of a test suite. Get scope names from the [list span aggregate scopes for a suite](#list-span-aggregate-scopes-for-a-suite) endpoint. The `{suite.slug}` can be the suite's slug or UUID.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -174,7 +174,7 @@ Success response: `200 OK`
 
 ## Get span name statistics for a scope in a build
 
-Returns statistics for the span names in an instrumentation scope of a Buildkite Pipelines build, from test suites you can access. The response and the `scope_name`, `sort`, and `limit` query string parameters are the same as [getting span name statistics for a scope in a suite](#get-span-name-statistics-for-a-scope-in-a-suite). There's no `period` parameter.
+Returns statistics for the span names in an instrumentation scope of a Buildkite Pipelines build, from test suites you can access. Get scope names from the [list span aggregate scopes for a build](#list-span-aggregate-scopes-for-a-build) endpoint. The response and the `scope_name`, `sort`, and `limit` query string parameters are the same as [getting span name statistics for a scope in a suite](#get-span-name-statistics-for-a-scope-in-a-suite). There's no `period` parameter.
 
 The build identifier must be the build UUID, not the pipeline build number.
 
