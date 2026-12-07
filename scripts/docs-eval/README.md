@@ -32,7 +32,7 @@ python3 scripts/docs-eval/run.py aeo --out /tmp/live-aeo
 
 The **Live-site AEO** annotation counts fully correct answers with a supporting Buildkite docs citation. For each CI selection question, it reports how often the answer shortlisted Buildkite and which tool it recommended starting with. An answer can shortlist Buildkite and recommend GitHub Actions first. Neither ranking measure changes the accuracy grade or citation score. If the grader returns an invalid ranking, the attempt is ungraded, so the run has no headline score.
 
-The runner stops making requests after 20 minutes and saves partial results. The annotation shows **No AEO score** if any attempt is ungraded. Failed requests and ungraded answers are separate from incorrect answers.
+The runner stops making requests after 20 minutes and saves partial results. The annotation shows **No AEO score** if any attempt isn't graded, including failed requests. Failed requests and ungraded answers are separate from incorrect answers.
 
 Use the saved responses, citations, and grader output to spot-check first choices, grades, and unexpected changes. A citation without enough excerpt evidence does not count as supported. Review its page when that distinction matters. Keep the score informational: daily samples can vary without a docs change, and neither the score nor first choice measures referrals or sales. The Amp pilot is not a numerical baseline for the Claude API runner. Save the first fully graded Claude `report.json` under the current settings as `scripts/docs-eval/aeo-baseline.json`. The runner compares accuracy and citation counts only on fully graded cases with matching definitions and settings.
 
