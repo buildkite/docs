@@ -9,7 +9,7 @@ Spans are ranked by _self time_, which is a span's duration less the time when a
 
 ## Get the trace for an execution
 
-Returns the trace for an execution. The `{suite.slug}` can be the suite's slug or UUID, and `{execution.id}` is the execution's UUID.
+Returns the trace for an execution. The `{suite.slug}` is the suite's slug, and `{execution.id}` is the execution's UUID.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -131,11 +131,11 @@ Response fields:
   </tr>
   <tr>
     <th><code>span_count</code></th>
-    <td>The number of spans in the whole trace, including spans not returned.</td>
+    <td>The number of spans in the trace, including spans not returned.</td>
   </tr>
   <tr>
     <th><code>truncated</code></th>
-    <td><code>true</code> when the trace has 50,000 or more spans, so the <code>categories</code> totals are lower bounds, or when the <code>spans</code> array doesn't include every span.</td>
+    <td><code>true</code> when the <code>spans</code> array doesn't include every span, or when the trace has 50,000 or more spans. In the second case, <code>span_count</code>, <code>categories</code>, and <code>slowest_spans</code> only cover the first 50,000 spans.</td>
   </tr>
   <tr>
     <th><code>trace_duration_ns</code></th>
@@ -147,7 +147,7 @@ Response fields:
   </tr>
   <tr>
     <th><code>slowest_spans</code></th>
-    <td>Up to 10 spans with the most self time, from across the whole trace.</td>
+    <td>Up to 10 spans with the most self time, including spans not in the <code>spans</code> array.</td>
   </tr>
   <tr>
     <th><code>spans</code></th>
