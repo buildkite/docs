@@ -49,8 +49,8 @@
   const records = helpers.docsearch({
     recordProps: {
       content: [
-        "article p, article li, article td",
-        "main p, main li, main td",
+        'article p, article li, article td, article th[scope="row"]',
+        'main p, main li, main td, main th[scope="row"]',
         "p, li, td",
       ],
       lvl0: {
