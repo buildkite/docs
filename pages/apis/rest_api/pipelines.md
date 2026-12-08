@@ -2035,6 +2035,29 @@ Additional properties available for GitHub and GitHub Enterprise:
   </tbody>
 </table>
 
+Read-only properties returned in responses for GitHub and GitHub Enterprise (ignored on create and update requests):
+
+<table class="responsive-table responsive-table--wrap-th-codeblocks">
+  <tbody>
+    <tr>
+      <th><code>commit_status_paused</code></th>
+      <td><code>true</code> while Buildkite has paused commit status updates for this pipeline because every available GitHub App installation and connected GitHub OAuth account was rejected for repository access. Otherwise <code>false</code>. Always <code>false</code> for GitHub Enterprise pipelines. See <a href="/docs/pipelines/source-control/github#customizing-commit-statuses-pausing-and-recovering-commit-statuses-on-access-failures">pausing and recovering commit statuses on access failures</a> for details.
+        <p class="Docs__api-param-eg"><em>Values:</em> <code>true</code>, <code>false</code></p>
+      </td>
+    </tr>
+    <tr>
+      <th><code>commit_status_error</code></th>
+      <td>Present when commit status updates are paused or disabled for the pipeline. Contains the recorded error code or reason (for example, <code>access_denied</code>, <code>credentials_unavailable</code>, or <code>archived</code>).
+      </td>
+    </tr>
+    <tr>
+      <th><code>commit_status_error_at</code></th>
+      <td>Present when <code>commit_status_error</code> is set. The ISO 8601 timestamp of when commit status updates were paused or disabled.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
 Additional properties available for GitHub:
 
 <table class="responsive-table responsive-table--wrap-th-codeblocks">
