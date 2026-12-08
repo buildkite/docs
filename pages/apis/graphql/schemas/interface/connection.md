@@ -77,11 +77,11 @@ toc: false
 <a href="/docs/apis/graphql/schemas/object/dependencyconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DependencyConnection">
   <code>DependencyConnection</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/deploymentartifactconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactConnection">
-  <code>DeploymentArtifactConnection</code>
+<a href="/docs/apis/graphql/schemas/object/deployableconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableConnection">
+  <code>DeployableConnection</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/deploymentartifactversionconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactVersionConnection">
-  <code>DeploymentArtifactVersionConnection</code>
+<a href="/docs/apis/graphql/schemas/object/deployableversionconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableVersionConnection">
+  <code>DeployableVersionConnection</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/emailconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT EmailConnection">
   <code>EmailConnection</code>

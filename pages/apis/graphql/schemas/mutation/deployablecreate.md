@@ -11,21 +11,21 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: deploymentArtifactUpdate – Mutations – GraphQL API
+title: deployableCreate – Mutations – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  deploymentArtifactUpdate
-  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deploymentartifactupdatepayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactUpdatePayload">
-  <code>DeploymentArtifactUpdatePayload</code>
+  deployableCreate
+  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deployablecreatepayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableCreatePayload">
+  <code>DeployableCreatePayload</code>
 </a>
 </span>
 </h1>
 <!-- vale on -->
 
 
-Rename an active or archived Deployment Artifact without changing its identity, bindings or Versions.
+Register a Releases Deployable.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
@@ -34,6 +34,6 @@ Rename an active or archived Deployment Artifact without changing its identity, 
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deploymentartifactupdateinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeploymentArtifactUpdateInput"><code>DeploymentArtifactUpdateInput!</code></a></h3><p>Parameters for DeploymentArtifactUpdate</p></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deployablecreateinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeployableCreateInput"><code>DeployableCreateInput!</code></a></h3><p>Parameters for DeployableCreate</p></td></tr>
   </tbody>
 </table>

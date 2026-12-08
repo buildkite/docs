@@ -11,21 +11,21 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: deploymentArtifactVersionPublish – Mutations – GraphQL API
+title: deployableVersionYank – Mutations – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  deploymentArtifactVersionPublish
-  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deploymentartifactversionpublishpayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactVersionPublishPayload">
-  <code>DeploymentArtifactVersionPublishPayload</code>
+  deployableVersionYank
+  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deployableversionyankpayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableVersionYankPayload">
+  <code>DeployableVersionYankPayload</code>
 </a>
 </span>
 </h1>
 <!-- vale on -->
 
 
-Publish a tagged version with provenance. Each call creates a distinct version.
+Irreversibly withdraw a catalog version. Repeating a yank preserves its original time and reason.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
@@ -34,6 +34,6 @@ Publish a tagged version with provenance. Each call creates a distinct version.
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deploymentartifactversionpublishinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeploymentArtifactVersionPublishInput"><code>DeploymentArtifactVersionPublishInput!</code></a></h3><p>Parameters for DeploymentArtifactVersionPublish</p></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deployableversionyankinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeployableVersionYankInput"><code>DeployableVersionYankInput!</code></a></h3><p>Parameters for DeployableVersionYank</p></td></tr>
   </tbody>
 </table>

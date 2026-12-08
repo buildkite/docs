@@ -11,18 +11,18 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: DeploymentArtifactConnection – Objects – GraphQL API
+title: DeployableVersionConnection – Objects – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  DeploymentArtifactConnection
+  DeployableVersionConnection
   <span data-algolia-exclude><span class="pill pill--object pill--normal-case pill--large"><code>OBJECT</code></span></span>
 </h1>
 <!-- vale on -->
 
 
-The connection type for DeploymentArtifact.
+The connection type for DeployableVersion.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
@@ -31,7 +31,7 @@ The connection type for DeploymentArtifact.
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>count</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int!</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>edges</code><a href="/docs/apis/graphql/schemas/object/deploymentartifactedge" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeploymentArtifactEdge"><code>[DeploymentArtifactEdge]</code></a></h3><p>A list of edges.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>nodes</code><a href="/docs/apis/graphql/schemas/object/deploymentartifact" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeploymentArtifact"><code>[DeploymentArtifact]</code></a></h3><p>A list of nodes.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pageInfo</code><a href="/docs/apis/graphql/schemas/object/pageinfo" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT PageInfo"><code>PageInfo</code></a></h3></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>count</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int!</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>edges</code><a href="/docs/apis/graphql/schemas/object/deployableversionedge" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeployableVersionEdge"><code>[DeployableVersionEdge]</code></a></h3><p>A list of edges.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>nodes</code><a href="/docs/apis/graphql/schemas/object/deployableversion" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeployableVersion"><code>[DeployableVersion]</code></a></h3><p>A list of nodes.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pageInfo</code><a href="/docs/apis/graphql/schemas/object/pageinfo" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT PageInfo"><code>PageInfo</code></a></h3></td></tr>
   </tbody>
 </table>
 

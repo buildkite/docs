@@ -25,7 +25,7 @@ toc: false
 <!-- vale on -->
 
 
-Rename an active or archived catalog Component without changing its Artifact binding or Instance names.
+Rename an active or archived catalog Component without changing its Deployable binding or Instance names.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>

@@ -11,26 +11,29 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: DeploymentArtifactVersionEdge – Objects – GraphQL API
+title: deployableArchive – Mutations – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  DeploymentArtifactVersionEdge
-  <span data-algolia-exclude><span class="pill pill--object pill--normal-case pill--large"><code>OBJECT</code></span></span>
+  deployableArchive
+  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deployablearchivepayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableArchivePayload">
+  <code>DeployableArchivePayload</code>
+</a>
+</span>
 </h1>
 <!-- vale on -->
 
 
-An edge in a connection.
+Archive a Deployable without removing or yanking its published tags. Repeated archives preserve the original mark.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
     <th>
-      <h2 data-algolia-exclude>Fields</h2>
+      <h2 data-algolia-exclude>Arguments</h2>
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>cursor</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String!</code></a></h3><p>A cursor for use in pagination.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>node</code><a href="/docs/apis/graphql/schemas/object/deploymentartifactversion" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeploymentArtifactVersion"><code>DeploymentArtifactVersion</code></a></h3><p>The item at the end of the edge.</p></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deployablearchiveinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeployableArchiveInput"><code>DeployableArchiveInput!</code></a></h3><p>Parameters for DeployableArchive</p></td></tr>
   </tbody>
 </table>
