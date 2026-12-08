@@ -17,7 +17,7 @@ Use the **REST** and **GraphQL** toggle at the top of the page to switch between
 
 On initial load, the search defaults to the last 24 hours. If the selected API has no requests in the last 24 hours, the page shows the last 7 days. Select the time range control to choose a preset range, from the last hour to the last 30 days.
 
-To look at a custom window, such as during an incident, select **Custom range**. Times use the selected display time zone. A custom range must start within the last 30 days and span at least 5 minutes for REST or 25 minutes for GraphQL (up to 30 days). [Zooming into a chart](#usage-over-time-zooming-into-a-time-range) also sets a custom range.
+To look at a custom window, such as during an incident, select **Custom range**. Times use the selected display time zone. A custom range must start within the last 30 days and span at least five minutes for REST or 25 minutes for GraphQL (up to 30 days). [Zooming into a chart](#usage-over-time-zooming-into-a-time-range) also sets a custom range.
 
 The time range control also includes a **Display time zone** setting, either **Local** (the browser's time zone) or **UTC**. This doesn't change the selected range or reload the page's data. The browser saves the time zone selection.
 
@@ -44,13 +44,13 @@ The **Usage over time** chart shows REST requests or GraphQL complexity points o
 
 - **User**: the top callers, with everyone else grouped into **Other**.
 - **Type**: **People**, **Machine users**, and **Other**.
-- **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. This shows requests for both APIs.
+- **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. For GraphQL, this view counts requests instead of complexity points.
 
 Select a legend entry to show or hide that series. When stacked by user, select **View all** to see the full [usage table](#exploring-usage-by-user-token-and-route).
 
 ### Zooming into a time range
 
-Drag across bars in either chart to zoom into the selected range, or focus a chart and use the arrow keys and **Enter**. Zooming sets a custom time range and keeps the selected API, chart stacking, and filters. Zoomed ranges have the same minimum as custom ranges: 5 minutes for REST or 25 minutes for GraphQL.
+Drag across bars in either chart to zoom into the selected range, or focus a chart and use the arrow keys and **Enter**. Zooming sets a custom time range and keeps the selected API, chart stacking, and filters. Zoomed ranges have the same minimum as custom ranges: five minutes for REST or 25 minutes for GraphQL.
 
 ## Filtering usage
 
@@ -73,7 +73,7 @@ Each row shows its requests (or complexity points used) and its percentage of th
 
 ### Grouping, searching, and sorting
 
-Use **Group by** to start the table from **User**, **Token**, or **Route** (**Operation** for GraphQL). Additionally, use search to find users, tokens, routes, or operations by name or UUID, including those in collapsed rows. Select a column header to sort. Grouping, searching, and sorting only change the table, not the charts or totals.
+Use **Group by** to start the table from **User**, **Token**, or **Route** (**Operation** for GraphQL). Use search to find users, tokens, routes, or operations by name or UUID, including those in collapsed rows. Select a column header to sort. Grouping, searching, and sorting only change the table, not the charts or totals.
 
 ### Showing more rows
 
@@ -85,7 +85,7 @@ When a request cannot be matched to a known user, token, route, or operation, th
 
 ## Response errors
 
-The **Response errors** table lists the HTTP errors the API returned during the time range, such as **401/403 Auth error**, **404 Not found**, **429 Rate limited**, and **5xx Server error**. For each error, the table shows the number of responses and the first and last time it occurred. Select an error to see which users, tokens, and routes or operations received it.
+The **Response errors** table lists the HTTP errors the API returned during the time range, such as **401/403 Auth error**, **404 Not found**, **429 Rate limited**, and **5xx Server error**. For each error, the table shows the number of responses, their percentage of all requests, and the first and last time the error occurred. Select an error to see which users, tokens, and routes or operations received it.
 
 > 📘 429 responses and limit rejections
 > **429 Rate limited** counts HTTP responses. To see how many requests each rate limit rejected, check the [limits table](#limits).
@@ -98,7 +98,7 @@ The **Limits** table lists the rate limits Buildkite checked against the organiz
 - **Rejected requests**: how many requests the limit rejected.
 - **Peak usage**: the highest percentage of the allowance reached.
 
-For organization and endpoint limits that rejected requests, both columns show the values at the time of rejection, marked **At rejection**. For per-user limits, **Peak usage** shows the busiest user's percentage of their own allowance. Limits marked **Not enforced** track usage but don't reject requests.
+For organization and endpoint limits that rejected requests, **Value** shows the allowance when the limit rejected requests, and **Peak usage** shows the peak at that time, marked **At rejection**. If the allowance changed later in the time range, **Value** also shows the new allowance. For per-user limits, **Peak usage** shows the busiest user's percentage of their own allowance. Limits marked **Not enforced** track usage but don't reject requests.
 
 For details about each limit, see [REST API rate limits](/docs/apis/rest-api/rate-limits) and [GraphQL resource limits](/docs/apis/graphql/graphql-resource-limits).
 
