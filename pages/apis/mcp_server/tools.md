@@ -701,27 +701,27 @@ These MCP tools find slow Buildkite Test Engine test executions and summarize th
       },
       {
         "tool": "read_execution_trace",
-        "description": "Reads an OpenTelemetry trace summary for a test execution, including category rollups and the slowest spans.",
+        "description": "Uses the [Get the trace for an execution](/docs/apis/rest-api/test-engine/execution-traces#get-the-trace-for-an-execution) REST API endpoint to read an OpenTelemetry trace summary for a test execution, including category rollups and the slowest spans.",
         "scope": "read_suites"
       },
       {
         "tool": "list_span_aggregate_scopes",
-        "description": "Lists the OpenTelemetry instrumentation scopes in a test suite, longest total span duration first. Use it to find suite-wide bottlenecks.",
+        "description": "Uses the [List span aggregate scopes for a suite](/docs/apis/rest-api/test-engine/span-aggregates#list-span-aggregate-scopes-for-a-suite) REST API endpoint to list the OpenTelemetry instrumentation scopes in a test suite, longest total span duration first. Use it to find suite-wide bottlenecks.",
         "scope": "read_suites"
       },
       {
         "tool": "list_span_aggregate_scopes_for_build",
-        "description": "Lists the OpenTelemetry instrumentation scopes across a build, longest total span duration first. Use it to find build-wide bottlenecks.",
+        "description": "Uses the [List span aggregate scopes for a build](/docs/apis/rest-api/test-engine/span-aggregates#list-span-aggregate-scopes-for-a-build) REST API endpoint to list the OpenTelemetry instrumentation scopes across a build, longest total span duration first. Use it to find build-wide bottlenecks.",
         "scope": "read_suites"
       },
       {
         "tool": "list_span_aggregate_names",
-        "description": "Lists the top span names in an instrumentation scope for a test suite, with counts and duration statistics.",
+        "description": "Uses the [Get span name statistics for a scope in a suite](/docs/apis/rest-api/test-engine/span-aggregates#get-span-name-statistics-for-a-scope-in-a-suite) REST API endpoint to list the top span names in an instrumentation scope for a test suite, with counts and duration statistics.",
         "scope": "read_suites"
       },
       {
         "tool": "list_span_aggregate_names_for_build",
-        "description": "Lists the top span names in an instrumentation scope across a build, with counts and duration statistics.",
+        "description": "Uses the [Get span name statistics for a scope in a build](/docs/apis/rest-api/test-engine/span-aggregates#get-span-name-statistics-for-a-scope-in-a-build) REST API endpoint to list the top span names in an instrumentation scope across a build, with counts and duration statistics.",
         "scope": "read_suites"
       }
     ].select { |field| field[:tool] }.each do |field| %>
