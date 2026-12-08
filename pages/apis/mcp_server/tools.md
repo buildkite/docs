@@ -617,9 +617,9 @@ These MCP tools are used to retrieve details about the annotations resulting fro
   </tbody>
 </table>
 
-### Test Engine
+### Tests
 
-These MCP tools are used to retrieve details about Test Engine [tests](/docs/pipelines/glossary#test) and their [runs](/docs/pipelines/glossary#run) from a [test suite](/docs/pipelines/configure/tests/test-suites), along with other Test Engine-related data.
+These MCP tools retrieve Buildkite Test Engine [tests](/docs/pipelines/glossary#test), their [runs](/docs/pipelines/glossary#run), including failed test executions, and [test suites](/docs/pipelines/configure/tests/test-suites).
 
 <table>
   <thead>
@@ -631,13 +631,23 @@ These MCP tools are used to retrieve details about Test Engine [tests](/docs/pip
   <tbody>
     <% [
       {
+        "tool": "list_test_suites_for_pipeline",
+        "description": "Uses the [List suites for a pipeline](/docs/apis/rest-api/test-engine/suites#list-suites-for-a-pipeline) REST API endpoint to list the Test Engine test suites that have recorded runs for a pipeline. Use it to find the test suite slug that other Test Engine tools require.",
+        "scope": "read_suites"
+      },
+      {
         "tool": "list_tests",
         "description": "Uses the [List tests](/docs/apis/rest-api/test-engine/tests#list-tests) REST API endpoint to list tests in a Buildkite Test Engine test suite, with execution metrics aggregated over a selected time range. Supports filtering, metric sorting, and pagination.",
         "scope": "read_suites"
       },
       {
+        "tool": "list_tests_for_build",
+        "description": "Uses the [List tests for a build](/docs/apis/rest-api/test-engine/build-tests#list-tests-for-a-build) REST API endpoint to list tests and their execution metrics for a Buildkite Pipelines build. Requires the build UUID, not the build number. Supports filtering, metric sorting, and pagination.",
+        "scope": "read_suites"
+      },
+      {
         "tool": "get_test",
-        "description": "Uses the [Get a test](/docs/apis/rest-api/test-engine/tests#get-a-test) REST API endpoint to retrieve a specific test in Buildkite Test Engine. This provides additional metadata for failed test executions.",
+        "description": "Uses the [Get a test](/docs/apis/rest-api/test-engine/tests#get-a-test) REST API endpoint to retrieve a specific test in Buildkite Test Engine. This provides additional metadata for failed test executions, including the `transition_count_score` and `probabilistic_flakiness_score` flakiness scores. Each score is only returned when the test suite has a monitor of that type that has scored the test.",
         "scope": "read_suites"
       },
       {
@@ -654,6 +664,151 @@ These MCP tools are used to retrieve details about Test Engine [tests](/docs/pip
         "tool": "get_failed_executions",
         "description": "Uses the [Get failed execution data](/docs/apis/rest-api/test-engine/runs#get-failed-execution-data) REST API endpoint to retrieve failed test executions for a specific test run in Buildkite Test Engine. Optionally retrieves the expanded failure details such as full error messages and stack traces.",
         "scope": "read_suites"
+      }
+    ].select { |field| field[:tool] }.each do |field| %>
+      <tr>
+        <td>
+          <code><%= field[:tool] %></code>
+         </td>
+        <td>
+          <p><%= render_markdown(text: field[:description]) %></p>
+          <% if field[:scope] %>
+            <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scope</a>: <code><%= field[:scope] %></code>.</p>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+### Test execution performance
+
+These MCP tools find slow Buildkite Test Engine test executions and summarize their [OpenTelemetry trace data](/docs/pipelines/configure/tests/test-collection/opentelemetry) for an execution, a build, or a test suite. The span aggregate tools report durations in nanoseconds.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Tool</th>
+      <th style="width:80%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        "tool": "slowest_executions_for_build",
+        "description": "Lists the slowest test executions for a build, slowest first, and whether each has a trace that `read_execution_trace` can read.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "read_execution_trace",
+        "description": "Uses the [Get the trace for an execution](/docs/apis/rest-api/test-engine/execution-traces#get-the-trace-for-an-execution) REST API endpoint to read an OpenTelemetry trace summary for a test execution, including category rollups and the slowest spans.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "list_span_aggregate_scopes",
+        "description": "Uses the [List span aggregate scopes for a suite](/docs/apis/rest-api/test-engine/span-aggregates#list-span-aggregate-scopes-for-a-suite) REST API endpoint to list the OpenTelemetry instrumentation scopes in a test suite, longest total span duration first. Use it to find suite-wide bottlenecks.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "list_span_aggregate_scopes_for_build",
+        "description": "Uses the [List span aggregate scopes for a build](/docs/apis/rest-api/test-engine/span-aggregates#list-span-aggregate-scopes-for-a-build) REST API endpoint to list the OpenTelemetry instrumentation scopes across a build, longest total span duration first. Use it to find build-wide bottlenecks.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "list_span_aggregate_names",
+        "description": "Uses the [Get span name statistics for a scope in a suite](/docs/apis/rest-api/test-engine/span-aggregates#get-span-name-statistics-for-a-scope-in-a-suite) REST API endpoint to list the top span names in an instrumentation scope for a test suite, with counts and duration statistics.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "list_span_aggregate_names_for_build",
+        "description": "Uses the [Get span name statistics for a scope in a build](/docs/apis/rest-api/test-engine/span-aggregates#get-span-name-statistics-for-a-scope-in-a-build) REST API endpoint to list the top span names in an instrumentation scope across a build, with counts and duration statistics.",
+        "scope": "read_suites"
+      }
+    ].select { |field| field[:tool] }.each do |field| %>
+      <tr>
+        <td>
+          <code><%= field[:tool] %></code>
+         </td>
+        <td>
+          <p><%= render_markdown(text: field[:description]) %></p>
+          <% if field[:scope] %>
+            <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scope</a>: <code><%= field[:scope] %></code>.</p>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+### Test workflows
+
+These MCP tools retrieve the Buildkite Test Engine [workflows](/docs/pipelines/configure/tests/workflows) configured for a test suite. These tools return configuration, not a record of which actions have run.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Tool</th>
+      <th style="width:80%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        "tool": "list_test_workflows",
+        "description": "Uses the [List workflows](/docs/apis/rest-api/test-engine/workflows#list-workflows) REST API endpoint to list a test suite's workflows, newest first, with their monitors, filters, and actions. Webhook endpoints are redacted.",
+        "scope": "read_suites"
+      },
+      {
+        "tool": "get_test_workflow",
+        "description": "Uses the [Get a workflow](/docs/apis/rest-api/test-engine/workflows#get-a-workflow) REST API endpoint to retrieve a specific workflow by its UUID. Webhook endpoints are redacted.",
+        "scope": "read_suites"
+      }
+    ].select { |field| field[:tool] }.each do |field| %>
+      <tr>
+        <td>
+          <code><%= field[:tool] %></code>
+         </td>
+        <td>
+          <p><%= render_markdown(text: field[:description]) %></p>
+          <% if field[:scope] %>
+            <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scope</a>: <code><%= field[:scope] %></code>.</p>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+### Test Scheduler pools
+
+> 📘 Private preview feature
+> Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
+
+These MCP tools retrieve [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) pools and their progress. Unlike the other Buildkite Test Engine tools, they require the `read_test_pool` scope rather than `read_suites`.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Tool</th>
+      <th style="width:80%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        "tool": "list_test_pools",
+        "description": "Uses the [List pools](/docs/apis/rest-api/test-engine/test-scheduler#list-pools) REST API endpoint to find Test Scheduler pools for a pipeline and build. Returns one page of results.",
+        "scope": "read_test_pool"
+      },
+      {
+        "tool": "get_test_pool",
+        "description": "Uses the [Get a pool](/docs/apis/rest-api/test-engine/test-scheduler#get-a-pool) REST API endpoint to retrieve a Test Scheduler pool's state, error, retry and lease policies, and expiry.",
+        "scope": "read_test_pool"
+      },
+      {
+        "tool": "get_test_pool_metrics",
+        "description": "Uses the [Get pool metrics](/docs/apis/rest-api/test-engine/test-scheduler#get-pool-metrics) REST API endpoint to retrieve a Test Scheduler pool's progress, including entry and attempt counts, estimated workload, and lease holds.",
+        "scope": "read_test_pool"
       }
     ].select { |field| field[:tool] }.each do |field| %>
       <tr>
