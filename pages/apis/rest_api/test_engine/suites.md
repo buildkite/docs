@@ -104,6 +104,8 @@ Optional [query string parameters](/docs/api#query-string-parameters):
 
 Required scope: `read_suites`
 
+This endpoint also accepts a Buildkite job [OIDC token](/docs/pipelines/configure/tests/test-collection/oidc), if the suite's OIDC policy permits `read_suites`.
+
 Success response: `200 OK`
 
 ## Create a suite
@@ -168,7 +170,7 @@ Optional [request body properties](/docs/api#request-body-properties):
   </tr>
   <tr>
     <th><code>team_ids</code></th>
-    <td><p>An array of team UUIDs to add this suite to. You can find your team's UUID either using the <a href="/docs/apis/graphql-api">GraphQL API</a>, or on the Settings page for a team. This property is only available if your organization has enabled Teams, in which case it is a required field.</p>
+    <td><p>A team UUID or an array of team UUIDs to add this suite to. You can find your team's UUID either using the <a href="/docs/apis/graphql-api">GraphQL API</a>, or on the Settings page for a team. This property is only available if your organization has enabled Teams, in which case it is a required field.</p>
         <em>Example:</em> <code>"team_ids": ["3f4aa5ee-671b-41b0-9b44-b94831db6cc8"]</code></td>
   </tr>
   <tr>

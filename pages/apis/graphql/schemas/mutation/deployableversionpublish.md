@@ -11,21 +11,21 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: deploymentArtifactUnarchive – Mutations – GraphQL API
+title: deployableVersionPublish – Mutations – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  deploymentArtifactUnarchive
-  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deploymentartifactunarchivepayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactUnarchivePayload">
-  <code>DeploymentArtifactUnarchivePayload</code>
+  deployableVersionPublish
+  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deployableversionpublishpayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableVersionPublishPayload">
+  <code>DeployableVersionPublishPayload</code>
 </a>
 </span>
 </h1>
 <!-- vale on -->
 
 
-Restore a catalog artifact. Repeated restores change nothing.
+Publish a tagged version with provenance. Each call creates a distinct version.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
@@ -34,6 +34,6 @@ Restore a catalog artifact. Repeated restores change nothing.
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deploymentartifactunarchiveinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeploymentArtifactUnarchiveInput"><code>DeploymentArtifactUnarchiveInput!</code></a></h3><p>Parameters for DeploymentArtifactUnarchive</p></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deployableversionpublishinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeployableVersionPublishInput"><code>DeployableVersionPublishInput!</code></a></h3><p>Parameters for DeployableVersionPublish</p></td></tr>
   </tbody>
 </table>

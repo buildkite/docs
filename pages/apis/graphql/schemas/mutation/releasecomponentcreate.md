@@ -25,7 +25,7 @@ toc: false
 <!-- vale on -->
 
 
-Declare an organization-named catalog Component with an immutable Deployment Artifact binding.
+Declare an organization-named catalog Component with an immutable Deployable binding.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>

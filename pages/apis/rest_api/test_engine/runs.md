@@ -30,9 +30,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ]
 ```
 
-Optional [query string parameters](/docs/api#query-string-parameters):
-
-<%= render_markdown partial: 'apis/rest_api/test_engine/runs_list_query_strings' %>
+Response fields:
 
 <table class="responsive-table">
 <tbody>
@@ -46,6 +44,10 @@ Optional [query string parameters](/docs/api#query-string-parameters):
   </tr>
 </tbody>
 </table>
+
+Optional [query string parameters](/docs/api#query-string-parameters):
+
+<%= render_markdown partial: 'apis/rest_api/test_engine/runs_list_query_strings' %>
 
 Required scope: `read_suites`
 
@@ -123,6 +125,33 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```
 
 The `tags` field contains user-defined metadata associated with the execution, returned as a flat map with dot-notation keys. Tags that duplicate other fields already present in the response (`result`, `scm.branch`, `scm.commit_sha`) are excluded. If no user-defined tags exist, this field returns an empty object (`{}`).
+
+Optional [query string parameters](/docs/api#query-string-parameters):
+
+<table class="responsive-table">
+<tbody>
+  <tr>
+    <th><code>include_failure_expanded</code></th>
+    <td>Set to <code>true</code> to add a <code>failure_expanded</code> field to each execution.<p class="Docs__api-param-eg"><em>Default:</em> <code>false</code></p><p class="Docs__api-param-eg"><em>Example:</em> <code>?include_failure_expanded=true</code></p></td>
+  </tr>
+</tbody>
+</table>
+
+`failure_expanded` is an array of [failure expanded objects](/docs/pipelines/configure/tests/test-collection/importing-json#json-test-results-data-reference-failure-expanded-objects), or `null` if the execution has none:
+
+```json
+"failure_expanded": [
+  {
+    "backtrace": [
+      "./spec/models/user_spec.rb:23:in 'block (2 levels)'"
+    ],
+    "expanded": [
+      "expected: true",
+      "     got: false"
+    ]
+  }
+]
+```
 
 Required scope: `read_suites`
 

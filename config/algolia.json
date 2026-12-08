@@ -63,9 +63,9 @@
       "lvl1": ".Article h1",
       "lvl2": ".Article h2",
       "lvl3": ".Article h3",
-      "lvl4": ".Article h4, .Article th",
-      "lvl5": ".Article h5, .Article td:first-child",
-      "text": ".Article p, .Article li, .Article td"
+      "lvl4": ".Article h4, .Article th:not([scope=\"row\"])",
+      "lvl5": ".Article h5, .Article td:first-child, .Article th[scope=\"row\"]",
+      "text": ".Article p, .Article li, .Article td, .Article th[scope=\"row\"]"
     },
     "plugins": {
       "lvl0": {

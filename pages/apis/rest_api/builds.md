@@ -1015,7 +1015,7 @@ Optional [request body properties](/docs/api#request-body-properties):
   </tr>
   <tr>
     <th><code>ignore_pipeline_branch_filters</code></th>
-    <td>Run the build regardless of the pipeline's branch filtering rules. Step branch filtering rules will still apply.<br><em>Default value:</em> <code>false</code>.</td>
+    <td>Run the build regardless of the pipeline's branch filtering rules and <a href="/docs/pipelines/configure/conditionals#conditionals-in-pipelines">pipeline-level conditional</a>. This override applies only to this request and does not change filtering for webhook-triggered builds. Step-level branch filters and conditionals still apply.<br><em>Default value:</em> <code>false</code>.</td>
   </tr>
   <tr>
     <th><code>message</code></th>

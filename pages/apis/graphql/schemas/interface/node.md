@@ -110,11 +110,11 @@ An object with an ID.
 <a href="/docs/apis/graphql/schemas/object/compositeregistryupstream" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT CompositeRegistryUpstream">
   <code>CompositeRegistryUpstream</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/deploymentartifact" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifact">
-  <code>DeploymentArtifact</code>
+<a href="/docs/apis/graphql/schemas/object/deployable" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT Deployable">
+  <code>Deployable</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/deploymentartifactversion" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactVersion">
-  <code>DeploymentArtifactVersion</code>
+<a href="/docs/apis/graphql/schemas/object/deployableversion" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeployableVersion">
+  <code>DeployableVersion</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/email" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT Email">
   <code>Email</code>

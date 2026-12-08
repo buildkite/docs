@@ -11,29 +11,26 @@
 #  replace the content in data/schema.graphql
 #  and run the generation script `./scripts/generate-graphql-api-content.sh`.
 
-title: deploymentArtifactVersionYank – Mutations – GraphQL API
+title: DeployableVersionEdge – Objects – GraphQL API
 toc: false
 ---
 <!-- vale off -->
 <h1 class="has-pills">
-  deploymentArtifactVersionYank
-  <span data-algolia-exclude><a href="/docs/apis/graphql/schemas/object/deploymentartifactversionyankpayload" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT DeploymentArtifactVersionYankPayload">
-  <code>DeploymentArtifactVersionYankPayload</code>
-</a>
-</span>
+  DeployableVersionEdge
+  <span data-algolia-exclude><span class="pill pill--object pill--normal-case pill--large"><code>OBJECT</code></span></span>
 </h1>
 <!-- vale on -->
 
 
-Irreversibly withdraw a catalog version. Repeating a yank preserves its original time and reason.
+An edge in a connection.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <thead>
     <th>
-      <h2 data-algolia-exclude>Arguments</h2>
+      <h2 data-algolia-exclude>Fields</h2>
     </th>
   </thead>
   <tbody>
-    <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/deploymentartifactversionyankinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT DeploymentArtifactVersionYankInput"><code>DeploymentArtifactVersionYankInput!</code></a></h3><p>Parameters for DeploymentArtifactVersionYank</p></td></tr>
+    <tr><td><h3 class="is-small has-pills"><code>cursor</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String!</code></a></h3><p>A cursor for use in pagination.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>node</code><a href="/docs/apis/graphql/schemas/object/deployableversion" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeployableVersion"><code>DeployableVersion</code></a></h3><p>The item at the end of the edge.</p></td></tr>
   </tbody>
 </table>

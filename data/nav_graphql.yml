@@ -104,18 +104,18 @@
     path: apis/graphql/schemas/mutation/clusterqueueupdate
   - name: clusterUpdate
     path: apis/graphql/schemas/mutation/clusterupdate
-  - name: deploymentArtifactArchive
-    path: apis/graphql/schemas/mutation/deploymentartifactarchive
-  - name: deploymentArtifactCreate
-    path: apis/graphql/schemas/mutation/deploymentartifactcreate
-  - name: deploymentArtifactUnarchive
-    path: apis/graphql/schemas/mutation/deploymentartifactunarchive
-  - name: deploymentArtifactUpdate
-    path: apis/graphql/schemas/mutation/deploymentartifactupdate
-  - name: deploymentArtifactVersionPublish
-    path: apis/graphql/schemas/mutation/deploymentartifactversionpublish
-  - name: deploymentArtifactVersionYank
-    path: apis/graphql/schemas/mutation/deploymentartifactversionyank
+  - name: deployableArchive
+    path: apis/graphql/schemas/mutation/deployablearchive
+  - name: deployableCreate
+    path: apis/graphql/schemas/mutation/deployablecreate
+  - name: deployableUnarchive
+    path: apis/graphql/schemas/mutation/deployableunarchive
+  - name: deployableUpdate
+    path: apis/graphql/schemas/mutation/deployableupdate
+  - name: deployableVersionPublish
+    path: apis/graphql/schemas/mutation/deployableversionpublish
+  - name: deployableVersionYank
+    path: apis/graphql/schemas/mutation/deployableversionyank
   - name: emailCreate
     path: apis/graphql/schemas/mutation/emailcreate
   - name: emailResendVerification
@@ -462,30 +462,30 @@
     path: apis/graphql/schemas/object/dependencyconnection
   - name: DependencyEdge
     path: apis/graphql/schemas/object/dependencyedge
-  - name: DeploymentArtifact
-    path: apis/graphql/schemas/object/deploymentartifact
-  - name: DeploymentArtifactArchivePayload
-    path: apis/graphql/schemas/object/deploymentartifactarchivepayload
-  - name: DeploymentArtifactConnection
-    path: apis/graphql/schemas/object/deploymentartifactconnection
-  - name: DeploymentArtifactCreatePayload
-    path: apis/graphql/schemas/object/deploymentartifactcreatepayload
-  - name: DeploymentArtifactEdge
-    path: apis/graphql/schemas/object/deploymentartifactedge
-  - name: DeploymentArtifactUnarchivePayload
-    path: apis/graphql/schemas/object/deploymentartifactunarchivepayload
-  - name: DeploymentArtifactUpdatePayload
-    path: apis/graphql/schemas/object/deploymentartifactupdatepayload
-  - name: DeploymentArtifactVersion
-    path: apis/graphql/schemas/object/deploymentartifactversion
-  - name: DeploymentArtifactVersionConnection
-    path: apis/graphql/schemas/object/deploymentartifactversionconnection
-  - name: DeploymentArtifactVersionEdge
-    path: apis/graphql/schemas/object/deploymentartifactversionedge
-  - name: DeploymentArtifactVersionPublishPayload
-    path: apis/graphql/schemas/object/deploymentartifactversionpublishpayload
-  - name: DeploymentArtifactVersionYankPayload
-    path: apis/graphql/schemas/object/deploymentartifactversionyankpayload
+  - name: Deployable
+    path: apis/graphql/schemas/object/deployable
+  - name: DeployableArchivePayload
+    path: apis/graphql/schemas/object/deployablearchivepayload
+  - name: DeployableConnection
+    path: apis/graphql/schemas/object/deployableconnection
+  - name: DeployableCreatePayload
+    path: apis/graphql/schemas/object/deployablecreatepayload
+  - name: DeployableEdge
+    path: apis/graphql/schemas/object/deployableedge
+  - name: DeployableUnarchivePayload
+    path: apis/graphql/schemas/object/deployableunarchivepayload
+  - name: DeployableUpdatePayload
+    path: apis/graphql/schemas/object/deployableupdatepayload
+  - name: DeployableVersion
+    path: apis/graphql/schemas/object/deployableversion
+  - name: DeployableVersionConnection
+    path: apis/graphql/schemas/object/deployableversionconnection
+  - name: DeployableVersionEdge
+    path: apis/graphql/schemas/object/deployableversionedge
+  - name: DeployableVersionPublishPayload
+    path: apis/graphql/schemas/object/deployableversionpublishpayload
+  - name: DeployableVersionYankPayload
+    path: apis/graphql/schemas/object/deployableversionyankpayload
   - name: Email
     path: apis/graphql/schemas/object/email
   - name: EmailConnection
@@ -1302,18 +1302,18 @@
     path: apis/graphql/schemas/input-object/clusterqueueupdateinput
   - name: ClusterUpdateInput
     path: apis/graphql/schemas/input-object/clusterupdateinput
-  - name: DeploymentArtifactArchiveInput
-    path: apis/graphql/schemas/input-object/deploymentartifactarchiveinput
-  - name: DeploymentArtifactCreateInput
-    path: apis/graphql/schemas/input-object/deploymentartifactcreateinput
-  - name: DeploymentArtifactUnarchiveInput
-    path: apis/graphql/schemas/input-object/deploymentartifactunarchiveinput
-  - name: DeploymentArtifactUpdateInput
-    path: apis/graphql/schemas/input-object/deploymentartifactupdateinput
-  - name: DeploymentArtifactVersionPublishInput
-    path: apis/graphql/schemas/input-object/deploymentartifactversionpublishinput
-  - name: DeploymentArtifactVersionYankInput
-    path: apis/graphql/schemas/input-object/deploymentartifactversionyankinput
+  - name: DeployableArchiveInput
+    path: apis/graphql/schemas/input-object/deployablearchiveinput
+  - name: DeployableCreateInput
+    path: apis/graphql/schemas/input-object/deployablecreateinput
+  - name: DeployableUnarchiveInput
+    path: apis/graphql/schemas/input-object/deployableunarchiveinput
+  - name: DeployableUpdateInput
+    path: apis/graphql/schemas/input-object/deployableupdateinput
+  - name: DeployableVersionPublishInput
+    path: apis/graphql/schemas/input-object/deployableversionpublishinput
+  - name: DeployableVersionYankInput
+    path: apis/graphql/schemas/input-object/deployableversionyankinput
   - name: EmailCreateInput
     path: apis/graphql/schemas/input-object/emailcreateinput
   - name: EmailResendVerificationInput
