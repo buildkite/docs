@@ -394,7 +394,7 @@ Required scope: `write_workload_identities`
 
 Success response: `201 Created`
 
-Error response: `422 Unprocessable Entity` when the request has an unknown field, a value of the wrong type, or settings that Buildkite rejects—such as reaching your organization's workload identity quota, an unreachable OIDC discovery endpoint, an unavailable scope, an invalid claim or claim condition, or a resource UUID from another Buildkite organization. The response message describes each problem.
+Error response: `422 Unprocessable Entity` when the request has an unknown field, a value of the wrong type, or settings that Buildkite rejects, such as reaching your organization's workload identity quota, an unreachable OIDC discovery endpoint, an unavailable scope, an invalid claim or claim condition, or a resource UUID from another Buildkite organization. The response message describes each problem.
 
 ## Update a workload identity
 

@@ -1,6 +1,6 @@
 # Workload identity federation
 
-_Workload identity federation_ lets an automated workload—such as a job running on a Buildkite agent, a service on AWS, or a GitHub Actions workflow—call the [Buildkite REST API](/docs/apis/rest-api) without storing a long-lived secret. Instead of holding a static credential, the workload exchanges a short-lived [OpenID Connect (OIDC)](https://openid.net/developers/how-connect-works/) token from its platform for a short-lived [Buildkite API access token](/docs/apis/managing-api-tokens) (`bkwi_`).
+_Workload identity federation_ lets an automated workload, such as a job running on a Buildkite agent, a service on AWS, or a GitHub Actions workflow, call the [Buildkite REST API](/docs/apis/rest-api) without storing a long-lived secret. Instead of holding a static credential, the workload exchanges a short-lived [OpenID Connect (OIDC)](https://openid.net/developers/how-connect-works/) token from its platform for a short-lived [Buildkite API access token](/docs/apis/managing-api-tokens) (`bkwi_`).
 
 > 📘 Private preview feature
 > Workload identity federation is currently in private preview and is only available to Buildkite customers on the [Enterprise](https://buildkite.com/pricing) plan. To have it enabled for your Buildkite organization, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
@@ -15,7 +15,7 @@ Choose workload identity federation when your runtime already issues OIDC tokens
 
 ## How it works
 
-Once an administrator [creates a workload identity](#create-a-workload-identity), every API session follows two verification gates—one when minting the token, and another on each API request:
+Once an administrator [creates a workload identity](#create-a-workload-identity), every API session passes two verification gates: one when minting the token, and another on each API request:
 
 <!-- The diagram is rendered from images/docs/apis/workload_identity_federation/how-it-works.mmd. Edit that Mermaid file and regenerate the PNG instead of editing the PNG directly. -->
 
@@ -219,7 +219,7 @@ The token works only for your Buildkite organization, with the Buildkite REST AP
 Plan your client code around three operational rules:
 
 - **Exchange promptly and cache the `bkwi_` token:** A `bkwi_` token never outlives the OIDC token it came from. Its lifetime is the earliest of the OIDC token's `exp` claim, the workload identity's **Maximum token lifetime (seconds)**, and any `expires_in` value in the request. Exchange the OIDC token right after requesting it, then cache and reuse the `bkwi_` token across API requests until shortly before it expires.
-- **Request a fresh OIDC token on every exchange or retry:** When an OIDC token contains a `jti` (JWT ID) claim—as Buildkite agent, GitHub Actions, and AWS STS tokens do—the workload identity accepts that `jti` only once until the OIDC token expires, preventing replay if an OIDC token leaks. Reusing the same OIDC token, including when retrying after a network timeout, fails with `invalid_client`. Always request a fresh OIDC token before exchanging again. (OIDC tokens without a `jti` claim can be exchanged more than once until they expire.)
+- **Request a fresh OIDC token on every exchange or retry:** When an OIDC token contains a `jti` (JWT ID) claim, as Buildkite agent, GitHub Actions, and AWS STS tokens do, the workload identity accepts that `jti` only once until the OIDC token expires, preventing replay if an OIDC token leaks. Reusing the same OIDC token, including when retrying after a network timeout, fails with `invalid_client`. Always request a fresh OIDC token before exchanging again. OIDC tokens without a `jti` claim can be exchanged more than once until they expire.
 - **Stay within the 50 exchanges per minute limit:** Buildkite allows up to 50 token exchange requests per minute for each workload identity. Above that limit, `/oauth/token` returns `429 Too Many Requests` with the seconds until reset in `RateLimit-WorkloadIdentityTokenExchange-Reset`. Because **Client ID** isn't secret, caching `bkwi_` tokens avoids burning this budget.
 
 <a id="troubleshooting"></a>
@@ -241,7 +241,7 @@ Failed token exchanges return [RFC 6749 §5.2](https://datatracker.ietf.org/doc/
 
 ### Inspect a rejected OIDC token
 
-Buildkite returns `invalid_client` without an `error_description` for pre-signature failures—such as a wrong `client_id`, a disabled workload identity, a blocked caller IP address, an `iss` mismatch, or an invalid signature—so unauthenticated callers can't probe an identity's configuration. Failed exchanges aren't written to the audit log.
+Buildkite returns `invalid_client` without an `error_description` for pre-signature failures, such as a wrong `client_id`, a disabled workload identity, a blocked caller IP address, an `iss` mismatch, or an invalid signature, so unauthenticated callers can't probe an identity's configuration. Failed exchanges aren't written to the audit log.
 
 To diagnose a silent `invalid_client` error, decode the OIDC token's header and payload inside your workload (never print the raw token to logs, because an unexpired token could still be exchanged):
 

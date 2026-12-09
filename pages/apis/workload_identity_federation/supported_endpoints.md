@@ -4,11 +4,11 @@ A workload identity's `bkwi_` token works with a defined subset of the [Buildkit
 
 ## How scopes and resource access combine
 
-Every REST API request made with a `bkwi_` token passes through two checks—first the endpoint's token scope, and then (for product resources) the workload identity's **Resource access** grants. Keep three rules in mind when designing a workload identity's permissions:
+Every REST API request made with a `bkwi_` token passes through two checks: first the endpoint's token scope, and then (for product resources) the workload identity's **Resource access** grants. Keep three rules in mind when designing a workload identity's permissions:
 
 - **Missing scope vs missing grant:** Missing a required scope returns `403 Forbidden`. Having the scope while lacking **Resource access** omits the record from list endpoints and returns `404 Not Found` when fetched directly.
 - **Creating top-level resources requires `All`:** Because a **Selected** grant only lists existing resource UUIDs, creating a new pipeline, cluster, team, test suite, or package registry requires **All** access for that resource type.
-- **Cross-resource changes check both grants:** Operations that connect two resources—such as assigning a pipeline or test suite to a team, moving a pipeline between clusters, adding a team as a cluster maintainer, or copying a package between registries—require **Resource access** to both sides.
+- **Cross-resource changes check both grants:** Operations that connect two resources, such as assigning a pipeline or test suite to a team, moving a pipeline between clusters, adding a team as a cluster maintainer, or copying a package between registries, require **Resource access** to both sides.
 
 Product area | Resource access row | Available scopes
 ------------ | ------------------- | ----------------
@@ -24,18 +24,18 @@ Configure these settings in **Resource access** and **Scopes** when you [create 
 
 ## Pipelines and builds
 
-With **Pipelines** access, a token can manage granted pipelines in Buildkite Pipelines—including their schedules, webhook triggers, and rules—create and manage builds, annotations, and jobs, read job environment variables and errors, and read or delete job logs (`write_build_logs`) and artifacts (`write_artifacts`). For endpoint parameters and payloads, see the [Pipelines](/docs/apis/rest-api/pipelines), [Builds](/docs/apis/rest-api/builds), and [Jobs](/docs/apis/rest-api/jobs) API references.
+With **Pipelines** access, a token can manage granted pipelines in Buildkite Pipelines (including their schedules, webhook triggers, and rules), create and manage builds, annotations, and jobs, read job environment variables and errors, and read or delete job logs (`write_build_logs`) and artifacts (`write_artifacts`). For endpoint parameters and payloads, see the [Pipelines](/docs/apis/rest-api/pipelines), [Builds](/docs/apis/rest-api/builds), and [Jobs](/docs/apis/rest-api/jobs) API references.
 
 Plan for these boundaries:
 
 - **Creating pipelines and managing templates:** Creating a pipeline and reading or managing [pipeline templates](/docs/pipelines/governance/templates) require **All** pipeline access, because templates and new pipelines reach beyond any fixed selection.
 - **Clusters, teams, and rules:** Creating a pipeline in a non-default cluster requires access to that cluster, and moving an existing pipeline to another cluster requires access to both the current and target clusters. Assigning a pipeline to teams requires access to those teams. Rules are visible and editable only when both the source and target pipelines are in the token's pipeline access.
 - **Pipeline visibility:** Changing a pipeline between private and public (or creating a public pipeline) requires `write_pipelines`, and requires your Buildkite organization both to allow public pipelines and to enable **Members can change pipeline visibility** (which is off by default).
-- **Retries, unblocks, and reprioritization:** Rebuilds and job retries—including retries of trigger jobs—only reach pipelines within the token's access, and can't rebuild merge queue builds. A token can't unblock a job on behalf of another user, unblock a step restricted to specific teams, or reprioritize jobs in a cluster that restricts reprioritization to cluster maintainers.
+- **Retries, unblocks, and reprioritization:** Rebuilds and job retries, including retries of trigger jobs, only reach pipelines within the token's access, and can't rebuild merge queue builds. A token can't unblock a job on behalf of another user, unblock a step restricted to specific teams, or reprioritize jobs in a cluster that restricts reprioritization to cluster maintainers.
 
 ## Agents and clusters
 
-With **Clusters** access, a token can manage granted clusters—including their queues, agent tokens, cache registries, maintainers, and [Buildkite secrets](/docs/pipelines/security/secrets/buildkite-secrets)—and read, pause, resume, and stop agents connected to those clusters' queues. For endpoint details, see the [Clusters](/docs/apis/rest-api/clusters) and [Agents](/docs/apis/rest-api/agents) API references.
+With **Clusters** access, a token can manage granted clusters (including their queues, agent tokens, cache registries, maintainers, and [Buildkite secrets](/docs/pipelines/security/secrets/buildkite-secrets)), and read, pause, resume, and stop agents connected to those clusters' queues. For endpoint details, see the [Clusters](/docs/apis/rest-api/clusters) and [Agents](/docs/apis/rest-api/agents) API references.
 
 Plan for these boundaries:
 
@@ -60,7 +60,7 @@ With **Test suites** access, a token can work with granted suites in Buildkite T
 Plan for these boundaries:
 
 - **Creating suites and team assignments:** Creating a test suite requires **All** test suite access, and when teams are enabled in your Buildkite organization, every team assigned to the new suite must be in the token's team access. Changing a suite's team assignments requires access to both the suite and the team.
-- **Build and pipeline queries:** Endpoints that read Test Engine data through a build or pipeline—such as build test runs or [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) test pools—require access to both the test suite and the build's pipeline.
+- **Build and pipeline queries:** Endpoints that read Test Engine data through a build or pipeline, such as build test runs or [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) test pools, require access to both the test suite and the build's pipeline.
 
 ## Package Registries
 
@@ -88,7 +88,7 @@ Plan for these boundaries:
 
 ## Access that outlives a token
 
-Disabling or deleting a workload identity—or letting a `bkwi_` token expire—immediately stops direct API and `packages.buildkite.com` calls made with that token. However, credentials, automation, and memberships that the token created or read while active stay in place until you revoke, delete, or rotate them separately:
+Disabling or deleting a workload identity, or letting a `bkwi_` token expire, immediately stops direct API and `packages.buildkite.com` calls made with that token. However, credentials, automation, and memberships that the token created or read while active stay in place until you revoke, delete, or rotate them separately:
 
 - **Agent tokens and secrets:** Agent tokens created with `write_clusters` keep authenticating agents (which can pick up jobs from any pipeline using that cluster), and secrets created, updated, or rotated with `write_secrets` keep their stored values and policies.
 - **Registry and test suite tokens:** Registry tokens created with `write_registries` don't expire automatically, and test suite API tokens read with `read_suites` stay valid until regenerated in the suite's settings.

@@ -45,7 +45,7 @@ Keep two token behaviors in mind inside job scripts:
 
 ## Narrow which jobs can exchange tokens
 
-Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries—for example, pinning to immutable UUIDs, step keys, build sources, or agent queues. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
+Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries, such as pinning to immutable UUIDs, step keys, build sources, or agent queues. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
 
 Claim | Value | Typical check
 ----- | ----- | -------------

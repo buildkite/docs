@@ -1,6 +1,6 @@
 # Working with AWS
 
-A workload running on AWS—such as an AWS Lambda function, an Amazon ECS task, or an Amazon EC2 instance—can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange an IAM outbound OIDC token for a short-lived `bkwi_` Buildkite API access token, without storing a Buildkite API token in AWS Secrets Manager or environment variables.
+A workload running on AWS, such as an AWS Lambda function, an Amazon ECS task, or an Amazon EC2 instance, can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange an IAM outbound OIDC token for a short-lived `bkwi_` Buildkite API access token, without storing a Buildkite API token in AWS Secrets Manager or environment variables.
 
 ## Enable AWS outbound identity federation
 
@@ -13,9 +13,9 @@ A workload running on AWS—such as an AWS Lambda function, an Amazon ECS task, 
 Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **AWS** as the **Provider**, then fill in the trust policy:
 
 - **OIDC issuer:** Your AWS account's issuer URL from the IAM console (for example, `https://abc123-def456.tokens.sts.global.api.aws`). Because every AWS account has its own issuer URL, the preset leaves this field blank.
-- **OIDC subject:** The IAM role ARN that runs your workload—for example, `arn:aws:iam::123456789012:role/deploy` (replacing `<account-id>` and `<role-name>`).
+- **OIDC subject:** The IAM role ARN that runs your workload, for example, `arn:aws:iam::123456789012:role/deploy` (replacing `<account-id>` and `<role-name>`).
 - **Claims:** Leave `{}` empty. AWS places account, organization, and principal tag [claims](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_token_claims.html) inside a nested `https://sts.amazonaws.com/` object, which top-level **Claims** doesn't inspect.
-- **Claim conditions** (optional): Check nested AWS STS claims in CEL—for example, `claims["https://sts.amazonaws.com/"].principal_tags.environment == "production"`.
+- **Claim conditions** (optional): Check nested AWS STS claims in CEL, for example, `claims["https://sts.amazonaws.com/"].principal_tags.environment == "production"`.
 
 Select the resources and scopes the workload needs in **Resource access** and **Scopes**, save the workload identity, and copy its **Client ID** and **OIDC audience** from the **Details** tab.
 
