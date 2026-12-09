@@ -96,10 +96,6 @@ Plan for these boundaries:
 
 Disabling or deleting a workload identity—or letting a `bkwi_` token expire—immediately stops direct API and `packages.buildkite.com` calls made with that token. However, credentials, automation, and memberships that the token created or read while active stay in place until you revoke, delete, or rotate them separately:
 
-<!-- The diagram is rendered from images/docs/apis/workload_identity_federation/supported_endpoints/access-that-outlives-token.mmd. Edit that Mermaid file and regenerate the PNG instead of editing the PNG directly. -->
-
-<%= image "access-that-outlives-token.png", width: 1300/2, height: 924/2, alt: "Diagram contrasting direct bkwi_ API and package calls, which stop immediately when the token expires or the identity is disabled, against created credentials, automation, and member or team access that stay active until removed", class: "no-decoration" %>
-
 - **Agent tokens and secrets:** Agent tokens created with `write_clusters` keep authenticating agents (which can pick up jobs from any pipeline using that cluster), and secrets created, updated, or rotated with `write_secrets` keep their stored values and policies.
 - **Registry and test suite tokens:** Registry tokens created with `write_registries` don't expire automatically, and test suite API tokens read with `read_suites` stay valid until regenerated in the suite's settings.
 - **Scheduled builds, triggers, and workflows:** Pipeline schedules and triggers (`write_pipelines`) keep creating builds, and test suite workflows (`write_suites`) keep firing notifications.
