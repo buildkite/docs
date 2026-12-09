@@ -167,7 +167,7 @@ To rotate your keys:
 
 The verifying agents will automatically use the public key with the matching key ID, if it's present.
 
-To move from one algorithm to another, for example from `EdDSA` to `ES512`, follow the same process. Once your pipelines are re-signed, remove the old public key from the verification key set of every verifying agent, because agents accept jobs signed with any key in that set.
+To move from one algorithm to another, for example from `EdDSA` to `ES512`, follow the same process. Once your pipelines are re-signed, remove the old public key from the verification key set of every verifying agent, and restart those agents. Agents accept jobs signed with any key in that set, and only read the set when they start.
 
 ## AWS KMS managed key setup
 
@@ -419,13 +419,13 @@ The NSA's [December 2026 advisory](https://media.defense.gov/2026/Dec/01/2004039
 
 Keys that use `ES384`, `ES512`, or RSA keys of 3072 bits or more aren't flagged by the agent, and you don't need to replace them now.
 
-Re-signing your pipelines with a new key doesn't protect your jobs on its own. A verifying agent accepts a job signed with any key that it trusts. While a weakened key is still in an agent's verification key set, that agent accepts signatures made with that key. A migration is complete once the weakened key is removed from every agent. To move to a new self-managed key, follow [Rotating signing keys](#self-managed-key-creation-rotating-signing-keys).
+Re-signing your pipelines with a new key doesn't protect your jobs on its own. A verifying agent accepts a job signed with any key that it trusts. While a weakened key is still in an agent's verification key set, that agent accepts signatures made with that key. A migration is complete once the weakened key is removed from every agent's verification key set and those agents have restarted. To move to a new self-managed key, follow [Rotating signing keys](#self-managed-key-creation-rotating-signing-keys).
 
 ### Warnings about weakened keys
 
 From agent version 4.18.0, the agent logs a warning when it starts with a weakened key in its verification key set, when a pipeline is signed with a weakened key, and when you generate an `EdDSA` key with `buildkite-agent tool keygen`. These are warnings only. Jobs that passed verification before still pass, and the agent doesn't reject any keys.
 
-The warning at agent start continues until the weakened key is removed from the agent's verification key set, even after your pipelines are signed with a new key.
+The warning at agent start continues until the weakened key is removed from the agent's verification key set and the agent restarts, even after your pipelines are signed with a new key.
 
 ### Migrate KMS keys
 
