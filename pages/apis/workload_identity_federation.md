@@ -48,7 +48,7 @@ To create a workload identity in the Buildkite interface:
     **Note:** A broad trust policy lets unintended workloads mint tokens for your Buildkite organization. Keep **OIDC subject** as specific as possible, and narrow it further with **Claims** and **Claim conditions**.
 
 1. In **Resource access**, select **Edit** on each resource type the workload needs, choose **None**, **Selected**, or **All**, and select **Done**.
-1. In **Scopes**, select the default [API scopes](/docs/apis/managing-api-tokens#token-scopes) that minted tokens receive when the exchange request doesn't specify a `scope` parameter. To let exchange requests ask for additional scopes beyond the defaults, expand **Grantable scopes**, clear **Same as default**, and select the full set of allowed scopes.
+1. In **Scopes**, select the [API scopes](/docs/apis/managing-api-tokens#token-scopes) that minted tokens receive.
 1. In **Security**, configure token lifetime and optional network restrictions:
     * **Maximum token lifetime (seconds):** From 30 to 3,600 seconds (one hour, the default).
     * **Allowed IPs for token exchange requests** (optional, recommended): Space-separated CIDR ranges allowed to call `/oauth/token` for this identity.
@@ -151,7 +151,7 @@ By default, Buildkite discovers signing keys from the issuer's `.well-known/open
 Once a workload passes the trust policy, **Resource access** and **Scopes** together decide what its `bkwi_` token can do:
 
 - **Resource access** scopes tokens to **None** (the default), **Selected** (up to 10 resources per type), or **All** (every current and future resource in your Buildkite organization) across five rows: **Pipelines**, **Teams**, **Clusters**, **Test suites**, and **Package registries**.
-- **Scopes** choose which operations are allowed, such as `read_builds` or `write_packages`. By default, **Grantable scopes** is set to **Same as default**, so every minted token gets your selected scopes. Clearing **Same as default** lets callers request a narrower `scope` subset on each exchange.
+- **Scopes** choose which operations are allowed, such as `read_builds` or `write_packages`.
 
 > 🚧 Organization administration scopes aren't filtered by Resource access
 > Scopes such as `read_organizations`, `write_organization_settings`, `write_organization_invitations`, and `read_audit_events` act across your entire Buildkite organization regardless of **Resource access**. Grant them only when the workload needs organization-wide access. For the full breakdown by product area, see [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
@@ -187,7 +187,7 @@ Parameter | Required | Description
 `client_id` | Yes | The workload identity's **Client ID**.
 `client_assertion_type` | Yes | Must be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
 `client_assertion` | Yes | The signed OIDC token from the workload's identity provider.
-`scope` | No | Space-separated subset of the identity's grantable scopes. Defaults to the identity's default scopes.
+`scope` | No | Space-separated scopes for this token, instead of the workload identity's configured **Scopes**. By default, callers can request any subset of **Scopes**; to allow extra scopes on demand, expand **Grantable scopes** on the workload identity and add them there.
 `expires_in` | No | Requested token lifetime in seconds, up to the identity's **Maximum token lifetime (seconds)**.
 {: class="responsive-table"}
 
@@ -233,8 +233,8 @@ Failed token exchanges return [RFC 6749 §5.2](https://datatracker.ietf.org/doc/
 `invalid_client` | A specific claim or replay error, or omitted | Fix the named claim or `jti` issue. If `error_description` is omitted, see [Inspect a rejected OIDC token](#troubleshooting-find-why-a-token-exchange-failed).
 `invalid_request` | `Missing required parameter: …` | Include `grant_type`, `client_id`, `client_assertion_type`, and `client_assertion`.
 `invalid_request` | `expires_in exceeds maximum allowed TTL of … seconds` | Lower `expires_in` to at most **Maximum token lifetime (seconds)**, or omit it.
-`invalid_scope` | `Requested scopes exceed grantable scopes` | Request only scopes included in **Grantable scopes**, or omit `scope` to use the defaults.
-`invalid_scope` | `No scopes requested and no default scopes configured` | Select default scopes in **Scopes** on the workload identity, or pass `scope` in the request.
+`invalid_scope` | `Requested scopes exceed grantable scopes` | Omit `scope` to use the workload identity's configured **Scopes**, or add the requested scopes under **Grantable scopes**.
+`invalid_scope` | `No scopes requested and no default scopes configured` | Select scopes in **Scopes** on the workload identity, or pass `scope` in the request.
 {: class="responsive-table"}
 
 <a id="troubleshooting-find-why-a-token-exchange-failed"></a>
