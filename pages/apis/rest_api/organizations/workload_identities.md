@@ -1,13 +1,13 @@
 # Workload identities API
 
-The workload identities API lets you manage the workload identities that your Buildkite organization uses for [workload identity federation](/docs/apis/workload-identity-federation). A workload identity lets a trusted workload, such as a job running on a Buildkite agent, exchange the OpenID Connect (OIDC) token that its platform issues for a short-lived API access token. The API access token can only reach the resources and scopes that the workload identity allows.
+The workload identities API lets you manage the workload identities that your Buildkite organization uses for [workload identity federation](/docs/apis/workload-identity-federation). A workload identity lets a trusted workload, such as a job running on a Buildkite agent, exchange an OpenID Connect (OIDC) token from its platform for a short-lived `bkwi_` API access token scoped to the resources and scopes that the workload identity allows.
 
 > 📘 Required permissions
-> These endpoints require both an API access token scope and organization administrator access for the user who owns the token:
+> These endpoints require both an API access token scope and organization administrator access for the user who owns the token (workload identity tokens themselves can't call these endpoints):
 > - List and get operations require the `read_workload_identities` [scope](/docs/apis/managing-api-tokens#token-scopes).
 > - Create and update operations require the `write_workload_identities` scope.
 > - Delete operations require the `delete_workload_identities` scope.
-> Workload identities must also be enabled for your Buildkite organization. Otherwise, every endpoint returns `404 Not Found`.
+> Workload identity federation must also be enabled for your Buildkite organization. Otherwise, every endpoint returns `404 Not Found`.
 
 ## Workload identity data model
 
@@ -45,19 +45,19 @@ Workload identity endpoints return objects with the following fields:
   </tr>
   <tr>
     <th><code>oidc_subject</code></th>
-    <td>Pattern that the OIDC token's <code>sub</code> claim must match, where <code>*</code> matches any characters.</td>
+    <td>Pattern that the OIDC token's <code>sub</code> claim must match, where <code>*</code> matches any sequence of characters.</td>
   </tr>
   <tr>
     <th><code>oidc_claims</code></th>
-    <td>Object of top-level claims and the exact values that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Lock tokens to an owner with claims</a>.</td>
+    <td>Object of top-level claims and the exact values that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Pin shared issuers with exact claims</a>.</td>
   </tr>
   <tr>
     <th><code>oidc_claim_conditions</code></th>
-    <td>CEL expression that the OIDC token's claims must satisfy. <code>null</code> when not set. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Write claim conditions</a>.</td>
+    <td>CEL expression that the OIDC token's claims must satisfy. <code>null</code> when not set. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Filter tokens with claim conditions</a>.</td>
   </tr>
   <tr>
     <th><code>jwks</code></th>
-    <td>A <a href="https://datatracker.ietf.org/doc/html/rfc7517">JSON Web Key Set (JWKS)</a> URL or inline JWKS JSON, as a string, that Buildkite uses instead of fetching the signing keys from the issuer. <code>null</code> when not set.</td>
+    <td>A <a href="https://datatracker.ietf.org/doc/html/rfc7517">JSON Web Key Set (JWKS)</a> HTTPS URL or inline JWKS JSON, as a string, that Buildkite uses instead of fetching the signing keys through OIDC discovery. <code>null</code> when not set.</td>
   </tr>
   <tr>
     <th><code>grantable_token_scopes</code></th>
@@ -85,7 +85,7 @@ Workload identity endpoints return objects with the following fields:
   </tr>
   <tr>
     <th><code>enabled</code></th>
-    <td>Whether the workload identity accepts token exchange requests.</td>
+    <td>Whether the workload identity accepts token exchange requests and allows its minted tokens to authenticate.</td>
   </tr>
   <tr>
     <th><code>created_at</code></th>
@@ -118,7 +118,7 @@ For example, this workload identity accepts OIDC tokens from jobs in one pipelin
   "oidc_claim_conditions": "claims.pipeline_id == \"00000000-0000-4000-8000-000000000002\"",
   "jwks": null,
   "grantable_token_scopes": ["read_builds", "write_builds"],
-  "default_token_scopes": ["read_builds"],
+  "default_token_scopes": ["read_builds", "write_builds"],
   "max_token_ttl_seconds": 600,
   "allowed_ip_addresses": "192.0.2.0/24",
   "allowed_token_exchange_ip_addresses": "192.0.2.0/24",
@@ -137,13 +137,13 @@ For example, this workload identity accepts OIDC tokens from jobs in one pipelin
 
 ### Resource grants
 
-The `resource_grants` array holds at most one object per resource type, with the following fields. An omitted type grants no access to that type. An empty array grants no resource access. Organization scopes grant organization-wide access regardless of these grants.
+The `resource_grants` array holds at most one object per resource type, with the following fields. An omitted type grants no access to that type, and an empty array grants no resource access. Organization administration scopes grant organization-wide access regardless of these grants.
 
 <table class="responsive-table">
 <tbody>
   <tr>
     <th><code>type</code></th>
-    <td>The resource type: <code>pipeline</code> for pipelines, <code>team</code> for teams, <code>cluster</code> for clusters and their resources, such as queues, agent tokens, secrets, and agents, <code>suite</code> for Buildkite Test Engine test suites and their runs, tests, test plans, and workflows, or <code>registry</code> for Buildkite Package Registries registries and their packages and registry tokens. A cluster grant doesn't include unclustered agents.</td>
+    <td>The resource type: <code>pipeline</code> for pipelines and their builds, jobs, artifacts, schedules, triggers, and rules; <code>team</code> for teams, their members, and their resource assignments; <code>cluster</code> for clusters and their queues, agent tokens, maintainers, cache registries, secrets, and agents; <code>suite</code> for Buildkite Test Engine test suites and their runs, tests, test plans, and workflows; or <code>registry</code> for Buildkite Package Registries registries and their packages and registry tokens. A cluster grant never includes unclustered agents.</td>
   </tr>
   <tr>
     <th><code>access</code></th>
@@ -151,18 +151,17 @@ The `resource_grants` array holds at most one object per resource type, with the
   </tr>
   <tr>
     <th><code>ids</code></th>
-    <td>UUIDs of up to 10 resources in your Buildkite organization, matching <code>type</code>. The limit applies to each grant separately. Required when <code>access</code> is <code>selected</code>, with at least one UUID, and not allowed otherwise.</td>
+    <td>UUIDs of between one and 10 resources in your Buildkite organization, matching <code>type</code>. The 10-UUID limit applies to each grant separately. Required when <code>access</code> is <code>selected</code>, and not allowed when <code>access</code> is <code>none</code> or <code>all</code>.</td>
   </tr>
 </tbody>
 </table>
 
-These fields match the **Resource Access** setting in the Buildkite interface. Learn more in [Choose resource access](/docs/apis/workload-identity-federation#choose-resource-access). Grants don't replace the required scopes or enable every operation. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
+These fields correspond to **Resource access** in the Buildkite interface. Learn more in [Choose what tokens can access](/docs/apis/workload-identity-federation#choose-resource-access) and [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
 
 For example, include these fields when creating or updating a workload identity to allow read access to two selected pipelines, all teams, and one selected cluster and its agents:
 
 ```json
 {
-  "grantable_token_scopes": ["read_pipelines", "read_teams", "read_clusters", "read_agents"],
   "default_token_scopes": ["read_pipelines", "read_teams", "read_clusters", "read_agents"],
   "resource_grants": [
     {
@@ -186,7 +185,7 @@ For example, include these fields when creating or updating a workload identity 
 }
 ```
 
-Replace the example UUIDs with resources from your Buildkite organization. The team grant doesn't add access to other pipelines. Setting a grant's `access` to `none`, or omitting the grant, denies access to that resource type.
+Replace the example UUIDs with resources from your Buildkite organization. The team grant doesn't add access to pipelines outside the pipeline grant. Setting a grant's `access` to `none`, or omitting the grant, denies access to that resource type.
 
 ## List workload identities
 
@@ -217,7 +216,7 @@ The response contains [workload identity objects](#workload-identity-data-model)
       "oidc_claim_conditions": "claims.pipeline_id == \"00000000-0000-4000-8000-000000000002\"",
       "jwks": null,
       "grantable_token_scopes": ["read_builds", "write_builds"],
-      "default_token_scopes": ["read_builds"],
+      "default_token_scopes": ["read_builds", "write_builds"],
       "max_token_ttl_seconds": 600,
       "allowed_ip_addresses": "192.0.2.0/24",
       "allowed_token_exchange_ip_addresses": "192.0.2.0/24",
@@ -298,8 +297,7 @@ curl -H "Authorization: Bearer $TOKEN" \
       "organization_id": "00000000-0000-4000-8000-000000000001"
     },
     "oidc_claim_conditions": "claims.pipeline_id == \"00000000-0000-4000-8000-000000000002\"",
-    "grantable_token_scopes": ["read_builds", "write_builds"],
-    "default_token_scopes": ["read_builds"],
+    "default_token_scopes": ["read_builds", "write_builds"],
     "max_token_ttl_seconds": 600,
     "allowed_ip_addresses": "192.0.2.0/24",
     "allowed_token_exchange_ip_addresses": "192.0.2.0/24",
@@ -327,7 +325,7 @@ Required [request body properties](/docs/apis/rest-api#request-body-properties):
   </tr>
   <tr>
     <th><code>oidc_issuer</code></th>
-    <td>Issuer URL that the OIDC token's <code>iss</code> claim must equal. Must be an HTTPS URL with no query or fragment.<p class="Docs__api-param-eg"><em>Example:</em> <code>"https://agent.buildkite.com"</code></p></td>
+    <td>Issuer URL that the OIDC token's <code>iss</code> claim must equal. Must be an HTTPS URL with no query or fragment. Unless <code>jwks</code> is set, Buildkite verifies that it can fetch signing keys from the issuer's OIDC discovery document before saving.<p class="Docs__api-param-eg"><em>Example:</em> <code>"https://agent.buildkite.com"</code></p></td>
   </tr>
   <tr>
     <th><code>oidc_audience</code></th>
@@ -335,34 +333,39 @@ Required [request body properties](/docs/apis/rest-api#request-body-properties):
   </tr>
   <tr>
     <th><code>oidc_subject</code></th>
-    <td>Pattern that the OIDC token's <code>sub</code> claim must match, where <code>*</code> matches any characters. The pattern must contain at least one character that isn't a wildcard, so <code>*</code> on its own isn't allowed.<p class="Docs__api-param-eg"><em>Example:</em> <code>"organization:acme-inc:pipeline:deploy:*"</code></p></td>
-  </tr>
-  <tr>
-    <th><code>grantable_token_scopes</code></th>
-    <td>Array of the maximum scopes that an API access token can have. Must include at least one scope. The available scopes are <code>read_pipelines</code>, <code>write_pipelines</code>, <code>read_pipeline_templates</code>, <code>write_pipeline_templates</code>, <code>read_builds</code>, <code>write_builds</code>, <code>retry_builds</code>, <code>read_job_env</code>, <code>read_job_errors</code>, <code>read_build_logs</code>, <code>write_build_logs</code>, <code>read_artifacts</code>, <code>write_artifacts</code>, <code>read_organizations</code>, <code>write_organizations</code>, <code>read_organization_settings</code>, <code>write_organization_settings</code>, <code>read_teams</code>, <code>write_teams</code>, <code>read_agents</code>, <code>write_agents</code>, <code>read_clusters</code>, <code>write_clusters</code>, <code>read_rules</code>, <code>write_rules</code>, <code>read_portals</code>, <code>read_organization_repository_connections</code>, <code>read_user</code>, <code>read_api_request_logs</code>, <code>read_audit_events</code>, <code>read_organization_invitations</code>, <code>write_organization_invitations</code>, <code>read_notification_services</code>, <code>write_notification_services</code>, <code>read_suites</code>, <code>write_suites</code>, <code>read_test_plan</code>, <code>write_test_plan</code>, <code>read_test_pool</code>, <code>read_secrets_details</code>, <code>write_secrets</code>, <code>read_registries</code>, <code>write_registries</code>, <code>delete_registries</code>, <code>read_packages</code>, <code>write_packages</code>, and <code>delete_packages</code>. Learn more in <a href="/docs/apis/workload-identity-federation/supported-endpoints">Supported APIs and scopes</a>.</td>
+    <td>Pattern that the OIDC token's <code>sub</code> claim must match. Only <code>*</code> is allowed as a wildcard (<code>?</code>, <code>{</code>, <code>}</code>, <code>[</code>, and <code>\</code> are rejected), and the pattern must contain at least one character other than <code>*</code> or whitespace.<p class="Docs__api-param-eg"><em>Example:</em> <code>"organization:acme-inc:pipeline:deploy:*"</code></p></td>
   </tr>
 </tbody>
 </table>
+
+You must also provide `default_token_scopes`, `grantable_token_scopes`, or both, with at least one scope in `grantable_token_scopes` (or in `default_token_scopes` when `grantable_token_scopes` is omitted).
 
 Optional [request body properties](/docs/apis/rest-api#request-body-properties):
 
 <table class="responsive-table">
 <tbody>
   <tr>
+    <th><code>default_token_scopes</code></th>
+    <td>Array of the scopes that an API access token gets when the token exchange request doesn't ask for any. Must be a subset of <code>grantable_token_scopes</code>. When you omit <code>grantable_token_scopes</code>, Buildkite sets <code>grantable_token_scopes</code> to match <code>default_token_scopes</code>.</td>
+  </tr>
+  <tr>
+    <th><code>grantable_token_scopes</code></th>
+    <td>Array of the maximum scopes that an API access token can have. Must include every scope in <code>default_token_scopes</code>. When you omit this field and send <code>default_token_scopes</code>, Buildkite sets it to match <code>default_token_scopes</code>.
+      <p>The available REST API scopes are <code>read_pipelines</code>, <code>write_pipelines</code>, <code>read_pipeline_templates</code>, <code>write_pipeline_templates</code>, <code>read_builds</code>, <code>write_builds</code>, <code>retry_builds</code>, <code>read_job_env</code>, <code>read_job_errors</code>, <code>read_build_logs</code>, <code>write_build_logs</code>, <code>read_artifacts</code>, <code>write_artifacts</code>, <code>read_organizations</code>, <code>write_organizations</code>, <code>read_organization_settings</code>, <code>write_organization_settings</code>, <code>read_teams</code>, <code>write_teams</code>, <code>read_agents</code>, <code>write_agents</code>, <code>read_clusters</code>, <code>write_clusters</code>, <code>read_rules</code>, <code>write_rules</code>, <code>read_portals</code>, <code>read_organization_repository_connections</code>, <code>read_user</code>, <code>read_api_request_logs</code>, <code>read_audit_events</code>, <code>read_organization_invitations</code>, <code>write_organization_invitations</code>, <code>read_notification_services</code>, <code>write_notification_services</code>, <code>read_suites</code>, <code>write_suites</code>, <code>read_test_plan</code>, <code>write_test_plan</code>, <code>read_test_pool</code>, <code>read_secrets_details</code>, <code>write_secrets</code>, <code>read_registries</code>, <code>write_registries</code>, <code>delete_registries</code>, <code>read_packages</code>, <code>write_packages</code>, and <code>delete_packages</code>. Learn more in <a href="/docs/apis/workload-identity-federation/supported-endpoints">Supported APIs and scopes</a>.</p>
+      <p><code>read_organization_member_security_settings</code>, <code>read_organization_sso</code>, <code>read_organization_api_access_tokens</code>, and <code>revoke_organization_api_access_tokens</code> are also accepted, for GraphQL queries and mutations in organizations where workload identity GraphQL access is enabled behind its feature flag.</p>
+    </td>
+  </tr>
+  <tr>
     <th><code>oidc_claims</code></th>
-    <td>Object of top-level claims and the exact values that they must have in the OIDC token, up to 10. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Lock tokens to an owner with claims</a>. Workload identities for <a href="/docs/apis/workload-identity-federation/buildkite-agents">Buildkite agents</a> need an <code>organization_id</code> or <code>organization_slug</code> claim.<p class="Docs__api-param-eg"><em>Example:</em> <code>{"organization_id": "00000000-0000-4000-8000-000000000001"}</code></p></td>
+    <td>Object of up to 10 top-level claims and the exact scalar values (or <code>{"equals": value}</code> predicates) that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Pin shared issuers with exact claims</a>. Workload identities for <a href="/docs/apis/workload-identity-federation/buildkite-agents">Buildkite agents</a> require <code>organization_id</code> or <code>organization_slug</code>, and workload identities for GitHub Actions (<code>https://token.actions.githubusercontent.com</code>) require <code>repository_id</code> or <code>repository_owner_id</code>.<p class="Docs__api-param-eg"><em>Example:</em> <code>{"organization_id": "00000000-0000-4000-8000-000000000001"}</code></p></td>
   </tr>
   <tr>
     <th><code>oidc_claim_conditions</code></th>
-    <td>CEL expression of up to 4,096 bytes that the OIDC token's claims must satisfy. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Write claim conditions</a>.<p class="Docs__api-param-eg"><em>Example:</em> <code>"claims.build_branch == \"main\""</code></p></td>
+    <td>CEL expression of up to 4,096 bytes that the OIDC token's claims must satisfy. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Filter tokens with claim conditions</a>.<p class="Docs__api-param-eg"><em>Example:</em> <code>"claims.build_branch == \"main\""</code></p></td>
   </tr>
   <tr>
     <th><code>jwks</code></th>
-    <td>A JWKS URL, or inline JWKS JSON as a string, for when Buildkite can't fetch the signing keys from the issuer. Learn more in <a href="/docs/apis/workload-identity-federation#oidc-token-requirements">OIDC token requirements</a>.</td>
-  </tr>
-  <tr>
-    <th><code>default_token_scopes</code></th>
-    <td>Array of the scopes that an API access token gets when the token exchange request doesn't ask for any. Must be a subset of <code>grantable_token_scopes</code>.</td>
+    <td>An HTTPS JWKS URL, or inline JWKS JSON as a string, for when Buildkite can't fetch the signing keys through OIDC discovery. Learn more in <a href="/docs/apis/workload-identity-federation#oidc-token-requirements">OIDC token and signing key rules</a>.</td>
   </tr>
   <tr>
     <th><code>resource_grants</code></th>
@@ -391,7 +394,7 @@ Required scope: `write_workload_identities`
 
 Success response: `201 Created`
 
-Error response: `422 Unprocessable Entity` when the request has an unknown field, a value of the wrong type, or settings that Buildkite rejects, such as an unavailable scope, an invalid claim or claim condition, or a resource from another Buildkite organization. The response message describes each problem.
+Error response: `422 Unprocessable Entity` when the request has an unknown field, a value of the wrong type, or settings that Buildkite rejects—such as reaching your organization's workload identity quota, an unreachable OIDC discovery endpoint, an unavailable scope, an invalid claim or claim condition, or a resource UUID from another Buildkite organization. The response message describes each problem.
 
 ## Update a workload identity
 
@@ -411,9 +414,9 @@ curl -H "Authorization: Bearer $TOKEN" \
   }'
 ```
 
-The request body accepts the same properties as [create a workload identity](#create-a-workload-identity), and all of them are optional.
+The request body accepts the same properties as [create a workload identity](#create-a-workload-identity), and all of them are optional. Sending `default_token_scopes` without `grantable_token_scopes` sets `grantable_token_scopes` to match `default_token_scopes`, replacing any extra grantable scopes. To keep `grantable_token_scopes` broader than the new defaults, pass both fields in the same request.
 
-Set `enabled` to `false` to disable the workload identity. Buildkite stops accepting its token exchange requests, and revokes its active API access tokens shortly afterwards. Set `enabled` to `true` to accept token exchange requests again. Other changes only apply to new token exchanges. API access tokens that the workload identity already minted keep their resource access, scopes, IP restrictions, and expiry.
+Set `enabled` to `false` to disable the workload identity: Buildkite stops accepting its token exchange requests, its active `bkwi_` tokens immediately stop authenticating, and background cleanup revokes them. Set `enabled` to `true` to accept token exchange requests again. Other changes apply only to new token exchanges. Active tokens keep the resource access, scopes, IP restrictions, and expiry they received when minted.
 
 Required scope: `write_workload_identities`
 
@@ -423,7 +426,7 @@ Error responses: `404 Not Found` when your Buildkite organization has no workloa
 
 ## Delete a workload identity
 
-Permanently deletes a workload identity, and revokes its API access tokens. You can't undo this action.
+Permanently deletes a workload identity and immediately revokes its active API access tokens. You can't undo this action.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \

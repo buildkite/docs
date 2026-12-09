@@ -1,0 +1,45 @@
+---
+config:
+  theme: base
+  themeVariables:
+    fontFamily: Inter
+    fontSize: "14px"
+    primaryColor: "#D9D2FF"
+    primaryTextColor: "#2B1E53"
+    primaryBorderColor: "#B7ABF1"
+    lineColor: "#9B5DE5"
+    secondaryColor: "#F4F2FF"
+    tertiaryColor: "#FFFFFF"
+  flowchart:
+    curve: basis
+    nodeSpacing: 36
+    rankSpacing: 44
+    padding: 14
+    wrappingWidth: 320
+    useMaxWidth: false
+---
+%% Source for scopes-and-resource-access.png on /docs/apis/workload-identity-federation/supported-endpoints.
+%% Regenerate the PNG from the repository root with the Inter font installed:
+%%   npx -y @mermaid-js/mermaid-cli@11 -i images/docs/apis/workload_identity_federation/supported_endpoints/scopes-and-resource-access.mmd -o images/docs/apis/workload_identity_federation/supported_endpoints/scopes-and-resource-access.png -b white -s 2
+%%   magick images/docs/apis/workload_identity_federation/supported_endpoints/scopes-and-resource-access.png -background white -gravity south -splice 0x20 -strip images/docs/apis/workload_identity_federation/supported_endpoints/scopes-and-resource-access.png
+%% The PNG's width and height must both be even numbers. Update the width and height in pages/apis/workload_identity_federation/supported_endpoints.md to half of them.
+flowchart TD
+    Req["<b>REST API request with bkwi_ token</b>"] --> Scope(["<b>1. Check token scope</b><br/>Does the token have the endpoint's scope?"])
+    Scope -- "No" --> Deny403["<b>403 Forbidden</b>"]
+    Scope -- "Yes" --> Kind(["<b>2. Check scope type</b><br/>Organization-wide or resource-scoped?"])
+    Kind -- "Organization-wide" --> AllowOrg["<b>Allowed across the organization</b><br/>Resource access doesn't filter<br/>organization administration scopes"]
+    Kind -- "Resource-scoped" --> Grant(["<b>3. Check Resource access</b><br/>Pipelines, Clusters, Teams,<br/>Test suites, or Package registries"])
+    Grant -- "Not granted" --> Deny404["<b>404 Not Found</b><br/>(or omitted from lists)"]
+    Grant -- "Selected or All" --> AllowRes["<b>Allowed for granted resources</b><br/>(All required to create top-level resources;<br/>both grants required to link two resources)"]
+
+    classDef entry fill:#D9D2FF,stroke:#B7ABF1,color:#2B1E53,stroke-width:1.5px;
+    classDef check fill:#F4F2FF,stroke:#9B5DE5,color:#2B1E53,stroke-width:1.5px;
+    classDef allow fill:#D3F6E6,stroke:#4FD99A,color:#2B1E53,stroke-width:1.5px;
+    classDef warn fill:#FEF3C7,stroke:#F59E0B,color:#451A03,stroke-width:1.5px;
+    classDef deny fill:#FEE2E2,stroke:#F87171,color:#7F1D1D,stroke-width:1.5px;
+
+    class Req entry;
+    class Scope,Kind,Grant check;
+    class AllowRes allow;
+    class AllowOrg warn;
+    class Deny403,Deny404 deny;

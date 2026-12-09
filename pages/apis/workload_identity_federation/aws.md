@@ -1,25 +1,27 @@
 # Working with AWS
 
-An AWS workload, such as an AWS Lambda function or an Amazon EC2 instance, can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange an OIDC token for its IAM role for a short-lived Buildkite API access token. The workload doesn't need a stored API access token.
+A workload running on AWS—such as an AWS Lambda function, an Amazon ECS task, or an Amazon EC2 instance—can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange an IAM outbound OIDC token for a short-lived `bkwi_` Buildkite API access token, without storing a Buildkite API token in AWS Secrets Manager or environment variables.
 
-## Set up outbound identity federation
+## Enable AWS outbound identity federation
 
-1. [Enable outbound identity federation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_getting_started.html) for the AWS account.
-1. Allow the workload's IAM role to call `sts:GetWebIdentityToken`.
-1. Copy the account's issuer URL from the account settings in the IAM console.
+1. [Enable outbound identity federation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_getting_started.html) in your AWS account.
+1. Grant the workload's IAM role permission to call `sts:GetWebIdentityToken`.
+1. Copy your AWS account's OIDC issuer URL from the account settings in the IAM console.
 
 ## Create the workload identity
 
-Create a workload identity as described in [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity), and select **AWS** as its **Provider**. Then set the following:
+Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **AWS** as the **Provider**, then fill in the trust policy:
 
-- **OIDC issuer:** The issuer URL that you copied from the IAM console. Each AWS account has its own issuer, so the preset leaves this field empty.
-- **OIDC subject:** The ARN of the workload's IAM role, for example, `arn:aws:iam::123456789012:role/deploy`. Replace the `<account-id>` and `<role-name>` placeholders that the preset fills in.
-- **Claims:** Leave empty. AWS puts its account, organization, and tag [claims](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_token_claims.html) in a nested `https://sts.amazonaws.com/` claim, which **Claims** can't reach.
-- **Claim conditions** (optional): To check a nested claim, such as a tag on the IAM role, read it by name, for example, `claims["https://sts.amazonaws.com/"].principal_tags.environment == "production"`.
+- **OIDC issuer:** Your AWS account's issuer URL from the IAM console (for example, `https://abc123-def456.tokens.sts.global.api.aws`). Because every AWS account has its own issuer URL, the preset leaves this field blank.
+- **OIDC subject:** The IAM role ARN that runs your workload—for example, `arn:aws:iam::123456789012:role/deploy` (replacing `<account-id>` and `<role-name>`).
+- **Claims:** Leave `{}` empty. AWS places account, organization, and principal tag [claims](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_outbound_token_claims.html) inside a nested `https://sts.amazonaws.com/` object, which top-level **Claims** doesn't inspect.
+- **Claim conditions** (optional): Check nested AWS STS claims in CEL—for example, `claims["https://sts.amazonaws.com/"].principal_tags.environment == "production"`.
 
-## Exchange the token
+Select the resources and scopes the workload needs in **Resource access** and **Scopes**, save the workload identity, and copy its **Client ID** and **OIDC audience** from the **Details** tab.
 
-The workload requests an OIDC token with the AWS STS [`GetWebIdentityToken`](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetWebIdentityToken.html) API, using the workload identity's **OIDC audience**, then exchanges it for an API access token:
+## Exchange the token from AWS
+
+Request a signed OIDC token from a regional AWS STS endpoint with [`GetWebIdentityToken`](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetWebIdentityToken.html), then exchange it at `https://buildkite.com/oauth/token`:
 
 ```bash
 OIDC_TOKEN="$(aws sts get-web-identity-token \
@@ -38,10 +40,9 @@ BUILDKITE_API_TOKEN="$(curl -sSf https://buildkite.com/oauth/token \
   -d "client_assertion=$OIDC_TOKEN" | jq -r .access_token)"
 ```
 
-Set `BUILDKITE_CLIENT_ID` and `BUILDKITE_AUDIENCE` to the workload identity's **Client ID** and **OIDC audience**, and `AWS_REGION` to the workload's AWS Region. The command uses a regional STS endpoint, because `GetWebIdentityToken` isn't available on the global endpoint.
+Set `BUILDKITE_CLIENT_ID` and `BUILDKITE_AUDIENCE` from the workload identity's **Details** tab, and set `AWS_REGION` to your workload's AWS Region (`GetWebIdentityToken` requires a regional STS endpoint rather than the global STS endpoint). Buildkite accepts both AWS signing algorithms (`ES384` and `RS256`).
 
-Call `GetWebIdentityToken` again before each exchange, including retries, because a workload identity accepts each OIDC token only once. Learn more in [Get a new OIDC token for each exchange](/docs/apis/workload-identity-federation#exchange-an-oidc-token-get-a-new-oidc-token-for-each-exchange).
+Keep two token rules in mind:
 
-The API access token expires no later than the OIDC token, so set `--duration-seconds` to how long the workload needs the API access token, up to 3600.
-
-Buildkite accepts both AWS signing algorithms, `ES384` and `RS256`.
+- **Single-use OIDC tokens:** Call `GetWebIdentityToken` again before each exchange or retry, because each AWS STS token includes a unique `jti` claim that the workload identity accepts only once.
+- **Matching lifetime:** Because the `bkwi_` token expires no later than the OIDC token, set `--duration-seconds` to how long your workload needs API access, up to `3600` seconds (one hour), and cache the `bkwi_` token across API requests. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).

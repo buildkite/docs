@@ -1,22 +1,24 @@
 # Working with Buildkite agents
 
-A job running on a Buildkite agent can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived Buildkite API access token. The job doesn't need a stored API access token.
+A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks.
 
 ## Create the workload identity
 
-Create a workload identity as described in [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity), and select **Buildkite Agents** as its **Provider**. The preset fills in the following settings:
+Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. The preset fills in the core trust fields:
 
 - **OIDC issuer:** `https://agent.buildkite.com`.
-- **OIDC subject:** `organization:acme-inc\:pipeline\:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*`, with your Buildkite organization's slug in place of `acme-inc`. Replace `<pipeline-slug>` with your pipeline's slug. This subject matches every job in builds of the pipeline's `main` branch.
-- **Claims:** An `organization_id` claim with your Buildkite organization's UUID. Keep it. Buildkite agents in every Buildkite organization share the same issuer, so Buildkite requires an `organization_id` or `organization_slug` claim.
+- **OIDC subject:** `organization:acme-inc\:pipeline\:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*` (with your Buildkite organization's slug in place of `acme-inc`). Replace `<pipeline-slug>` with your pipeline's slug so only builds on that pipeline's `main` branch match.
+- **Claims:** `{"organization_id": "<your-organization-uuid>"}`. Keep this claim. Agents across every Buildkite organization share `https://agent.buildkite.com`, so Buildkite requires `organization_id` or `organization_slug` in **Claims** before saving.
+
+Select the pipelines, clusters, or other resources the job needs in **Resource access**, choose its scopes in **Scopes**, and save the workload identity. Copy the **Client ID** and **OIDC audience** from the **Details** tab.
 
 ## Exchange the token in a job
 
-A job requests an OIDC token with the [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc) command, using the workload identity's **OIDC audience**, then exchanges it for an API access token:
+Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` token to the Buildkite REST API:
 
 ```yaml
 steps:
-  - label: "Call the Buildkite API"
+  - label: "Call the Buildkite REST API"
     env:
       BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
       BUILDKITE_AUDIENCE: "YOUR_OIDC_AUDIENCE"
@@ -34,28 +36,29 @@ steps:
 ```
 {: codeblock-file="pipeline.yml"}
 
-Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**. The last command calls the [current token API](/docs/apis/rest-api/access-token#get-the-current-token), which needs no scope.
+Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
 
-Run `buildkite-agent oidc request-token` again before each exchange, including retries, because a workload identity accepts each OIDC token only once. Learn more in [Get a new OIDC token for each exchange](/docs/apis/workload-identity-federation#exchange-an-oidc-token-get-a-new-oidc-token-for-each-exchange).
+Keep two token behaviors in mind inside job scripts:
 
-The API access token expires no later than the OIDC token, which lasts five minutes by default. If a job calls the API for longer, either set `--lifetime` to how long the job needs the API access token, up to 3600 seconds, or request and exchange a new OIDC token before the API access token expires. Learn more in [Token lifetime](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
+- **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique `jti` that the workload identity accepts only once.
+- **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
 
-## Limit which jobs can exchange tokens
+## Narrow which jobs can exchange tokens
 
-Write [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) on claims in the job's OIDC token. These claims are the most useful. The [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) lists every claim.
+Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries—for example, pinning to immutable UUIDs, step keys, build sources, or agent queues. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
 
-Claim | Value | Use it to
------ | ----- | ---------
-`organization_id` | UUID of the Buildkite organization | Accept only jobs from your Buildkite organization. Required in **Claims**, unless you use `organization_slug`.
-`pipeline_id` | UUID of the pipeline | Accept jobs from specific pipelines.
-`build_branch` | Branch of the build, for example, `main` | Accept builds of specific branches.
-`build_tag` | Tag of the build, only when it has one | Accept only tagged builds, such as releases.
-`step_key` | `key` of the step, or `null` | Accept only specific steps, such as a deploy step.
-`build_source` | `ui`, `api`, `webhook`, `trigger_job`, or `schedule` | Accept only builds created in specific ways.
-`runner_environment` | `buildkite-hosted` or `self-hosted` | Accept only jobs on Buildkite hosted agents, or only on your own agents.
+Claim | Value | Typical check
+----- | ----- | -------------
+`organization_id` | UUID of your Buildkite organization | Pin tokens to your organization in **Claims** (required unless `organization_slug` is set).
+`pipeline_id` | UUID of the pipeline | Restrict to one or more pipelines without relying on mutable slugs.
+`build_branch` | Branch name, such as `main` | Allow only protected or release branches.
+`build_tag` | Git tag, present only on tagged builds | Allow only tagged release builds (`has(claims.build_tag)`).
+`step_key` | Step `key`, or `null` when unset | Restrict token minting to a single step such as `deploy`.
+`build_source` | `ui`, `api`, `webhook`, `trigger_job`, or `schedule` | Accept only scheduled or webhook-triggered builds.
+`runner_environment` | `buildkite-hosted` or `self-hosted` | Restrict to Buildkite hosted agents or self-hosted agents.
 {: class="responsive-table"}
 
-For example, this claim condition only accepts the `deploy` step of one pipeline, in builds of its `main` branch:
+For example, this **Claim conditions** expression accepts only the `deploy` step of one pipeline on `main`:
 
 ```text
 claims.pipeline_id == "00000000-0000-4000-8000-000000000002"
@@ -63,15 +66,15 @@ claims.pipeline_id == "00000000-0000-4000-8000-000000000002"
   && claims.step_key == "deploy"
 ```
 
-Prefer IDs to slugs, such as `pipeline_slug`. Renaming a pipeline or organization changes its slug, and someone else can then use the old slug.
+Prefer UUID claims (`organization_id`, `pipeline_id`, `cluster_id`, `queue_id`) over slugs. Renaming a pipeline or organization frees its old slug for reuse.
 
-Claims such as `cluster_id`, `queue_id`, and `queue_key` are only in the token when the job requests them with [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims). For example, to accept only jobs on the `deploy` queue, request the `queue_key` claim:
+Optional claims such as `cluster_id`, `queue_id`, and `queue_key` are included only when requested with [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims). For example, to allow only jobs running on the `deploy` queue, request `queue_key` in the step:
 
 ```bash
 buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_key
 ```
 
-Then check it in the claim condition:
+Then check that claim in **Claim conditions**:
 
 ```text
 claims.queue_key == "deploy"
