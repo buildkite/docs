@@ -427,6 +427,8 @@ From agent version 4.18.0, the agent logs a warning when it starts with a weaken
 
 The warning at agent start continues until the weakened key is removed from the agent's verification key set and the agent restarts, even after your pipelines are signed with a new key.
 
+The warning from `buildkite-agent pipeline upload` appears in every job that uploads a pipeline signed with a weakened key. To turn it off while you plan a migration, use the [`--disable-warnings-for weakened-signing-key`](/docs/agent/cli/reference/pipeline#disable-warnings-for) option. This option doesn't turn off the warning at agent start.
+
 ### Migrating KMS keys
 
 An agent configured with an AWS KMS or GCP KMS key trusts only that one key to verify jobs, so it can't trust the old and new keys at the same time. To move to a new KMS key:
