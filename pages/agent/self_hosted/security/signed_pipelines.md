@@ -92,8 +92,8 @@ Also note that the default `ES512` algorithm and the `PS512` algorithm are nonde
 When you generate a `PS512` key, agent version 4.18.0 and later generate a 4096-bit RSA key. Earlier versions generate 2048-bit RSA keys, which the agent now [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys).
 
 <details>
-  <summary>Why doesn't the agent support RSASSA-PKCS1 v1.5 signatures?</summary>
-  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, we want to encourage our users to use the most secure algorithms possible, so when using RSA keys, we only support RSA-PSS signatures. For new keys, we recommend ES512.</p>
+  <summary>Why don't self-managed keys support RSASSA-PKCS1 v1.5 signatures?</summary>
+  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, we want to encourage our users to use the most secure algorithms possible, so self-managed RSA keys must use RSA-PSS signatures. The exception is GCP KMS keys, which can also use the RSASSA-PKCS1 v1.5 algorithms listed in <a href="#gcp-kms-managed-key-setup-step-1-create-a-kms-key">Step 1 of the GCP KMS setup</a>. For new keys, we recommend ES512.</p>
 </details>
 
 #### Algorithm options
