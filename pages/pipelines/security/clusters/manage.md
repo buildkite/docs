@@ -307,6 +307,9 @@ where:
 
 A user who is a [_Buildkite organization administrator_](/docs/pipelines/security/permissions#manage-teams-and-permissions-organization-level-permissions) can [create clusters](#create-a-cluster). As a Buildkite organization administrator, you can add and manage other users or teams in your Buildkite organization as _maintainers_ of a cluster in the organization.
 
+> 📘
+> Learn more about Buildkite organization administrators and user permissions in Buildkite from [User and team permissions](/docs/platform/team-management/permissions).
+
 A cluster maintainer can:
 
 - Update or delete the cluster.
@@ -318,9 +321,6 @@ A cluster maintainer can:
 
 > 📘 Creating pipelines needs the **Create pipelines** permission
 > Cluster maintainer access lets you add existing pipelines to, or remove them from, the cluster, but it doesn't by itself let you create pipelines. Creating a pipeline also requires the team-level **Create pipelines** permission (or being a team maintainer or organization administrator). Conversely, the **Create pipelines** permission alone lets a non-administrator create pipelines only in the organization's [default cluster](#set-a-default-cluster-for-new-pipelines). Creating a pipeline in any other cluster also requires cluster maintainer access to that cluster.
-
-> 📘
-> Learn more about Buildkite organization administrators and user permissions in Buildkite from [User and team permissions](/docs/platform/team-management/permissions).
 
 To add a maintainer to a cluster:
 

@@ -27,7 +27,7 @@ class Page::Renderers::Callout
   end
 
   def lines
-    @lines ||= node.children.inner_html.split("\n").reject(&:empty?)
+    @lines ||= node.element_children.first.inner_html.split("\n").reject(&:empty?)
   end
 
   def title
@@ -35,8 +35,13 @@ class Page::Renderers::Callout
     lines.first[1..-1]
   end
 
+  # Each line of a paragraph becomes its own paragraph. Lists and code blocks keep their markup.
   def paragraphs
-    lines[1..].map { |e| "<p>#{e}</p>" }.join
+    node.element_children.flat_map do |child|
+      next [child.to_html] unless child.name == 'p'
+
+      child.inner_html.split("\n").reject(&:empty?).map { |line| "<p>#{line}</p>" }
+    end.drop(1).join
   end
 
   def template

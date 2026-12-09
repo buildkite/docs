@@ -334,7 +334,7 @@ RSpec.feature "reading pages" do
       visit "/docs/pipelines/security#data-flow"
 
       expect(page.current_path).to eq("/docs/platform/security")
-      within("section#shared-responsibility") do
+      within("section[data-heading-id='shared-responsibility']") do
         expect(page).to have_css("h2", text: "Shared responsibility")
         expect(page).to have_css("a#data-flow", visible: :all)
         expect(page).to have_css("img")

@@ -79,15 +79,15 @@ A successful response returns a JSON object:
 
 Direct the user to the `verification_uri` (`https://buildkite.com/oauth/device`) to enter the `user_code`. Alternatively, send them directly to `verification_uri_complete`, which pre-fills the code.
 
+> 📘 Preselecting an organization
+> If the device authorization request includes an `organization` or `organization_uuid` hint and the signed-in user can authorize that organization, the organization is preselected for them. The user can still select a different organization before approving the request.
+
 The user:
 
 1. Enters the code (when using `verification_uri`).
 1. Reviews the application name and requested scopes.
 1. Selects a Buildkite organization to authorize, unless it was already preselected using the `organization` or `organization_uuid` hint.
 1. Approves or denies the request.
-
-> 📘 Preselecting an organization
-> If the device authorization request includes an `organization` or `organization_uuid` hint and the signed-in user can authorize that organization, the organization is preselected for them. The user can still select a different organization before approving the request.
 
 > 🚧 An approved organization can still be missing from the API
 > This page lists organizations that the REST API doesn't return. You can select an organization here after its evaluation trial has ended, even when no plan is selected. After approval, the REST API omits the organization when clients list organizations for the token. For example, `bk auth login --device` reports `no organizations found for this token`.

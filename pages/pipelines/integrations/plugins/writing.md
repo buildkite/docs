@@ -28,12 +28,11 @@ git init
 ```
 
 > 📘 The `-buildkite-plugin` suffix
-> We recommend using the `-buildkite-plugin` suffix in the repository name because:
-> <ul>
->   <li>You can reference the plugin in pipelines using the `user/plugin-name` syntax rather than the full URL.</li>
->   <li>It makes it easier for community members to find and use the plugin if you make it public.</li>
->   <li>It communicates the purpose of the code.</li>
-> </ul>
+> Use the `-buildkite-plugin` suffix in the repository name because:
+>
+> - You can reference the plugin in pipelines using the `user/plugin-name` syntax rather than the full URL.
+> - It makes it easier for community members to find and use the plugin if you make it public.
+> - It communicates the purpose of the code.
 
 ## Step 2: Add a plugin.yml
 

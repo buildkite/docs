@@ -23,6 +23,7 @@ class Page::Renderer
     doc = decorate_external_links(doc)
     doc = init_responsive_tables(doc)
     doc = wrap_sections(doc)
+    doc = make_ids_unique(doc)
     doc.to_html.html_safe
   end
 
@@ -66,13 +67,36 @@ class Page::Renderer
     headers = doc.css('h2,h3')
     headers.each do |header|
       next_element = header.next_element
-      header.wrap("<section id=\"#{header['id']}\"></section>")
+      # The heading keeps the ID; repeating it on the section would duplicate it.
+      header.wrap(header['id'].present? ? "<section data-heading-id=\"#{header['id']}\"></section>" : "<section></section>")
 
       while !next_element.nil? && !next_element.name.match?(/h2|h3/)  do
         current_element = next_element
         next_element = next_element.next_element
 
         header.parent.add_child(current_element)
+      end
+    end
+
+    doc
+  end
+
+  # Repeated callout titles and generated reference tables can reuse an ID on
+  # one page. The first element keeps the ID, so existing links still work.
+  # Later ones get their section's ID as a prefix, and their own links follow.
+  def make_ids_unique(doc)
+    seen = Set.new
+    doc.css('[id]').each do |element|
+      id = element['id']
+      next if seen.add?(id)
+
+      section_id = element.ancestors('section[data-heading-id]').first&.[]('data-heading-id')
+      new_id = [section_id, id].compact.join('-')
+      new_id = "#{new_id}-#{seen.size}" if seen.include?(new_id)
+      seen << new_id
+      element['id'] = new_id
+      [element, *element.css("a[href='##{id}']")].each do |link|
+        link['href'] = "##{new_id}" if link['href'] == "##{id}"
       end
     end
 
@@ -163,6 +187,17 @@ class Page::Renderer
   end
 
   def add_callout(doc)
+    # Redcarpet merges callouts separated only by a blank line into one blockquote.
+    doc.search('./blockquote').each do |node|
+      node.element_children.drop(1).reverse_each do |child|
+        next unless child.name == 'p' && Page::Renderers::Callout::CALLOUT_TYPE.key?(child.text.chr.to_sym)
+
+        quote = doc.document.create_element('blockquote')
+        child.xpath('. | following-sibling::node()').each { |sibling| quote.add_child(sibling) }
+        node.add_next_sibling(quote)
+      end
+    end
+
     doc.search('./blockquote').each do |node|
       callout = node.children.compact_blank.join.chr.to_sym
 

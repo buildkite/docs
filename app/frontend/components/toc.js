@@ -97,7 +97,7 @@ export function initToc() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const id = entry.target.getAttribute("id");
+          const id = entry.target.dataset.headingId;
 
           const link = document.querySelector(`.Toc__link[href="#${id}"]`);
           if (!link) {
@@ -118,7 +118,7 @@ export function initToc() {
 
     drawPath();
 
-    document.querySelectorAll("section[id]").forEach((section) => {
+    document.querySelectorAll("section[data-heading-id]").forEach((section) => {
       observer.observe(section);
     });
 

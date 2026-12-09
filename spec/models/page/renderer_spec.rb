@@ -99,6 +99,71 @@ RSpec.describe Page::Renderer do
     expect(Page::Renderer.render(md).strip).to eql(html.strip)
   end
 
+  it 'preserves lists inside callouts' do
+    md = <<~MD
+      > 📘 Options
+      > Choose how to upload steps:
+      >
+      > - Use the YAML steps editor
+      > - Run an upload script
+      >
+      > Both options work.
+      > Pick one.
+    MD
+
+    doc = Nokogiri::HTML5.fragment(Page::Renderer.render(md))
+    expect(doc.css('.callout > ul > li').map(&:text)).to eq([
+      'Use the YAML steps editor',
+      'Run an upload script'
+    ])
+    expect(doc.css('.callout > p').map(&:text)).to eq([
+      ' Options',
+      'Choose how to upload steps:',
+      'Both options work.',
+      'Pick one.'
+    ])
+  end
+
+  it 'renders callouts separated by a blank line as separate callouts' do
+    md = <<~MD
+      > 🚧 First
+      > Warning text.
+
+      > 📘 Second
+      > Info text.
+    MD
+
+    doc = Nokogiri::HTML5.fragment(Page::Renderer.render(md))
+    expect(doc.css('.callout').map { |callout| [callout['class'], callout.css('p').map(&:text)] }).to eq([
+      ['callout callout--troubleshooting', [' First', 'Warning text.']],
+      ['callout callout--info', [' Second', 'Info text.']]
+    ])
+  end
+
+  it 'gives every element a unique ID without moving existing anchors' do
+    md = <<~MD
+      ## Setup
+
+      > 📘 Requirements
+      > Install the agent.
+
+      ## Upgrade
+
+      > 📘 Requirements
+      > Upgrade the agent.
+    MD
+
+    doc = Nokogiri::HTML5.fragment(Page::Renderer.render(md))
+    ids = doc.css('[id]').map { |element| element['id'] }
+
+    expect(ids).to eq(ids.uniq)
+    expect(doc.at_css('#setup').name).to eq('h2')
+    expect(doc.css('.callout__anchor').map { |a| [a['id'], a['href']] }).to eq([
+      ['requirements', '#requirements'],
+      ['upgrade-requirements', '#upgrade-requirements']
+    ])
+  end
+
   describe "#decorate_external_links" do
     it "adds `.external-link` class and `_blank` target to external links" do
       md = <<~MD

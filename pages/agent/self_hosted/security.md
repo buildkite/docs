@@ -58,6 +58,9 @@ You can restrict an agent to only run plugins from sources you trust, for exampl
 
 This is a comma-separated list of regular expressions. Before a job runs, the agent checks each of the job's plugins against these patterns. If any plugin does not match at least one pattern, the agent refuses to run the job.
 
+> 🚧 Anchor your patterns
+> Use `^` and `$` anchors and escape dots (`\.`) so that a pattern like `^github\.com/buildkite-plugins/.*$` cannot be matched by a lookalike source such as `github.com/evil-buildkite-plugins-clone/...`.
+
 The agent matches against each plugin's canonical "full source". Shorthand plugin references are expanded before the check is applied. For example:
 
 - `docker-compose#v5.0.0` becomes `github.com/buildkite-plugins/docker-compose-buildkite-plugin#v5.0.0`
@@ -65,9 +68,6 @@ The agent matches against each plugin's canonical "full source". Shorthand plugi
 - Full URLs and filesystem paths are used as-is (for example, `/var/lib/buildkite-plugins/my-plugin`)
 
 This means a pipeline cannot bypass the allowlist by using the shorthand form of a plugin name.
-
-> 🚧 Anchor your patterns
-> Use `^` and `$` anchors and escape dots (`\.`) so that a pattern like `^github\.com/buildkite-plugins/.*$` cannot be matched by a lookalike source such as `github.com/evil-buildkite-plugins-clone/...`.
 
 > 📘 Each agent enforces its own allowlist
 > Unlike a centrally-managed organization setting, `allowed-plugins` is enforced by each agent based on its own configuration. Apply it consistently through your agent provisioning (config file or environment variables) across every agent you want to restrict.

@@ -290,15 +290,15 @@ With this conditional:
 - No `pending` status is reported while a build is running.
 - A job that fails and then passes using [automatic retries](/docs/pipelines/configure/retry#retry-attributes-automatic-retry-attributes) doesn't cause a `failure` status, because the build doesn't fail. The build is treated like any other passing build.
 
+> 🚧 Required status checks
+> If the status `context` is a [required status check](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging) in GitHub, pull requests can't be merged until that status is reported. Because this conditional doesn't report a status for most passing builds, don't use it for a required status check.
+
 To avoid also sending automatic statuses, select **Pipelines** > your pipeline > **Settings** > **GitHub**, and turn off **Update commit statuses**. This also stops the statuses created by **Create a status for each job**. See [Customizing commit statuses](/docs/pipelines/source-control/github#customizing-commit-statuses).
 
 > 🚧 Recovering a failed commit
 > `pipeline.started_passing` is a transition between builds, not a per-job retry flag. It's true only when a build passes and the most recent earlier build in the same pipeline and branch that passed or failed is a failed one. For this comparison, blocked builds count as passed or failed according to their `blocked_state`, which defaults to `passed`. Canceled builds, running builds, and builds blocked with `blocked_state: running` are ignored. A commit's `failure` status is only replaced when a build for that commit passes and meets this condition.
 > A build's own earlier failure isn't part of this comparison. If you retry failed jobs until a build passes, and the previous build on the branch passed, the commit keeps its `failure` status. A **Rebuild** after that retry also keeps the `failure` status, because the retried build now counts as the previous passing build.
 > To recover a failed commit, **Rebuild** the failed build instead of retrying its jobs, and do it before another build on the same branch passes.
-
-> 🚧 Required status checks
-> If the status `context` is a [required status check](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging) in GitHub, pull requests can't be merged until that status is reported. Because this conditional doesn't report a status for most passing builds, don't use it for a required status check.
 
 Using `if: build.state != "passed"` on its own isn't recommended. It doesn't report builds in the `passed` state, so a commit that fails and later passes keeps a `failure` or `pending` status. If the `notify` attribute is defined in your pipeline settings, it also reports `pending` whenever a build starts, so it doesn't reduce API usage much.
 

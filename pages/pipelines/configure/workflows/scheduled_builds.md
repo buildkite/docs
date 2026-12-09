@@ -49,9 +49,6 @@ The interval defines when the schedule will create builds. Schedules run in UTC 
 > 🚧 Interval granularity
 > Buildkite only guarantees that scheduled builds run within 10 minutes of the scheduled time, and therefore does not support intervals less than 10 minutes.
 
-> 📘 Default cron expression
-> When you create a new schedule, the **Cron Interval** field is pre-filled with a daily cron expression at a random minute and a random hour, for example, `37 14 * * *`. This spreads scheduled builds throughout the day, rather than clustering them at the top of the hour or at midnight UTC. You can edit this value to set any supported interval.
-
 ### Predefined intervals
 
 Buildkite supports 6 predefined intervals:
@@ -85,6 +82,9 @@ Intervals can be defined using a variant of the crontab time syntax:
 ```
 
 A time zone can optionally be specified as the last segment, either as an [IANA Time Zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) like `Australia/Melbourne` or `Europe/Berlin`, or as an offset from UTC like `+09:00` or `-05:00`. If no time zone is given, the schedule will run in UTC.
+
+> 📘 Default cron expression
+> When you create a new schedule, the **Cron Interval** field is pre-filled with a daily cron expression at a random minute and a random hour, for example, `37 14 * * *`. This spreads scheduled builds throughout the day, rather than clustering them at the top of the hour or at midnight UTC. You can edit this value to set any supported interval.
 
 #### Supported extensions
 
