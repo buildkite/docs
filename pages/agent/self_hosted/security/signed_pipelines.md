@@ -65,21 +65,21 @@ Replacing the following:
 - `<algorithm>` with the signing algorithm you want to use.
 - `<key-id>` with the key ID you want to use.
 
-Note that both the algorithm and key ID are optional - if `alg` isn't provided, the agent will default to `EdDSA`. If `key-id` isn't provided, the agent will generate a random one for you.
+Both the algorithm and key ID are optional. If `alg` isn't provided, the agent defaults to `ES512`. Agent versions earlier than 4.18.0 default to `EdDSA`. If `key-id` isn't provided, the agent generates a random one.
 
-For example, to generate an [EdDSA](https://en.wikipedia.org/wiki/EdDSA) key pair with a key ID of `my-key-id`, you'd run:
+For example, to generate an `ES512` key pair, which uses the P-521 elliptic curve, with a key ID of `my-key-id`, you'd run:
 
 ```bash
-buildkite-agent tool keygen --alg EdDSA --key-id my-key-id
+buildkite-agent tool keygen --alg ES512 --key-id my-key-id
 ```
 
 The agent generates a JWKS key pair in your current directory: one private and one public. You can then use these keys to sign and verify your pipelines.
 
 Note that the value of `--alg` must be a valid [JSON Web Signing Algorithm](https://datatracker.ietf.org/doc/html/rfc7518#section-3), and that the agent does not support all JWA signing algorithms. At the time of writing, the agent supports:
 
-- `EdDSA` (the default)
+- `ES512` (the default)
 - `PS512`
-- `ES512`
+- `EdDSA` (not recommended for new keys, see [Moving off weakened keys](#moving-off-weakened-keys))
 
 For an up-to-date list of supported algorithms, run:
 
@@ -87,18 +87,20 @@ For an up-to-date list of supported algorithms, run:
 buildkite-agent tool keygen --help
 ```
 
-Also note that the `PS512` and `ES512` algorithms are nondeterministic, which means that they will generate different signatures each time they are used. This feature can be desirable for dynamically generated pipelines, but may make it difficult to detect drift when the signed result is persisted—for example, when using the [Terraform provider](https://registry.terraform.io/providers/buildkite/buildkite/latest/docs/data-sources/signed_pipeline_steps).
+Also note that the default `ES512` algorithm and the `PS512` algorithm are nondeterministic, which means that they will generate different signatures each time they are used. This feature can be desirable for dynamically generated pipelines, but may make it difficult to detect drift when the signed result is persisted—for example, when using the [Terraform provider](https://registry.terraform.io/providers/buildkite/buildkite/latest/docs/data-sources/signed_pipeline_steps).
+
+When you generate a `PS512` key, agent version 4.18.0 and later generate a 4096-bit RSA key. Earlier versions generate 2048-bit RSA keys, which the agent now [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys).
 
 <details>
-  <summary>Why doesn't the agent support RSASSA-PKCS1 v1.5 signatures?</summary>
-  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, we want to encourage our users to use the most secure algorithms possible, so when using RSA keys, we only support RSA-PSS signatures. We also recommend looking into ECDSA and EdDSA signatures, which are more secure than RSA signatures.</p>
+  <summary>Why don't self-managed keys support RSASSA-PKCS1 v1.5 signatures?</summary>
+  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, we want to encourage our users to use the most secure algorithms possible, so self-managed RSA keys must use RSA-PSS signatures. The exception is GCP KMS keys, which can also use the RSASSA-PKCS1 v1.5 algorithms listed in <a href="#gcp-kms-managed-key-setup-step-1-create-a-kms-key">Step 1 of the GCP KMS setup</a>. For new keys, we recommend ES512.</p>
 </details>
 
 #### Algorithm options
 
 When using signed pipelines, we recommend having multiple disjoint pools of agents, each using a different [queue](/docs/agent/queues). One pool should be the _uploaders_ and have access to the private keys. Another pool should be the _runners_ and have access to the public keys. This creates a security boundary between the agents that upload and sign pipelines and the agents that run jobs and verify signatures.
 
-Regarding your specific algorithm choice, any of the supported signing algorithms are fine and will be secure. If you're not sure which one to use, `EdDSA` is proven to be secure, has a modern design, wasn't designed by a Nation State Actor, and produces nice short signatures. It's also the default when running `buildkite-agent tool keygen`.
+Regarding your specific algorithm choice, we recommend `ES512`, which is the default when running `buildkite-agent tool keygen`. `PS512` keys of 3072 bits or more are also fine. Avoid `EdDSA` for new keys. The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `EdDSA` keys, because recent advances in cryptanalysis may have weakened the 256-bit elliptic curve that they use.
 
 ### Step 2: Configure the agents
 
@@ -165,6 +167,8 @@ To rotate your keys:
 
 The verifying agents will automatically use the public key with the matching key ID, if it's present.
 
+To move from one algorithm to another, for example from `EdDSA` to `ES512`, follow the same process. Once your pipelines are re-signed, remove the old public key from the verification key set of every verifying agent, and restart those agents. Agents accept jobs signed with any key in that set, and only read the set when they start.
+
 ## AWS KMS managed key setup
 
 AWS Key Management Service (AWS KMS) is a web service that securely protects cryptographic keys, when using this service with signed pipelines the agent never has access to the private key used to sign pipelines, with calls going with the KMS API.
@@ -174,12 +178,12 @@ AWS Key Management Service (AWS KMS) is a web service that securely protects cry
 AWS KMS has a myriad of options when creating keys, for pipeline signing we require that you use some specific settings.
 
 1. The key type must be Asymmetric and have a usage type of `SIGN_VERIFY`.
-2. The key spec must be one of the supported key specs listed below. The `ECC_NIST_P256` key spec is the only key spec that works on agent versions earlier than 4.15.0.
+2. The key spec must be one of the supported key specs listed below. The `ECC_NIST_P521` key spec is recommended. The `ECC_NIST_P256` key spec is the only key spec that works on agent versions earlier than 4.15.0.
 
 If you're using the AWS CLI the key can be created as follows:
 
 ```bash
-aws kms create-key --key-spec ECC_NIST_P256 --key-usage SIGN_VERIFY
+aws kms create-key --key-spec ECC_NIST_P521 --key-usage SIGN_VERIFY
 ```
 
 Once created you can retrieve the key identifier, this will be a UUID, for example `1234abcd-12ab-34cd-56ef-1234567890ab`.
@@ -202,6 +206,8 @@ AWS KMS key spec | JWS algorithm
 `ECC_NIST_P384`  | `ES384`
 `ECC_NIST_P521`  | `ES512`
 {: class="two-column"}
+
+The agent doesn't support RSA keys from AWS KMS. The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `ECC_NIST_P256` keys, because recent advances in cryptanalysis may have weakened 256-bit elliptic curves.
 
 > 🚧 Key specs other than ECC_NIST_P256 require agent version 4.15.0 or later
 > Agent versions earlier than 4.15.0 only support `ECC_NIST_P256` keys. On these versions, configuring a key with any other key spec stops the agent from starting, and causes `buildkite-agent pipeline upload` and `buildkite-agent tool sign` to fail with an `unsupported key spec` error. If any of your agents run a version earlier than 4.15.0, use an `ECC_NIST_P256` key.
@@ -268,7 +274,7 @@ GCP KMS support for signed pipelines requires Buildkite agent version 3.121.0 or
 GCP KMS has many options when creating keys. For pipeline signing, the key must use the following settings:
 
 1. The key purpose must be asymmetric signing (`ASYMMETRIC_SIGN`).
-1. The key algorithm must be one of the supported key algorithms listed below. The `EC_SIGN_P256_SHA256` algorithm is recommended, and is the only algorithm that works on agent versions earlier than 3.136.0.
+1. The key algorithm must be one of the supported key algorithms listed below. The `EC_SIGN_P384_SHA384` algorithm is recommended, because GCP KMS doesn't offer the P-521 curve. The `EC_SIGN_P256_SHA256` algorithm is the only algorithm that works on agent versions earlier than 3.136.0.
 
 If you're using the Google Cloud CLI, the key ring and key can be created as follows:
 
@@ -279,7 +285,7 @@ gcloud kms keys create example-signing-key \
   --keyring example-keyring \
   --location global \
   --purpose asymmetric-signing \
-  --default-algorithm ec-sign-p256-sha256
+  --default-algorithm ec-sign-p384-sha384
 ```
 
 Unlike AWS KMS, the agent identifies a GCP KMS key by the full resource name of a specific _key version_, in the format:
@@ -316,6 +322,8 @@ GCP KMS algorithm              | JWS algorithm
 {: class="two-column"}
 
 The agent refuses to start if the key version uses any other algorithm.
+
+The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `EC_SIGN_P256_SHA256` keys, because recent advances in cryptanalysis may have weakened 256-bit elliptic curves, and about the 2048-bit RSA algorithms, which are below the recommended minimum RSA key size of 3072 bits.
 
 > 🚧 Algorithms other than EC_SIGN_P256_SHA256 require agent version 3.136.0 or later
 > Agent versions 3.121.0 to 3.135.0 always verify GCP KMS signatures as `ES256`, regardless of the key's algorithm. On these versions, jobs signed with any key other than `EC_SIGN_P256_SHA256` fail verification and are blocked by default. If any of your agents run a version earlier than 3.136.0, use an `EC_SIGN_P256_SHA256` key.
@@ -400,3 +408,36 @@ Because the agent is configured with a specific key version, creating a new key 
 1. Re-sign any static steps configured in the Pipeline Settings page using the new key version, as described in [Step 3](#gcp-kms-managed-key-setup-step-3-sign-all-steps).
 
 Each agent trusts only the public key of the key version it is configured with. Until every agent has been updated, jobs signed with one key version are rejected by agents configured with the other. To avoid failed jobs, rotate keys during a maintenance window, or temporarily set `verification-failure-behavior=warn` on verifying agents while the rollout completes.
+
+## Moving off weakened keys
+
+In December 2026, the NSA published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) that tells organizations to speed up their move to post-quantum cryptography. The advisory flags elliptic curves other than P-384 and P-521, and EdDSA, and sets a minimum RSA key size of 3072 bits. A [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) from the NSA and CISA says that recent advances affecting some cryptography in use don't present an immediate and widespread threat. Neither document names the affected algorithms, but 256-bit elliptic curves may have been weakened. As a precaution, we recommend moving the following pipeline signing keys to `ES512` (P-521) keys, or to `ES384` (P-384) keys in GCP KMS, which doesn't offer P-521:
+
+- **EdDSA keys:** Self-managed `EdDSA` keys, which use the Ed25519 curve.
+- **ES256 keys:** Keys that use the P-256 curve, which are AWS KMS `ECC_NIST_P256` keys and GCP KMS `EC_SIGN_P256_SHA256` keys.
+- **Small RSA keys:** RSA keys smaller than 3072 bits. These include self-managed `PS512` keys generated by agent versions earlier than 4.18.0, and GCP KMS keys that use a 2048-bit RSA algorithm.
+
+`ES384` and `ES512` keys, and RSA keys of 3072 bits or more, aren't flagged by the agent, and you don't need to replace them now.
+
+Re-signing your pipelines with a new key doesn't protect your jobs on its own. A verifying agent accepts a job signed with any key that it trusts. While a weakened key is still in an agent's verification key set, that agent accepts signatures made with that key. A migration is complete once the weakened key is removed from every agent's verification key set and those agents have restarted. To move to a new self-managed key, follow [Rotating signing keys](#self-managed-key-creation-rotating-signing-keys).
+
+### Warnings about weakened keys
+
+From agent version 4.18.0, the agent logs a warning when it starts with a weakened key in its verification key set, when a pipeline is signed with a weakened key, and when you generate an `EdDSA` key with `buildkite-agent tool keygen`. These are warnings only. Jobs that passed verification before still pass, and the agent doesn't reject any keys.
+
+The warning at agent start continues until the weakened key is removed from the agent's verification key set and the agent restarts, even after your pipelines are signed with a new key.
+
+The warning from `buildkite-agent pipeline upload` appears in every job that uploads a pipeline signed with a weakened key. To turn it off while you plan a migration, use the [`--disable-warnings-for weakened-signing-key`](/docs/agent/cli/reference/pipeline#disable-warnings-for) option. This option doesn't turn off the warning at agent start.
+
+### Migrating KMS keys
+
+An agent configured with an AWS KMS or GCP KMS key trusts only that one key to verify jobs, so it can't trust the old and new keys at the same time. To move to a new KMS key:
+
+1. Create a new key. In AWS KMS, use the `ECC_NIST_P521` key spec, which requires agent version 4.15.0 or later. In GCP KMS, use the `EC_SIGN_P384_SHA384` algorithm, which requires agent version 3.136.0 or later.
+1. Grant your agents permissions on the new key, as described in Step 4 of the [AWS KMS](#aws-kms-managed-key-setup-step-4-assign-iam-permissions-to-your-agents) or [GCP KMS](#gcp-kms-managed-key-setup-step-4-assign-iam-permissions-to-your-agents) setup.
+1. Update `signing-aws-kms-key` or `signing-gcp-kms-key` on your signing and verifying agents to the new key, and restart them. For GCP KMS, use the resource name of the new key's version.
+1. Re-sign any static steps configured in the Pipeline Settings page using the new key, as described in Step 3 of the [AWS KMS](#aws-kms-managed-key-setup-step-3-sign-all-steps) or [GCP KMS](#gcp-kms-managed-key-setup-step-3-sign-all-steps) setup.
+
+Until every agent has been updated, jobs signed with one key are rejected by agents configured with the other. To avoid failed jobs, switch keys during a maintenance window, or temporarily set `verification-failure-behavior=warn` on verifying agents while the rollout completes.
+
+If the [Elastic CI Stack for AWS](/docs/agent/self-hosted/aws/elastic-ci-stack) created your old key, create the new key yourself, pass its ID or ARN in the stack's `PipelineSigningKMSKeyId` parameter, and set `PipelineSigningKMSKeySpec` to `none`.
