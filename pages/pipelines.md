@@ -22,4 +22,5 @@ Use Buildkite Pipelines to build, test, and deploy software on [Buildkite-hosted
 
 - [Connect source control](/docs/pipelines/source-control)
 - [Migrate to Buildkite Pipelines](/docs/pipelines/migration)
+- [Speed up builds with Buildkite Cache](/docs/pipelines/configure/cache)
 - [Pipelines topic guide](/docs/llms-pipelines.txt)
