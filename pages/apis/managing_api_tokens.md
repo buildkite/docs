@@ -427,6 +427,8 @@ The **Workload Identities** scopes only appear when you belong to a Buildkite or
   </tbody>
 </table>
 
+The **Test Pools** scope only appears when you belong to a Buildkite organization that has the Test Scheduler API enabled. The Test Scheduler API is in [private preview](/docs/apis/rest-api/test-engine/test-scheduler).
+
 Writing to Test Scheduler pools requires a job OIDC token with the `write_test_pool` scope. API access tokens can't write to pools.
 
 ### Packages
