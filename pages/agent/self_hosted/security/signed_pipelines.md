@@ -423,39 +423,11 @@ Re-signing your pipelines with a new key doesn't protect your jobs on its own. A
 
 ### Warnings about weakened keys
 
-From agent version 4.18.0, the agent logs a warning when it uses a weakened key. These are warnings only. Jobs that passed verification before still pass, and the agent doesn't reject any keys.
+From agent version 4.18.0, the agent logs a warning when it starts with a weakened key in its verification key set, when a pipeline is signed with a weakened key, and when you generate an `EdDSA` key with `buildkite-agent tool keygen`. These are warnings only. Jobs that passed verification before still pass, and the agent doesn't reject any keys.
 
-The agent warns in the following places:
+The warning at agent start continues until the weakened key is removed from the agent's verification key set, even after your pipelines are signed with a new key.
 
-- **Generating a key:** `buildkite-agent tool keygen` warns once when you generate an `EdDSA` key:
-
-    ```text
-    WARN  The new key (EdDSA) uses a 256-bit elliptic curve. Recent advances in cryptanalysis may have weakened these curves, so we recommend ES512 (the default) for new keys.
-    ```
-
-- **Signing pipelines:** `buildkite-agent tool sign` and `buildkite-agent pipeline upload` warn once when they load a weakened signing key, whether it's from a JWKS file or a KMS key. For example, `tool sign` logs:
-
-    ```text
-    WARN  The signing key "my-key-id" (EdDSA) uses a 256-bit elliptic curve. Recent advances in cryptanalysis may have weakened these curves, so we recommend moving to an ES512 (P-521) key.
-    ```
-
-    For `pipeline upload`, this warning appears in the log of every job that uploads a signed pipeline, and ends with a note about how to turn it off:
-
-    ```text
-    WARN  The signing key "my-key-id" (EdDSA) uses a 256-bit elliptic curve. Recent advances in cryptanalysis may have weakened these curves, so we recommend moving to an ES512 (P-521) key. You can disable this warning by passing the `--disable-warnings-for weakened-signing-key` flag
-    ```
-
-    To stop the warning from repeating in your build logs while you plan a migration, pass `--disable-warnings-for weakened-signing-key` to `buildkite-agent pipeline upload`, or set the `BUILDKITE_AGENT_DISABLE_WARNINGS_FOR` environment variable to `weakened-signing-key`. Turning off this warning doesn't affect the warnings from `buildkite-agent start`, which continue to report each weakened key that the agent trusts.
-
-- **Verifying jobs:** `buildkite-agent start` warns once for each weakened key that the agent trusts to verify jobs, whether it's in the verification JWKS file or it's the agent's KMS key:
-
-    ```text
-    WARN  The job verification key "my-key-id" (EdDSA) uses a 256-bit elliptic curve. Recent advances in cryptanalysis may have weakened these curves, so we recommend moving to an ES512 (P-521) key, then removing this one from the agent's keyset once your pipelines are re-signed.
-    ```
-
-For GCP KMS keys, the signing and verification warnings recommend `an ES384 (P-384) key, the strongest elliptic curve GCP KMS offers` instead. For RSA keys smaller than 3072 bits, the warnings say that the key `is an RSA key smaller than 3072 bits, which is below the recommended minimum` instead.
-
-The verification warning continues until the weakened key is removed from the agent's verification key set, even after your pipelines are signed with a new key.
+When `buildkite-agent pipeline upload` signs a pipeline with a weakened key, the warning appears in the log of every job that uploads a signed pipeline. To stop it repeating while you plan a migration, pass `--disable-warnings-for weakened-signing-key` to `buildkite-agent pipeline upload`, or set the `BUILDKITE_AGENT_DISABLE_WARNINGS_FOR` environment variable to `weakened-signing-key`. This doesn't turn off the warning at agent start.
 
 ### Migrate self-managed keys
 
