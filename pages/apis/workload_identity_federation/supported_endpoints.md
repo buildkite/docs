@@ -4,13 +4,7 @@ A workload identity's `bkwi_` token works with a defined subset of the [Buildkit
 
 ## How scopes and resource access combine
 
-Every REST API request made with a `bkwi_` token passes through two checks—first the endpoint's token scope, and then (for product resources) the workload identity's **Resource access** grants:
-
-<!-- The diagram is rendered from images/docs/apis/workload_identity_federation/supported_endpoints/scopes-and-resource-access.mmd. Edit that Mermaid file and regenerate the PNG instead of editing the PNG directly. -->
-
-<%= image "scopes-and-resource-access.png", width: 1658/2, height: 1216/2, alt: "Flowchart showing a REST API request checked first for the required token scope (returning 403 Forbidden if missing), then branching between organization-wide scopes (allowed across the organization) and resource-scoped endpoints (checked against Resource access, returning 404 Not Found when not granted)", class: "no-decoration" %>
-
-Keep three rules in mind when designing a workload identity's permissions:
+Every REST API request made with a `bkwi_` token passes through two checks—first the endpoint's token scope, and then (for product resources) the workload identity's **Resource access** grants. Keep three rules in mind when designing a workload identity's permissions:
 
 - **Missing scope vs missing grant:** Missing a required scope returns `403 Forbidden`. Having the scope while lacking **Resource access** omits the record from list endpoints and returns `404 Not Found` when fetched directly.
 - **Creating top-level resources requires `All`:** Because a **Selected** grant only lists existing resource UUIDs, creating a new pipeline, cluster, team, test suite, or package registry requires **All** access for that resource type.
