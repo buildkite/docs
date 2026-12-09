@@ -14,7 +14,7 @@ Learn how to [detect flaky tests with Test Engine](/docs/pipelines/configure/tes
 
 ## Quarantining flaky tests
 
-Quarantine prevents unreliable tests from blocking builds. Test Engine can continue collecting data from muted tests, while bktec applies the test state during test execution.
+Quarantine prevents unreliable tests from blocking builds. Test Engine can continue collecting data from muted tests, while bktest applies the test state during test execution.
 
 Learn how to [quarantine flaky tests with Test Engine](/docs/pipelines/configure/tests/flaky-tests#quarantine-flaky-tests).
 

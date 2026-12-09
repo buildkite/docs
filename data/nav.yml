@@ -28,7 +28,7 @@
           path: "pipelines/starting-a-new-build"
         - name: "Getting started with coding agents"
           path: "pipelines/getting-started-with-coding-agents"
-        - name: "Speed up builds with bktec"
+        - name: "Speed up builds with bktest"
           path: "pipelines/speed-up-builds-with-bktec"
         - name: "Reduce flaky tests"
           path: "pipelines/reduce-flaky-tests"
@@ -656,7 +656,7 @@
               path: "pipelines/configure/tests/workflows/monitors"
             - name: "Actions"
               path: "pipelines/configure/tests/workflows/actions"
-        - name: "Test Engine Client (bktec)"
+        - name: "Test Engine Client (bktest)"
           children:
             - name: "Installing and using the client"
               path: "pipelines/configure/tests/bktec/installing-and-using-the-client"

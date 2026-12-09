@@ -20,7 +20,7 @@ If [test state](/docs/pipelines/configure/tests/test-suites/test-state-and-quara
 
 Prefer **muted** over **skipped**. Muted tests continue running without affecting the build result, so Test Engine can collect execution data and detect when they become reliable. Use **skipped** only when the test must not run. Skipped tests do not produce the execution data that Test Engine needs to detect recovery.
 
-Use [bktec](/docs/pipelines/speed-up-builds-with-bktec#increase-build-reliability-with-test-states) to apply test states during test execution. Depending on the state, bktec prevents a quarantined test failure from failing the build or excludes the test from the run. Support for muting and skipping varies by test framework. Check the [supported runners and features](https://github.com/buildkite/test-engine-client#supported-runners-and-features) table for your framework's current support.
+Use [bktest](/docs/pipelines/speed-up-builds-with-bktec#increase-build-reliability-with-test-states) to apply test states during test execution. Depending on the state, bktest prevents a quarantined test failure from failing the build or excludes the test from the run. Support for muting and skipping varies by test framework. Check the [CLI runner features](https://github.com/buildkite/bktest#cli-runner-features) table for your framework's current support.
 
 ## Notify the responsible team
 

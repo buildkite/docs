@@ -67,6 +67,8 @@ Bitbucket
 Bitrise
 bktec
 bktec's
+bktest
+bktest's
 bktx
 blobless
 boolean

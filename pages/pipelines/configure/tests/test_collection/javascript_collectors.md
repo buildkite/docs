@@ -15,20 +15,22 @@ You can also upload test results by importing [JSON](/docs/pipelines/configure/t
 
 ## Tests Buildkite plugin example for Jest
 
-The following step uses the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) to run a Jest suite through [bktec](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client). The plugin downloads bktec, requests an OIDC token, ensures the test suite exists, and exports the environment variables that bktec expects, so the step's command only needs to invoke `bktec run`:
+The following step runs a Jest suite using the Test Engine Client. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the client, so use `bktest run` as the step command:
 
 ```yaml
 steps:
   - label: "Jest"
-    command: bktec run
+    command: bktest run
     plugins:
-      - tests#v1.0.0:
+      - tests#v1.3.0:
           test-runner: jest
           result-path: jest-results.json
     parallelism: 4
 ```
 
-See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options, running tests inside Docker, and dynamic parallelism with `bktec plan`.
+<%= render_markdown partial: 'pipelines/configure/tests/test_collection/tests_plugin_bktec_on_path' %>
+
+See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options, running tests inside Docker, and dynamic parallelism with `bktest plan`.
 
 ## Add the test collector package
 
@@ -434,7 +436,7 @@ OpenTelemetry collection requires `buildkite-test-collector` 1.15.0 or later and
 
 Retries share one execution per test, with each attempt's phases and child spans underneath. Browser mode, VM pools (`vmThreads` and `vmForks`), and Vitest 3 send test spans only. Use `threads` or `forks` to collect child spans. A custom SDK or missing native tracing configuration also limits collection to test spans. Vitest 1 and 2 do not upload results in OpenTelemetry mode. Configuration or upload failures do not fall back to JSON uploads. To return to JSON reporting, disable `otelEnabled`.
 
-See the [collector's OpenTelemetry guide](https://github.com/buildkite/bktest/blob/main/test-collector-javascript/docs/opentelemetry.md#vitest) for more details, including configuration for bktec.
+See the [collector's OpenTelemetry guide](https://github.com/buildkite/bktest/blob/main/test-collector-javascript/docs/opentelemetry.md#vitest) for more details, including configuration for bktest.
 
 ## Save the changes
 

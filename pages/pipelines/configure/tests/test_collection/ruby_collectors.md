@@ -8,20 +8,22 @@ You can also upload test results by importing [JSON](/docs/pipelines/configure/t
 
 ## Tests Buildkite plugin example for RSpec
 
-The following step uses the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) to run an RSpec suite through [bktec](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client). The plugin downloads bktec, requests an OIDC token, ensures the test suite exists, and exports the environment variables that bktec expects, so the step's command only needs to invoke `bktec run`:
+The following step runs an RSpec suite using the Test Engine Client. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the client, so use `bktest run` as the step command:
 
 ```yaml
 steps:
   - label: "RSpec"
-    command: bktec run
+    command: bktest run
     plugins:
-      - tests#v1.0.0:
+      - tests#v1.3.0:
           test-runner: rspec
           result-path: tmp/rspec-result.json
     parallelism: 2
 ```
 
-See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options and dynamic parallelism with `bktec plan`.
+<%= render_markdown partial: 'pipelines/configure/tests/test_collection/tests_plugin_bktec_on_path' %>
+
+See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options and dynamic parallelism with `bktest plan`.
 
 ## RSpec collector
 
@@ -140,7 +142,7 @@ The Ruby collector can send RSpec results to Buildkite Test Engine as [OpenTelem
 
 The collector exports to `https://tests-otlp.buildkite.com/v1/traces` and detects run metadata from your CI environment. On Buildkite Pipelines, it uses `BUILDKITE_BUILD_ID` as the run key. Outside CI, it generates a run key; set `BUILDKITE_ANALYTICS_KEY` to share a run across multiple processes. The collector manages the endpoint and authorization headers itself, so you do not need to set `OTEL_EXPORTER_OTLP_*` variables. Those variables do not redirect the collector's exports.
 
-When OpenTelemetry setup succeeds, spans replace the collector's JSON uploads. No JSON artifact is written, even if `artifact_path` is configured. Do not also upload the same executions using bktec or another upload method. If setup fails, for example because the optional gems are missing, the collector warns and falls back to JSON using `BUILDKITE_ANALYTICS_TOKEN`. Export failures after setup do not trigger a JSON fallback, so check warnings about rejected or dropped spans.
+When OpenTelemetry setup succeeds, spans replace the collector's JSON uploads. No JSON artifact is written, even if `artifact_path` is configured. Do not also upload the same executions using bktest or another upload method. If setup fails, for example because the optional gems are missing, the collector warns and falls back to JSON using `BUILDKITE_ANALYTICS_TOKEN`. Export failures after setup do not trigger a JSON fallback, so check warnings about rejected or dropped spans.
 
 ### Add instrumentation
 

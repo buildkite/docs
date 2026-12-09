@@ -12,19 +12,21 @@ You can also upload test results by importing [JSON](/docs/pipelines/configure/t
 
 ## Tests Buildkite plugin example for pytest
 
-The following step uses the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) to run a pytest suite through [bktec](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client). The plugin downloads bktec, requests an OIDC token, ensures the test suite exists, and exports the environment variables that bktec expects, so the step's command only needs to invoke `bktec run`:
+The following step runs a pytest suite using the Test Engine Client. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the client, so use `bktest run` as the step command:
 
 ```yaml
 steps:
   - label: "pytest"
-    command: bktec run
+    command: bktest run
     plugins:
-      - tests#v1.0.0:
+      - tests#v1.3.0:
           test-runner: pytest
     parallelism: 4
 ```
 
-See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options and dynamic parallelism with `bktec plan`.
+<%= render_markdown partial: 'pipelines/configure/tests/test_collection/tests_plugin_bktec_on_path' %>
+
+See the [Tests Buildkite plugin page](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) for the full plugin reference, including all supported options and dynamic parallelism with `bktest plan`.
 
 ## pytest collector
 
@@ -101,7 +103,7 @@ Use Python 3.10 or later, pytest 7 or later, and `buildkite-test-collector` vers
 
 1. Open the new run in your Buildkite Test Engine suite. For upload problems, check the collector's warnings and the suite's [**Uploads** page](/docs/pipelines/configure/tests/test-suites/upload-health).
 
-OpenTelemetry spans replace JSON uploads. Do not also upload the same executions using bktec or another upload method.
+OpenTelemetry spans replace JSON uploads. Do not also upload the same executions using bktest or another upload method.
 
 See the [collector's OpenTelemetry guide](https://github.com/buildkite/bktest/blob/main/test-collector-python/docs/opentelemetry.md) for child span instrumentation, configuration options, and troubleshooting.
 

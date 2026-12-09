@@ -17,14 +17,14 @@ For a project that is already configured to use test collection, first set an OI
   scopes:
     - "read_suites"
     - "write_uploads"
-    - "read_test_plan"  # Optional: only required when using the bktec CLI tool
-    - "write_test_plan" # Optional: only required when using the bktec CLI tool
+    - "read_test_plan"  # Optional: only required when using the bktest CLI tool
+    - "write_test_plan" # Optional: only required when using the bktest CLI tool
 ```
 
 Add a script to generate and export an OIDC token to `BUILDKITE_ANALYTICS_TOKEN` before each run.
 
 > 📘
-> If you use `bktec`, you can skip the following steps. `bktec` [generates OIDC tokens](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#using-bktec-configure-environment-variables) automatically.
+> If you use `bktest`, you can skip the following steps. `bktest` [generates OIDC tokens](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#using-bktest-configure-environment-variables) automatically.
 
 ```bash
 SUITE_URL="https://buildkite.com/organizations/my-org/analytics/suites/my-project-test-suite"

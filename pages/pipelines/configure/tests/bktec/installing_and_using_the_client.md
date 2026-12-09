@@ -1,13 +1,28 @@
 # Installing and using the client
 
-This page provides instructions on how to install the Test Engine Client ([bktec](https://github.com/buildkite/test-engine-client)) using [installers](#installation) provided by Buildkite, as well as [configure and use bktec](#using-bktec).
+For new installs and scripts, use the Test Engine Client ([`bktest`](https://github.com/buildkite/bktest#installation)). The `bktest` command was introduced in v3.6.0. Existing `bktec` commands and pinned installations still work.
 
 ## Installation
 
-bktec is supported on both Linux ([Debian](#installation-debian) and [Red Hat](#installation-red-hat)) and [macOS](#installation-macos), as well as in [Docker](#installation-docker), for 64-bit ARM and AMD architectures. You can install the client using the following installers.
-If you need to install this tool on a system without an installer listed below, you'll need to perform a manual installation using one of the binaries from [Test Engine Client's releases page](https://github.com/buildkite/test-engine-client/releases/latest). Once you have the binary, make it executable in your pipeline.
+### GitHub downloads
+
+For direct downloads, choose a specific CLI release tag, such as [v3.6.0](https://github.com/buildkite/bktest/releases/tag/v3.6.0). The repository also publishes test collectors, so its GitHub **Latest** release may not be a CLI release. CLI binaries are available for Linux, macOS, and Windows on AMD64 and ARM64.
+
+To migrate a GitHub download script, change both the repository and the asset prefix. For Linux AMD64 at v3.6.0, switch from [`bktec_3.6.0_linux_amd64`](https://github.com/buildkite/test-engine-client/releases/download/v3.6.0/bktec_3.6.0_linux_amd64) to [`bktest_3.6.0_linux_amd64`](https://github.com/buildkite/bktest/releases/download/v3.6.0/bktest_3.6.0_linux_amd64). Download [`bktest_3.6.0_checksums.txt`](https://github.com/buildkite/bktest/releases/download/v3.6.0/bktest_3.6.0_checksums.txt) from that same release and verify the SHA-256 entry for the exact filename before running or renaming the binary. Follow the [installation guide](https://github.com/buildkite/bktest#installation) for verification commands, Windows instructions, and the retained [legacy download routes](https://github.com/buildkite/bktest#existing-install-routes).
+
+### Go
+
+With Go 1.27.3 or later, install the `bktest` executable from the `github.com/buildkite/bktest/v3` module:
+
+```shell
+go install github.com/buildkite/bktest/v3/cmd/bktest@v3.6.0
+```
+
+Ensure `GOBIN` (or `$(go env GOPATH)/bin` if `GOBIN` is unset) is on your `PATH`. If your pipeline already uses `go install github.com/buildkite/test-engine-client/v3` with a version pin, keep its existing rename or wrapper: that path still installs an executable named `test-engine-client`.
 
 ### Debian
+
+The Debian registry and package name remain unchanged. Starting with v3.6.0, the `bktec` package installs both commands.
 
 1. Ensure you have curl and gpg installed first:
 
@@ -35,6 +50,8 @@ If you need to install this tool on a system without an installer listed below, 
 
 ### Red Hat
 
+The RPM registry and package name remain unchanged. Starting with v3.6.0, the `bktec` package installs both commands.
+
 1. Configure the registry:
 
     ```shell
@@ -49,80 +66,90 @@ If you need to install this tool on a system without an installer listed below, 
 
 ### macOS
 
-The Test Engine Client can be installed using [Homebrew](https://brew.sh) with [Buildkite tap formulae](https://github.com/buildkite/homebrew-buildkite). To install, run:
+For a new [Homebrew](https://brew.sh) installation, use the `bktest` alias in the [official Buildkite tap](https://github.com/buildkite/homebrew-buildkite):
 
 ```shell
-brew tap buildkite/buildkite && brew install buildkite/buildkite/bktec
+brew tap buildkite/buildkite
+brew trust --formula buildkite/buildkite/bktec
+brew install buildkite/buildkite/bktest
 ```
+
+The alias uses the existing `bktec` formula. It installs both commands and does not create a separate Homebrew update channel. If you already installed `bktec` through this tap, you don't need to reinstall it under the new name.
 
 ### Docker
 
-You can run the Test Engine Client inside a Docker container using the official image in [Docker Hub](https://hub.docker.com/r/buildkite/test-engine-client/tags).
+The official [Docker Hub image](https://hub.docker.com/r/buildkite/test-engine-client/tags) still uses the `buildkite/test-engine-client` repository. The v3.6.0 image includes both commands and keeps `bktec` as the entrypoint.
 
-To run the client using Docker:
+To run a pinned version of the client using Docker:
 
 ```shell
-docker run buildkite/test-engine-client
+docker run --rm buildkite/test-engine-client:v3.6.0 --version
 ```
 
-Or, to add the Test Engine Client binary to your Docker image, include the following in your Dockerfile:
+Or, to add the `bktest` executable to your Docker image, include the following in your Dockerfile:
 
 ```dockerfile
-COPY --from=buildkite/test-engine-client /usr/local/bin/bktec /usr/local/bin/bktec
+COPY --from=buildkite/test-engine-client:v3.6.0 /usr/local/bin/bktest /usr/local/bin/bktest
 ```
 
 ### Buildkite plugin
 
-The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs bktec automatically by default. Manual installation of bktec is not required when using the plugin.
+The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the Test Engine Client automatically. From plugin v1.3.0, a plugin-managed install puts both `bktest` and `bktec` on the `PATH`, so existing pipelines can keep calling `bktec`. Plugin v1.2.0 and earlier install only `bktec`. When you don't set `client-version`, the plugin looks up the latest version in the [legacy GitHub release channel](https://github.com/buildkite/test-engine-client/releases/latest).
 
-Before downloading, the plugin checks whether bktec is already available on the `PATH`. If bktec is already installed and no specific `client-version`, `client-os`, or `client-arch` is configured, the plugin uses the existing binary and skips the download.
+If `bktec` is already on the `PATH` and no `client-version`, `client-os`, or `client-arch` is configured, the plugin uses that binary instead of downloading one, and doesn't add `bktest`. In this case, keep calling `bktec`, or set `client-version` to make the plugin install both commands.
 
-Set `install-client: false` in the plugin configuration to skip automatic installation and manage bktec yourself:
+To manage the installation yourself, set `install-client: false` and make sure the command that the step calls is on the `PATH`:
 
 ```yaml
 steps:
   - label: "RSpec"
-    command: bktec run
+    command: bktest run
     plugins:
-      - tests#v1.0.0:
+      - tests#v1.3.0:
           test-runner: rspec
           install-client: false
 ```
 {: codeblock-file="pipeline.yml"}
 
-Skipping automatic installation is useful when bktec is pre-installed in your build environment, such as through a shared Docker image or a package manager on your agent.
+<a id="using-bktec"></a>
 
-## Using bktec
+## Using bktest
 
-Buildkite maintains its open source Test Engine Client ([bktec](https://github.com/buildkite/test-engine-client)) tool. For the current list of test frameworks bktec supports, see the [supported runners and features](https://github.com/buildkite/test-engine-client#supported-runners-and-features) table in the bktec README.
+For the current list of test frameworks bktest supports, see the [CLI runner features](https://github.com/buildkite/bktest#cli-runner-features) table.
 
 If your testing framework is not supported, get in touch through support@buildkite.com or submit a pull request.
 
-Once you have [installed the bktec binary](#installation) and it is executable in your pipeline, you'll need to [configure some additional environment variables](#using-bktec-configure-environment-variables) for bktec to function. You can then [update your pipeline step](#using-bktec-update-the-pipeline-step) to call `bktec run` instead of calling RSpec to run your tests.
+Once you have [installed the bktest binary](#installation) and it is executable in your pipeline, you'll need to [configure some additional environment variables](#using-bktest-configure-environment-variables) for bktest to function. You can then [update your pipeline step](#using-bktest-update-the-pipeline-step) to call `bktest run` instead of calling RSpec to run your tests.
+
+<a id="using-bktec-configure-result-uploads"></a>
 
 ### Configure result uploads
 
-A [language-specific test collector](/docs/pipelines/configure/tests/test-collection) is not required to use bktec. Configure one of these methods to upload results from each test run:
+A [language-specific test collector](/docs/pipelines/configure/tests/test-collection) is not required to use bktest. Configure one of these methods to upload results from each test run:
 
-- **Built-in bktec upload:** With bktec version 2.7.0 or later, set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `true`. Do not configure a language-specific collector to upload the same results.
-- **Language-specific collector:** Install and configure the collector, then set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `false`. The collector uploads the results while bktec continues to run and split the tests.
+- **Built-in CLI upload:** With Test Engine Client v2.7.0 or later, set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `true`. Do not configure a language-specific collector to upload the same results.
+- **Language-specific collector:** Install and configure the collector, then set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `false`. The collector uploads the results while bktest continues to run and split the tests.
 
 Built-in uploads require either a suite token in `BUILDKITE_ANALYTICS_TOKEN` or an [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) that grants the `write_uploads` scope.
 
 > 🚧 Avoid duplicate test executions
-> Do not activate both result upload methods for the same test run. If bktec and a language-specific collector both upload the results, Test Engine records duplicate test executions.
+> Do not activate both result upload methods for the same test run. If bktest and a language-specific collector both upload the results, Test Engine records duplicate test executions.
 
-When you invoke bktec directly, built-in uploads are disabled by default. If you configure bktec using the Tests Buildkite plugin, built-in uploads are enabled by default. Set `upload-results: false` when a language-specific collector uploads the results.
+When you invoke the client directly, built-in uploads are disabled by default. The Tests Buildkite plugin enables built-in uploads by default. Set `upload-results: false` when a language-specific collector uploads the results.
+
+<a id="using-bktec-selector-based-test-splitting"></a>
 
 ### Selector-based test splitting
 
-bktec v3 uses [selector-based test splitting](https://github.com/buildkite/test-engine-client#selector-based-test-splitting) by default for every supported test runner. A selector identifies a unit of work that a test runner can execute. Buildkite Test Engine matches each selector to historical test executions and uses their durations to balance work across parallel jobs. The Test Engine Client documentation explains how bktec discovers the selector for each runner.
+Test Engine Client v3 uses [selector-based test splitting](https://github.com/buildkite/bktest#selector-based-test-splitting) by default for every supported test runner. A selector identifies a unit of work that a test runner can execute. Buildkite Test Engine matches each selector to historical test executions and uses their durations to balance work across parallel jobs. The Test Engine Client documentation explains how bktest discovers the selector for each runner.
 
-bktec v2 continues to use file-based test splitting. Before upgrading, see [Migrating from bktec v2 to v3](https://github.com/buildkite/test-engine-client/blob/main/docs/migrating-to-v3.md) for collector version recommendations, location-prefix implications, Go and custom runner requirements, and behavior when selector history is unavailable.
+bktec v2 continues to use file-based test splitting. Before upgrading, see [Migrating from bktec v2 to v3](https://github.com/buildkite/bktest/blob/main/docs/migrating-to-v3.md) for collector version recommendations, location-prefix implications, Go and custom runner requirements, and behavior when selector history is unavailable.
+
+<a id="using-bktec-configure-environment-variables"></a>
 
 ### Configure environment variables
 
-bktec uses a number of [predefined](#predefined-environment-variables) and [mandatory](#mandatory-environment-variables) environment variables, as well as several optional ones for either [RSpec](#optional-rspec-environment-variables) or [Jest](#optional-jest-environment-variables).
+bktest uses a number of [predefined](#predefined-environment-variables) and [mandatory](#mandatory-environment-variables) environment variables, as well as several optional ones for either [RSpec](#optional-rspec-environment-variables) or [Jest](#optional-jest-environment-variables).
 
 <h4 id="predefined-environment-variables">Predefined environment variables</h4>
 
@@ -176,7 +203,7 @@ The following mandatory environment variables must be set.
 
 <h4 id="result-upload-environment-variables">Result upload environment variables</h4>
 
-The following optional environment variable controls whether `bktec` uploads test results.
+The following optional environment variable controls whether `bktest` uploads test results.
 
 <table class="Docs__attribute__table">
   <tbody>
@@ -201,7 +228,7 @@ The following optional environment variable controls whether `bktec` uploads tes
 
 <h4 id="optional-environment-variables">Authentication environment variables</h4>
 
-The following optional environment variables control authentication for `bktec` and test collection in the configured runner.
+The following optional environment variables control authentication for `bktest` and test collection in the configured runner.
 
 <table class="Docs__attribute__table">
   <tbody>
@@ -230,7 +257,7 @@ The following optional environment variables control authentication for `bktec` 
 
 <h4 id="optional-rspec-environment-variables">Optional RSpec environment variables</h4>
 
-The following optional RSpec environment variables can also be used to configure bktec's behavior.
+The following optional RSpec environment variables can also be used to configure bktest's behavior.
 
 <table class="Docs__attribute__table">
   <tbody>
@@ -263,7 +290,7 @@ The following optional RSpec environment variables can also be used to configure
 
 <h4 id="optional-jest-environment-variables">Optional Jest environment variables</h4>
 
-The following optional Jest environment variables can also be used to configure bktec's behavior.
+The following optional Jest environment variables can also be used to configure bktest's behavior.
 
 <table class="Docs__attribute__table">
   <tbody>
@@ -294,16 +321,18 @@ The following optional Jest environment variables can also be used to configure 
   </tbody>
 </table>
 
+<a id="using-bktec-promise-failure"></a>
+
 ### Promise failure
 
-To let `bktec` declare that a Buildkite Pipelines job is expected to fail before the job exits, set `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`.
+To let `bktest` declare that a Buildkite Pipelines job is expected to fail before the job exits, set `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`.
 
-When this option is enabled, `bktec` calls [`buildkite-agent job promise-failure`](/docs/agent/cli/reference/job#promising-job-failure) after retries are exhausted and hard test failures remain. Muted test failures do not cause `bktec` to promise failure.
+When this option is enabled, `bktest` calls [`buildkite-agent job promise-failure`](/docs/agent/cli/reference/job#promising-job-failure) after retries are exhausted and hard test failures remain. Muted test failures do not cause `bktest` to promise failure.
 
 ```yaml
 steps:
   - label: "RSpec"
-    command: bktec run
+    command: bktest run
     parallelism: 10
     env:
       BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN: YOUR_API_TOKEN
@@ -316,14 +345,16 @@ steps:
 
 This helps Buildkite Pipelines move the build to `failing` earlier while the test job continues uploading logs and results. Learn more in [Promise job failure](/docs/pipelines/configure/promise-job-failure).
 
+<a id="using-bktec-update-the-pipeline-step"></a>
+
 ### Update the pipeline step
 
-With the environment variables configured, you can now update your pipeline step to run bktec instead of running RSpec or Jest directly. The following example pipeline step partitions an RSpec test suite across 10 jobs and uses the built-in `bktec` upload:
+With the environment variables configured, you can now update your pipeline step to run bktest instead of running RSpec or Jest directly. The following example pipeline step partitions an RSpec test suite across 10 jobs and uses the built-in `bktest` upload:
 
 ```yaml
 steps:
   - label: "RSpec"
-    command: bktec run
+    command: bktest run
     parallelism: 10
     env:
       BUILDKITE_TEST_ENGINE_RESULT_PATH: tmp/rspec-result.json
@@ -335,13 +366,13 @@ steps:
 
 ## API rate limits
 
-There is a limit on the number of API requests that bktec can make to the server. This limit is 10,000 requests per minute per Buildkite organization. When this limit is reached, bktec will pause and wait until the next minute is reached before retrying the request. This rate limit is independent of the [REST API rate limits](/docs/apis/rest-api/limits), and only applies to the Test Engine Client's interactions with the Test Splitting API.
+There is a limit on the number of API requests that bktest can make to the server. This limit is 10,000 requests per minute per Buildkite organization. When this limit is reached, bktest will pause and wait until the next minute is reached before retrying the request. This rate limit is independent of the [REST API rate limits](/docs/apis/rest-api/limits), and only applies to the Test Engine Client's interactions with the Test Splitting API.
 
 ## Dynamic parallelism
 
-Usually the `parallelism` value is hard coded in the bktec pipeline step. However, from version 2.0.0, it is possible to run bktec with a dynamic `parallelism` value based on a target time for the test run. A common use case for this is test selection, where feature branch builds only run a subset of tests relevant to the changes being made.
+Usually the `parallelism` value is hard coded in the pipeline step. Test Engine Client v2.0.0 or later can choose a dynamic `parallelism` value based on a target time for the test run. A common use case for this is test selection, where feature branch builds only run a subset of tests relevant to the changes being made.
 
-Dynamic parallelism is supported using the `bktec plan` command. When used with the `--max-parallelism` and `--target-time` flags (see list of [bktec plan flags](#dynamic-parallelism-bktec-plan-flags) for more information), bktec generates a test plan and estimates the `parallelism` required to achieve the specified target build time. bktec then [uploads a dynamic pipeline](/docs/agent/cli/reference/pipeline) using the specified pipeline template.
+Dynamic parallelism is supported using the `bktest plan` command. When used with the `--max-parallelism` and `--target-time` flags (see list of [bktest plan flags](#dynamic-parallelism-bktest-plan-flags) for more information), bktest generates a test plan and estimates the `parallelism` required to achieve the specified target build time. bktest then [uploads a dynamic pipeline](/docs/agent/cli/reference/pipeline) using the specified pipeline template.
 
 In the following example, the `test-selection.sh` script is assumed to generate a list of test files, one per line, relevant to the changes in a feature branch.
 
@@ -354,26 +385,28 @@ steps:
 
   - name: "Dynamic pipeline"
     key: "dynamic-pipeline"
-    command: bktec plan --max-parallelism 10 --target-time 2m --files selected-files.txt --pipeline-upload .buildkite/dynamic-pipeline-template.yml
+    command: bktest plan --max-parallelism 10 --target-time 2m --files selected-files.txt --pipeline-upload .buildkite/dynamic-pipeline-template.yml
 ```
 {: codeblock-file="pipeline.yml"}
 
-In this example pipeline, bktec uploads a dynamic pipeline using `.buildkite/dynamic-pipeline-template.yml` by invoking `buildkite agent pipeline upload`. Learn more about the [bktec plan additional environment variables](#dynamic-parallelism-bktec-plan-additional-environment-variables) generated during pipeline uploads.
+In this example pipeline, bktest uploads a dynamic pipeline using `.buildkite/dynamic-pipeline-template.yml` by invoking `buildkite agent pipeline upload`. Learn more about the [bktest plan additional environment variables](#dynamic-parallelism-bktest-plan-additional-environment-variables) generated during pipeline uploads.
 
 These variables can be used in the template file provided to the `--pipeline-upload` flag, where you can use [environment variable substitution](/docs/agent/cli/reference/pipeline#environment-variable-substitution) to obtain their values.
 
 ```
 steps:
-- command: "bktec run --plan-identifier ${BUILDKITE_TEST_ENGINE_PLAN_IDENTIFIER}"
-  name: "bktec run"
+- command: "bktest run --plan-identifier ${BUILDKITE_TEST_ENGINE_PLAN_IDENTIFIER}"
+  name: "bktest run"
   depends_on: "dynamic-pipeline"
   parallelism: ${BUILDKITE_TEST_ENGINE_PARALLELISM}
 ```
 {: codeblock-file=".buildkite/dynamic-pipeline-template.yml"}
 
-### bktec plan flags
+<a id="dynamic-parallelism-bktec-plan-flags"></a>
 
-The `bktec plan` command supports the following flags, which control the behavior of the dynamic parallelism test plan. Each flag's value alternatively can be supplied using an environment variable.
+### bktest plan flags
+
+The `bktest plan` command supports the following flags, which control the behavior of the dynamic parallelism test plan. Each flag's value alternatively can be supplied using an environment variable.
 
 <table class="responsive-table">
   <tbody>
@@ -408,15 +441,17 @@ The `bktec plan` command supports the following flags, which control the behavio
   </tbody>
 </table>
 
-### bktec plan additional environment variables
+<a id="dynamic-parallelism-bktec-plan-additional-environment-variables"></a>
 
-The `bktec plan` command generates the following additional environment variables when uploading the pipeline.
+### bktest plan additional environment variables
+
+The `bktest plan` command generates the following additional environment variables when uploading the pipeline.
 
 <table class="responsive-table">
   <tbody>
     <tr>
       <td><code>BUILDKITE_TEST_ENGINE_PLAN_IDENTIFIER</code></td>
-      <td>The identifier of the test plan generated by <code>bktec plan</code>.</td>
+      <td>The identifier of the test plan generated by <code>bktest plan</code>.</td>
     </tr>
     <tr>
       <td><code>BUILDKITE_TEST_ENGINE_PARALLELISM</code></td>
@@ -483,4 +518,4 @@ For runner setup and the full set of options, see the [bktec pool run guide](htt
 
 ## Manual test selection
 
-To run only a list of tests that you choose, instead of the full suite, use manual test selection. bktec passes the list to Test Engine, which splits only the selected tests across your parallel jobs. Learn more in [Manual test selection](/docs/pipelines/configure/tests/bktec/manual-test-selection).
+To run only a list of tests that you choose, instead of the full suite, use manual test selection. bktest passes the list to Test Engine, which splits only the selected tests across your parallel jobs. Learn more in [Manual test selection](/docs/pipelines/configure/tests/bktec/manual-test-selection).

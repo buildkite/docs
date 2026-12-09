@@ -36,12 +36,14 @@ You cannot promise success. Exit status `0` is not valid for a promised failure.
 
 ## Use Buildkite Test Engine Client
 
-If you use [Buildkite Test Engine Client](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client) v2.9.0 or later, turn on promised failures by setting `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`:
+To turn on promised failures in [Buildkite Test Engine Client](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client) v2.9.0 or later, set `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`.
+
+The examples on this page use `bktest run` (v3.6.0 or later). If your installation provides only `bktec`, use `bktec run` instead.
 
 ```yaml
 steps:
   - label: "RSpec"
-    command: bktec run
+    command: bktest run
     parallelism: 10
     env:
       BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN: YOUR_API_TOKEN
@@ -74,7 +76,7 @@ A promised failure works with [`cancel_on_build_failing`](/docs/pipelines/config
 ```yaml
 steps:
   - label: "Tests"
-    command: bktec run
+    command: bktest run
     parallelism: 10
     env:
       BUILDKITE_TEST_ENGINE_PROMISE_FAILURE: "true"

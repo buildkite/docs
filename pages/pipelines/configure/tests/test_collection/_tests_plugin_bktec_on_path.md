@@ -1,0 +1,1 @@
+If `bktec` is already on the agent's `PATH`, the plugin uses that binary and doesn't add `bktest`, so a step that calls `bktest` fails. In that case, call `bktec` instead, or [set `client-version`](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#installation-buildkite-plugin) so that the plugin installs both commands.

@@ -343,11 +343,13 @@ A test collector is a dedicated open source library (developed by Buildkite) tha
 
 Buildkite offers [a number of test collectors](/docs/pipelines/configure/tests/test-collection) for a range of languages and their test runners.
 
-## Test Engine Client (bktec)
+<a id="test-engine-client-bktec"></a>
 
-The Test Engine Client (`bktec`) is a command-line tool that splits a [test suite](#test-suite) across parallel [jobs](#job) using historical timing data so that each job runs a similar share of the total test time. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
+## Test Engine Client (bktest)
 
-To learn more, see [Speed up builds with bktec](/docs/pipelines/speed-up-builds-with-bktec).
+The Test Engine Client (`bktest`, also available as `bktec` for compatibility) is a command-line tool that splits a [test suite](#test-suite) across parallel [jobs](#job) using historical timing data so that each job runs a similar share of the total test time. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
+
+To learn more, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktec).
 
 ## Test runner
 

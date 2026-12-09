@@ -63,6 +63,7 @@ exceptions:
   - Bitbucket
   - Bitbucket Server
   - bktec
+  - bktest
   - BUILD_AND_READ
   - Buildah
   - buildevents

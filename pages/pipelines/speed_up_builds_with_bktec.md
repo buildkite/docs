@@ -1,16 +1,16 @@
 # Speed up builds with the Test Engine Client
 
-The Buildkite Test Engine Client ([bktec](https://github.com/buildkite/test-engine-client)) is a powerful tool that leverages your Test Engine [test suite](/docs/pipelines/configure/tests/test-suites) data to make your Buildkite pipelines run faster and be more reliable.
+The Buildkite Test Engine Client ([bktest](https://github.com/buildkite/bktest)) uses your Test Engine [test suite](/docs/pipelines/configure/tests/test-suites) data to make your Buildkite pipelines run faster and be more reliable.
 
 ## Faster build times with test splitting
 
-Intelligently partition your pipeline with bktec to substantially reduce build times on your critical path to delivery. bktec splits tests automatically based on your historical timing data, and maintains peak speed through continuous optimization and automated re-balancing.
+Intelligently partition your pipeline with bktest to substantially reduce build times on your critical path to delivery. bktest splits tests automatically based on your historical timing data, and maintains peak speed through continuous optimization and automated re-balancing.
 
 The following image from Test Engine's test splitting setup page illustrates how this feature works.
 
 <%= image "setup-page-summary.png", alt: "The test splitting setup page in Test Engine" %>
 
-In this example, _without_ bktec, the test suite build time would take as long as it takes for the slowest combination of tests to run on a single partition (Buildkite job), which is 10 minutes.
+In this example, _without_ bktest, the test suite build time would take as long as it takes for the slowest combination of tests to run on a single partition (Buildkite job), which is 10 minutes.
 
 Since the sum of all test executions across all agents is 16 minutes, _with_ test splitting implemented, all four partitions would take approximately 4 minutes to run, such that the overall test suite build time would be approximately 4 minutes, or a 6-minute reduction.
 
@@ -29,7 +29,7 @@ The **Show Retries** checkbox, checked by default, controls whether retry execut
 
 ## Increase build reliability with test states
 
-bktec uses [test state](/docs/pipelines/glossary#test-state) data from your test suite to _mute_ or _skip_ problematic tests, which [quarantines](/docs/pipelines/glossary#quarantine) them, so that [flaky tests](/docs/pipelines/glossary#flaky-test) don't affect the result of your build. Quarantining reduces build times by ensuring passing builds, first time, without having to retry jobs with failing tests.
+bktest uses [test state](/docs/pipelines/glossary#test-state) data from your test suite to _mute_ or _skip_ problematic tests, which [quarantines](/docs/pipelines/glossary#quarantine) them, so that [flaky tests](/docs/pipelines/glossary#flaky-test) don't affect the result of your build. Quarantining reduces build times by ensuring passing builds, first time, without having to retry jobs with failing tests.
 
 A test marked _skip_ within a test suite won't be executed as part of its test run.
 
@@ -39,6 +39,6 @@ Buildkite recommends muting tests rather than skipping them, as a muted test wil
 
 ## Learn more
 
-bktec and its test splitting feature are available to all customers on the [Free, Pro, and Enterprise](https://buildkite.com/pricing/) plans. Test state management is available to customers on the Pro and Enterprise plans. If you are on a legacy plan, contact sales@buildkite.com to request access to these features.
+bktest and its test splitting feature are available to all customers on the [Free, Pro, and Enterprise](https://buildkite.com/pricing/) plans. Test state management is available to customers on the Pro and Enterprise plans. If you are on a legacy plan, contact sales@buildkite.com to request access to these features.
 
-Learn more about how to [install and use bktec](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client).
+Learn more about how to [install and use bktest](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client).
