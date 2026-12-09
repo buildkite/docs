@@ -266,7 +266,7 @@ You've created a pipeline from a Buildkite Example, written and uploaded your ow
 
 During sign-up, Buildkite Pipelines set up a few defaults:
 
-- A [Buildkite cluster](/docs/pipelines/glossary#cluster) named **Default cluster**—a security feature used to organize queues. See the [Clusters overview](/docs/pipelines/security/clusters).
+- A [Buildkite cluster](/docs/pipelines/glossary#cluster) named **Default cluster**—a security feature used to organize queues. See the [Clusters overview](/docs/pipelines/security/clusters). The cluster also has a cache registry named **Default**, which [Buildkite Cache](/docs/pipelines/configure/cache) uses to track the files your jobs save and restore.
 - Nine [queues](/docs/pipelines/glossary#queue) in it: **linux-small** (default), **linux-medium**, **linux-large**, **macos-medium**, **macos-large**, **macos-14-medium**, **macos-15-medium**, **macos-26-medium**, and **macos-27-medium**. The versioned macOS queues each pin a specific macOS version (Sonoma, Sequoia, Tahoe 26.6, and Golden Gate respectively). GitHub Actions-style `macos-<version>` runner labels map to these queues. For personal accounts, the default queue is a _Buildkite hosted queue_ running _Buildkite hosted agents_. See the [Queues overview](/docs/agent/queues) and [Buildkite hosted agents overview](/docs/agent/buildkite-hosted).
 
 Buildkite also supports self-hosted agents you manage in your own infrastructure—see [Buildkite Pipelines architecture](/docs/pipelines/architecture) for the differences.
@@ -278,6 +278,7 @@ From here:
     **Note:** To invite others, your email address must first be verified. Go to your [personal email settings](https://buildkite.com/user/emails) and select **Resend Verification**.
 
 - Learn to [create more complex pipelines](/docs/pipelines/configure/defining-steps) with dynamic definitions, conditionals, and concurrency.
+- Speed up your builds with [Buildkite Cache](/docs/pipelines/configure/cache), which reuses dependencies between builds instead of downloading or rebuilding them every time.
 - Browse the [pipeline templates](https://buildkite.com/platform/pipelines/templates/) for examples across different technology stacks and use cases.
 - Explore the [featured public pipelines](https://buildkite.com/platform/pipelines/public/) to see how projects such as Bazel, Elastic, and Rails use Buildkite Pipelines.
 - Browse the [Test Engine overview](/docs/pipelines/configure/tests) for the full set of test-suite features, including [workflows](/docs/pipelines/configure/tests/workflows) for flaky test detection and [bktest](/docs/pipelines/speed-up-builds-with-bktec) for test splitting.
