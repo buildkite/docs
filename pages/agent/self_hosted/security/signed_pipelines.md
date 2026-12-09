@@ -167,7 +167,7 @@ To rotate your keys:
 
 The verifying agents will automatically use the public key with the matching key ID, if it's present.
 
-To move from one algorithm to another, for example from `EdDSA` to `ES512`, follow the same process, then remove the old keys once your pipelines are re-signed. Learn more in [Migrate self-managed keys](#moving-off-weakened-keys-migrate-self-managed-keys).
+To move from one algorithm to another, for example from `EdDSA` to `ES512`, follow the same process. Once your pipelines are re-signed, remove the old public key from the verification key set of every verifying agent, because agents accept jobs signed with any key in that set.
 
 ## AWS KMS managed key setup
 
@@ -419,7 +419,7 @@ The NSA's [December 2026 advisory](https://media.defense.gov/2026/Dec/01/2004039
 
 Keys that use `ES384`, `ES512`, or RSA keys of 3072 bits or more aren't flagged by the agent, and you don't need to replace them now.
 
-Re-signing your pipelines with a new key doesn't protect your jobs on its own. A verifying agent accepts a job signed with any key that it trusts. While a weakened key is still in an agent's verification key set, that agent accepts signatures made with that key. A migration is complete once the weakened key is removed from every agent.
+Re-signing your pipelines with a new key doesn't protect your jobs on its own. A verifying agent accepts a job signed with any key that it trusts. While a weakened key is still in an agent's verification key set, that agent accepts signatures made with that key. A migration is complete once the weakened key is removed from every agent. To move to a new self-managed key, follow [Rotating signing keys](#self-managed-key-creation-rotating-signing-keys).
 
 ### Warnings about weakened keys
 
@@ -427,38 +427,8 @@ From agent version 4.18.0, the agent logs a warning when it starts with a weaken
 
 The warning at agent start continues until the weakened key is removed from the agent's verification key set, even after your pipelines are signed with a new key.
 
-When `buildkite-agent pipeline upload` signs a pipeline with a weakened key, the warning appears in the log of every job that uploads a signed pipeline. To stop it repeating while you plan a migration, pass `--disable-warnings-for weakened-signing-key` to `buildkite-agent pipeline upload`, or set the `BUILDKITE_AGENT_DISABLE_WARNINGS_FOR` environment variable to `weakened-signing-key`. This doesn't turn off the warning at agent start.
-
-### Migrate self-managed keys
-
-Because a verification key set can hold more than one key, you can move to a new self-managed key without blocking any jobs. During the migration, verifying agents trust both the old and new keys.
-
-1. Generate an `ES512` key pair with a new key ID:
-
-    ```bash
-    buildkite-agent tool keygen --alg ES512 --key-id my-new-key-id
-    ```
-
-1. Add the new public key to the verification key set of every verifying agent, alongside the old public key, and restart those agents. For example, to combine the old and new public key sets into a single file using [jq](https://jqlang.org/):
-
-    ```bash
-    jq -s '{keys: (.[0].keys + .[1].keys)}' old-public.json ES512-my-new-key-id-public.json > verification-jwks.json
-    ```
-
-1. On your signing agents, set `signing-jwks-file` to the new private key set, set `signing-jwks-key-id` to the new key ID, and restart those agents. Steps that they upload from now on are signed with the new key.
-1. Re-sign the steps configured in the Pipeline Settings page of each pipeline using the new key, as described in [Step 3](#self-managed-key-creation-step-3-sign-all-steps). Also regenerate any signatures you've persisted elsewhere, for example, using the [Terraform provider](https://registry.terraform.io/providers/buildkite/buildkite/latest/docs/data-sources/signed_pipeline_steps).
-1. Once your pipelines are re-signed, remove the old public key from the verification key set of every verifying agent, and restart those agents. Jobs signed with the old key, such as retries of jobs from earlier builds, fail verification after this step.
-1. Delete the old private key set.
-
 ### Migrate KMS keys
 
-An agent configured with an AWS KMS or GCP KMS key trusts only that one key to verify jobs. Unlike self-managed keys, a verifying agent can't trust the old and new KMS keys at the same time, so switching keys works the same way as [rotating GCP KMS keys](#gcp-kms-managed-key-setup-rotating-gcp-kms-keys).
+An agent configured with an AWS KMS or GCP KMS key trusts only that one key to verify jobs, so it can't trust the old and new keys at the same time. Switch keys the same way as [rotating GCP KMS keys](#gcp-kms-managed-key-setup-rotating-gcp-kms-keys), using a new key with the `ECC_NIST_P521` key spec in AWS KMS (agent version 4.15.0 or later), or the `EC_SIGN_P384_SHA384` algorithm in GCP KMS (agent version 3.136.0 or later).
 
-AWS KMS `ECC_NIST_P521` keys require agent version 4.15.0 or later, and GCP KMS `EC_SIGN_P384_SHA384` keys require agent version 3.136.0 or later. Upgrade every agent that signs or verifies jobs before you switch keys.
-
-1. Create a new KMS key that uses the `ECC_NIST_P521` key spec in [AWS KMS](#aws-kms-managed-key-setup-step-1-create-a-kms-key), or the `EC_SIGN_P384_SHA384` algorithm in [GCP KMS](#gcp-kms-managed-key-setup-step-1-create-a-kms-key), and grant your agents the same permissions on it that they have on the old key. If the [Elastic CI Stack for AWS](/docs/agent/self-hosted/aws/elastic-ci-stack) created your old key, create the new key yourself, pass its ID or ARN in the stack's `PipelineSigningKMSKeyId` parameter, and set `PipelineSigningKMSKeySpec` to `none`.
-1. Update `signing-aws-kms-key` or `signing-gcp-kms-key` on your signing and verifying agents to the new key, and restart them.
-1. Re-sign the steps configured in the Pipeline Settings page of each pipeline using the new key, as described in [Step 3](#aws-kms-managed-key-setup-step-3-sign-all-steps) for AWS KMS or [Step 3](#gcp-kms-managed-key-setup-step-3-sign-all-steps) for GCP KMS.
-1. Once no agent uses the old key, remove your agents' permissions on it, or disable it in your KMS.
-
-Until every agent uses the new key, jobs signed with one key are rejected by agents configured with the other. To avoid failed jobs, switch keys during a maintenance window, or temporarily set `verification-failure-behavior=warn` on verifying agents, and set it back to `block` once the migration is complete.
+If the [Elastic CI Stack for AWS](/docs/agent/self-hosted/aws/elastic-ci-stack) created your old key, create the new key yourself, pass its ID or ARN in the stack's `PipelineSigningKMSKeyId` parameter, and set `PipelineSigningKMSKeySpec` to `none`.
