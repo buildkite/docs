@@ -30,12 +30,17 @@ script output.
 The value must be a non-empty string, and strings containing only whitespace
 characters are not allowed.
 
+A value that starts with &#34;-&#34; is parsed as a flag. To set such a value, put it
+after &#34;--&#34; (with any options before the &#34;--&#34;), or pipe it in.
+
 ### Example
 
 ```shell
 $ buildkite-agent meta-data set "foo" "bar"
 $ buildkite-agent meta-data set "foo" < ./tmp/meta-data-value
 $ ./script/meta-data-generator | buildkite-agent meta-data set "foo"
+$ buildkite-agent meta-data set "foo" -- "-c"
+$ printf '%s' "-c" | buildkite-agent meta-data set "foo"
 ```
 
 ### Options
