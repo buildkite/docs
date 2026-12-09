@@ -208,6 +208,16 @@
     path: apis/graphql/schemas/mutation/releaselabelupdate
   - name: releaseObservationsReport
     path: apis/graphql/schemas/mutation/releaseobservationsreport
+  - name: releaseResourceArchive
+    path: apis/graphql/schemas/mutation/releaseresourcearchive
+  - name: releaseResourceCreate
+    path: apis/graphql/schemas/mutation/releaseresourcecreate
+  - name: releaseResourceObservationsReport
+    path: apis/graphql/schemas/mutation/releaseresourceobservationsreport
+  - name: releaseResourceUnarchive
+    path: apis/graphql/schemas/mutation/releaseresourceunarchive
+  - name: releaseResourceUpdate
+    path: apis/graphql/schemas/mutation/releaseresourceupdate
   - name: releaseTargetArchive
     path: apis/graphql/schemas/mutation/releasetargetarchive
   - name: releaseTargetCreate
@@ -824,6 +834,32 @@
     path: apis/graphql/schemas/object/releaseobservationsreportpayload
   - name: ReleasePullRequest
     path: apis/graphql/schemas/object/releasepullrequest
+  - name: ReleaseResource
+    path: apis/graphql/schemas/object/releaseresource
+  - name: ReleaseResourceArchivePayload
+    path: apis/graphql/schemas/object/releaseresourcearchivepayload
+  - name: ReleaseResourceConnection
+    path: apis/graphql/schemas/object/releaseresourceconnection
+  - name: ReleaseResourceCreatePayload
+    path: apis/graphql/schemas/object/releaseresourcecreatepayload
+  - name: ReleaseResourceEdge
+    path: apis/graphql/schemas/object/releaseresourceedge
+  - name: ReleaseResourceObservation
+    path: apis/graphql/schemas/object/releaseresourceobservation
+  - name: ReleaseResourceObservationConnection
+    path: apis/graphql/schemas/object/releaseresourceobservationconnection
+  - name: ReleaseResourceObservationEdge
+    path: apis/graphql/schemas/object/releaseresourceobservationedge
+  - name: ReleaseResourceObservationResult
+    path: apis/graphql/schemas/object/releaseresourceobservationresult
+  - name: ReleaseResourceObservationsReportPayload
+    path: apis/graphql/schemas/object/releaseresourceobservationsreportpayload
+  - name: ReleaseResourceStatus
+    path: apis/graphql/schemas/object/releaseresourcestatus
+  - name: ReleaseResourceUnarchivePayload
+    path: apis/graphql/schemas/object/releaseresourceunarchivepayload
+  - name: ReleaseResourceUpdatePayload
+    path: apis/graphql/schemas/object/releaseresourceupdatepayload
   - name: ReleaseTarget
     path: apis/graphql/schemas/object/releasetarget
   - name: ReleaseTargetArchivePayload
@@ -1198,6 +1234,8 @@
     path: apis/graphql/schemas/enum/releaselabelvaluetype
   - name: ReleaseObservationType
     path: apis/graphql/schemas/enum/releaseobservationtype
+  - name: ReleaseResourceObservationType
+    path: apis/graphql/schemas/enum/releaseresourceobservationtype
   - name: RevokeInactiveTokenPeriod
     path: apis/graphql/schemas/enum/revokeinactivetokenperiod
   - name: RuleAction
@@ -1444,6 +1482,18 @@
     path: apis/graphql/schemas/input-object/releaseobservationsreportinput
   - name: ReleasePullRequestInput
     path: apis/graphql/schemas/input-object/releasepullrequestinput
+  - name: ReleaseResourceArchiveInput
+    path: apis/graphql/schemas/input-object/releaseresourcearchiveinput
+  - name: ReleaseResourceCreateInput
+    path: apis/graphql/schemas/input-object/releaseresourcecreateinput
+  - name: ReleaseResourceObservationInput
+    path: apis/graphql/schemas/input-object/releaseresourceobservationinput
+  - name: ReleaseResourceObservationsReportInput
+    path: apis/graphql/schemas/input-object/releaseresourceobservationsreportinput
+  - name: ReleaseResourceUnarchiveInput
+    path: apis/graphql/schemas/input-object/releaseresourceunarchiveinput
+  - name: ReleaseResourceUpdateInput
+    path: apis/graphql/schemas/input-object/releaseresourceupdateinput
   - name: ReleaseTargetArchiveInput
     path: apis/graphql/schemas/input-object/releasetargetarchiveinput
   - name: ReleaseTargetCreateInput

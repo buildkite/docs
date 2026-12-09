@@ -140,6 +140,12 @@ toc: false
 <a href="/docs/apis/graphql/schemas/object/releaseobservationconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseObservationConnection">
   <code>ReleaseObservationConnection</code>
 </a>
+<a href="/docs/apis/graphql/schemas/object/releaseresourceconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResourceConnection">
+  <code>ReleaseResourceConnection</code>
+</a>
+<a href="/docs/apis/graphql/schemas/object/releaseresourceobservationconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResourceObservationConnection">
+  <code>ReleaseResourceObservationConnection</code>
+</a>
 <a href="/docs/apis/graphql/schemas/object/releasetargetconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseTargetConnection">
   <code>ReleaseTargetConnection</code>
 </a>
