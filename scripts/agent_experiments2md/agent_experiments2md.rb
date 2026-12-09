@@ -16,9 +16,6 @@
 require 'json'
 require 'open3'
 
-EXPERIMENTS_GO_URL = 'https://raw.githubusercontent.com/buildkite/agent/main/internal/experiments/experiments.go'
-EXPERIMENTS_MD_URL = 'https://raw.githubusercontent.com/buildkite/agent/main/EXPERIMENTS.md'
-
 # Links for promoted experiments documentation
 # Format: 'Heading name' => [['link text', 'url'], ...] (1 or 2 links max)
 # Use the formatted heading name as it appears in the docs (output of format_experiment_name)
@@ -289,11 +286,15 @@ def generate_markdown(experiments_data, descriptions)
 end
 
 def main
+  $stderr.puts 'Fetching latest agent release...'
+  version = JSON.parse(fetch_url('https://api.github.com/repos/buildkite/agent/releases/latest')).fetch('tag_name')
+  source_url = "https://raw.githubusercontent.com/buildkite/agent/#{version}"
+
   $stderr.puts 'Fetching experiments.go...'
-  experiments_go = fetch_url(EXPERIMENTS_GO_URL)
+  experiments_go = fetch_url("#{source_url}/internal/experiments/experiments.go")
 
   $stderr.puts 'Fetching EXPERIMENTS.md...'
-  experiments_md = fetch_url(EXPERIMENTS_MD_URL)
+  experiments_md = fetch_url("#{source_url}/EXPERIMENTS.md")
 
   $stderr.puts 'Parsing experiments...'
   experiments_data = parse_experiments_go(experiments_go)
