@@ -65,7 +65,7 @@ Replacing the following:
 - `<algorithm>` with the signing algorithm you want to use.
 - `<key-id>` with the key ID you want to use.
 
-Note that both the algorithm and key ID are optional - if `alg` isn't provided, the agent will default to `ES512`. Agent versions earlier than 4.18.0 default to `EdDSA`. If `key-id` isn't provided, the agent will generate a random one for you.
+Both the algorithm and key ID are optional. If `alg` isn't provided, the agent defaults to `ES512`. Agent versions earlier than 4.18.0 default to `EdDSA`. If `key-id` isn't provided, the agent generates a random one.
 
 For example, to generate an `ES512` key pair, which uses the P-521 elliptic curve, with a key ID of `my-key-id`, you'd run:
 
@@ -93,14 +93,14 @@ When you generate a `PS512` key, agent version 4.18.0 and later generate a 4096-
 
 <details>
   <summary>Why doesn't the agent support RSASSA-PKCS1 v1.5 signatures?</summary>
-  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, we want to encourage our users to use the most secure algorithms possible, so when using RSA keys, we only support RSA-PSS signatures. For new keys, we recommend ES512.</p>
+  <p>In short, RSASSA-PKCS1 v1.5 signatures are less secure than the newer RSA-PSS signatures. While RSASSA-PKCS1 v1.5 signatures are still relatively secure, the agent only supports RSA-PSS signatures for RSA keys, to encourage the most secure algorithms possible. For new keys, Buildkite recommends ES512.</p>
 </details>
 
 #### Algorithm options
 
 When using signed pipelines, we recommend having multiple disjoint pools of agents, each using a different [queue](/docs/agent/queues). One pool should be the _uploaders_ and have access to the private keys. Another pool should be the _runners_ and have access to the public keys. This creates a security boundary between the agents that upload and sign pipelines and the agents that run jobs and verify signatures.
 
-Regarding your specific algorithm choice, we recommend `ES512`, which is the default when running `buildkite-agent tool keygen`. `PS512` keys of 3072 bits or more are also fine. Avoid `EdDSA` for new keys. The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `EdDSA` keys, because recent advances in cryptanalysis may have weakened the 256-bit elliptic curve that they use.
+Regarding your specific algorithm choice, Buildkite recommends `ES512`, which is the default when running `buildkite-agent tool keygen`. `PS512` keys of 3072 bits or more are also fine. Avoid `EdDSA` for new keys. The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `EdDSA` keys, because recent advances in cryptanalysis may have weakened the 256-bit elliptic curve that they use.
 
 ### Step 2: Configure the agents
 
@@ -411,7 +411,7 @@ Each agent trusts only the public key of the key version it is configured with. 
 
 ## Moving off weakened keys
 
-The NSA's [December 2026 advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) points to recent advances in cryptanalysis that may have weakened 256-bit elliptic curves, and treats 2048-bit RSA as suitable for legacy use only. The public details are limited, and the NSA doesn't describe this as an immediate, widespread threat. However, as a precaution, we recommend moving the following pipeline signing keys to `ES512` (P-521) keys, or to `ES384` (P-384) keys in GCP KMS, which doesn't offer P-521:
+The NSA's [December 2026 advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) points to recent advances in cryptanalysis that may have weakened 256-bit elliptic curves, and treats 2048-bit RSA as suitable for legacy use only. The public details are limited, and the NSA doesn't describe this as an immediate, widespread threat. However, as a precaution, Buildkite recommends moving the following pipeline signing keys to `ES512` (P-521) keys, or to `ES384` (P-384) keys in GCP KMS, which doesn't offer P-521:
 
 - **EdDSA keys:** Self-managed `EdDSA` keys, which use the Ed25519 curve.
 - **ES256 keys:** Keys that use the P-256 curve, which are AWS KMS `ECC_NIST_P256` keys and GCP KMS `EC_SIGN_P256_SHA256` keys.
