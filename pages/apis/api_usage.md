@@ -46,7 +46,7 @@ The **Usage over time** chart shows REST requests or GraphQL complexity points o
 - **Type**: **People**, **Machine users**, and **Other**.
 - **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. For GraphQL, this view counts requests instead of complexity points.
 
-Select a legend entry to show or hide that series. When stacked by user, select **View all** to see the full [usage table](#exploring-usage-by-user-token-and-route).
+Select a legend entry to show or hide that series. When stacked by user, select **View all** to see the full [usage table](#exploring-usage-by-user-token-route-and-ip-address).
 
 ### Zooming into a time range
 
@@ -61,19 +61,19 @@ Filters apply to the totals, the **Usage over time** chart, the usage table, and
 > 📘 Organization limits aren't filtered
 > The **Organization limit** chart, the rejected requests banner, and the **Limits** table always show the organization's total usage, regardless of filters.
 
-If an IP address filter matches too many requests, the page asks for a shorter time range.
+If an IP address filter matches too many requests, the page asks for a shorter time range. When you filter by IP address, the **Usage over time** chart lists the IP addresses it's filtered to.
 
-## Exploring usage by user, token, and route
+## Exploring usage by user, token, route, and IP address
 
-The usage table breaks down usage by user, then by the API access tokens used, then by the routes or operations called. Select a row to expand it.
+The usage table breaks down usage by user, then by the API access tokens used. Each token row has two branches: **Source IPs**, the IP addresses that used the token, and **Routes** (**Operations** for GraphQL), the routes or operations it called. Select a row to expand it.
 
 Each row shows its requests (or complexity points used) and its percentage of the page total. When grouped by user, a **User limit** column shows each user's rate limit. When requests were rejected, the **Rejected** column shows how many. Rows marked **MCP** contain only MCP traffic.
 
-<%= image "api-usage-table.png", width: 1798/2, height: 1166/2, alt: "Usage by user table expanded from a user to one of their API access tokens and the REST route it called, with requests, user limits, and rejected requests for each row" %>
+<%= image "api-usage-table.png", width: 1798/2, height: 1486/2, alt: "Usage by user table expanded from a user to one of their API access tokens and the source IP addresses that used it, with requests, user limits, and rejected requests for each row" %>
 
 ### Grouping, searching, and sorting
 
-Use **Group by** to start the table from **User**, **Token**, or **Route** (**Operation** for GraphQL). Use search to find users, tokens, routes, or operations by name or UUID, including those in collapsed rows. Select a column header to sort. Grouping, searching, and sorting only change the table, not the charts or totals.
+Use **Group by** to start the table from **User**, **Token**, **Route** (**Operation** for GraphQL), or **Source IP**. Grouping by source IP lists the IP addresses requests came from, and each IP address expands to the tokens used from it. If source IP usage exceeds the query limit, filter by an exact IP address or choose a shorter time range. Use search to find users, tokens, routes, or operations by name or UUID, including those in collapsed rows. Select a column header to sort. Grouping, searching, and sorting only change the table, not the charts or totals.
 
 ### Showing more rows
 
