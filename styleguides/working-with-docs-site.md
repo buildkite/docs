@@ -190,18 +190,7 @@ If you do accidentally commit the `vendor/emojis` update, use `git reset --soft 
 
 **Note:** By default, search (through Algolia) references the production search index.
 
-The search index is updated once a day by a scheduled build using the config in `config/algolia.json`.
-
-To test changes to the indexing configuration:
-
-1. Make sure you have an API key in `.env` like:
-
-    ```env
-    APPLICATION_ID=APP_ID
-    API_KEY=YOUR_API_KEY
-    ```
-
-2. Run `bundle exec rake update_test_index`.
+The Algolia Crawler updates the search index once a day. To change how pages are crawled, indexed, or ranked, see [`scripts/algolia/README.md`](../scripts/algolia/README.md).
 
 ## Content keywords
 
