@@ -92,9 +92,12 @@ enum APIAccessTokenScopes {
   READ_JOB_ERRORS
   READ_NOTIFICATION_SERVICES
   READ_ORGANIZATIONS
+  READ_ORGANIZATION_API_ACCESS_TOKENS
   READ_ORGANIZATION_INVITATIONS
+  READ_ORGANIZATION_MEMBER_SECURITY_SETTINGS
   READ_ORGANIZATION_REPOSITORY_CONNECTIONS
   READ_ORGANIZATION_SETTINGS
+  READ_ORGANIZATION_SSO
   READ_PACKAGES
   READ_PIPELINES
   READ_PIPELINE_TEMPLATES
@@ -112,6 +115,7 @@ enum APIAccessTokenScopes {
   READ_USER
   READ_WORKLOAD_IDENTITIES
   RETRY_BUILDS
+  REVOKE_ORGANIZATION_API_ACCESS_TOKENS
   WRITE_AGENTS
   WRITE_ARTIFACTS
   WRITE_BUILDS
@@ -1152,9 +1156,12 @@ type AuditEvent implements Node {
 All the possible types of an Audit Event
 """
 enum AuditEventType {
+  AGENT_PAUSED
+  AGENT_RESUMED
   AGENT_TOKEN_CREATED
   AGENT_TOKEN_REVOKED
   AGENT_TOKEN_UPDATED
+  AGENT_TRUST_POLICY_AGENT_ACCESS_REVOKED
   AGENT_TRUST_POLICY_CREATED
   AGENT_TRUST_POLICY_DELETED
   AGENT_TRUST_POLICY_UPDATED
@@ -1389,12 +1396,13 @@ type AuditSubject {
 """
 Kinds of subjects which can have audit events performed on them
 """
-union AuditSubjectNode = APIAccessToken | APIApplication | AgentToken | AuthorizationBitbucket | AuthorizationGitHub | AuthorizationGitHubEnterprise | CacheRegistry | Cluster | ClusterPermission | ClusterQueue | ClusterQueueToken | ClusterToken | CompositeRegistryUpstream | Email | JobTypeBlock | JobTypeCommand | JobTypeTrigger | JobTypeWait | NotificationServiceOpenTelemetryTracing | NotificationServiceSlack | NotificationServiceWebhook | Organization | OrganizationBanner | OrganizationImpersonationRequest | OrganizationInvitation | OrganizationMember | OrganizationRepositoryProviderGitHub | OrganizationRepositoryProviderGitHubEnterpriseServer | Pipeline | PipelineSchedule | PipelineTemplate | Registry | RegistryToken | Rule | SCMPipelineSettings | SCMRepositoryHost | SCMService | SSOProviderGitHubApp | SSOProviderGoogleGSuite | SSOProviderSAML | Secret | Subscription | Suite | TOTP | Team | TeamMember | TeamPipeline | TeamRegistry | TeamSuite | User
+union AuditSubjectNode = APIAccessToken | APIApplication | Agent | AgentToken | AuthorizationBitbucket | AuthorizationGitHub | AuthorizationGitHubEnterprise | CacheRegistry | Cluster | ClusterPermission | ClusterQueue | ClusterQueueToken | ClusterToken | CompositeRegistryUpstream | Email | JobTypeBlock | JobTypeCommand | JobTypeTrigger | JobTypeWait | NotificationServiceOpenTelemetryTracing | NotificationServiceSlack | NotificationServiceWebhook | Organization | OrganizationBanner | OrganizationImpersonationRequest | OrganizationInvitation | OrganizationMember | OrganizationRepositoryProviderGitHub | OrganizationRepositoryProviderGitHubEnterpriseServer | Pipeline | PipelineSchedule | PipelineTemplate | Registry | RegistryToken | Rule | SCMPipelineSettings | SCMRepositoryHost | SCMService | SSOProviderGitHubApp | SSOProviderGoogleGSuite | SSOProviderSAML | Secret | Subscription | Suite | TOTP | Team | TeamMember | TeamPipeline | TeamRegistry | TeamSuite | User
 
 """
 All the possible types of subjects in an Audit Event
 """
 enum AuditSubjectType {
+  AGENT
   AGENT_TOKEN
   AGENT_TRUST_POLICY
   API_ACCESS_TOKEN
