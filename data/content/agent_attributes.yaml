@@ -609,6 +609,14 @@ attributes:
     required: false
     desc: |
       Don't allow this agent to load plugins
+  - name: "no-program-status"
+    env_var: |
+      $BUILDKITE_NO_PROGRAM_STATUS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't process OSC 7501 program status reports in job logs, report the job's progress as program status, or set BUILDKITE_PROGRAM_STATUS=true in jobs. Program status is off by default with the kubernetes and docker executors; set this to false to turn it on
   - name: "no-plugin-validation"
     env_var: |
       $BUILDKITE_NO_PLUGIN_VALIDATION
