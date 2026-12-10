@@ -294,6 +294,22 @@ When using the GitHub App provider for GitHub Enterprise Server with a **Public 
 
 If the canonical GHES URL is not reachable from the browser during setup, App creation will fail with "We didn't find an App Manifest for your request." Ensure the person running setup has browser access to the canonical GHES URL to complete the initial connection step.
 
+### Proxy authorization header
+
+If your reverse proxy authenticates requests, Buildkite Pipelines can send a shared secret with its server-side API calls, alongside the IP address allowlist. Both the GitHub App and OAuth App providers support this. To configure this:
+
+1. Open your Buildkite organization's **Settings** and choose [**Repository Providers**](https://buildkite.com/organizations/~/repository-providers).
+1. Select your GitHub Enterprise Server provider and open **Advanced API Settings**.
+1. Set **Public API URL** to the externally reachable address of your reverse proxy, for example `https://ghe-proxy.example.com`. For an OAuth App provider, this field is in the main settings, above **Advanced API Settings**.
+1. Set **Proxy Authorization Header Value** to the complete header value your proxy expects, for example `Bearer <shared-secret>`.
+1. Select **Save Settings**.
+
+Buildkite Pipelines sends this value in a `Proxy-Authorization` header. The header name is fixed and can't be changed. Configure your proxy to validate the header and reject requests without the expected value.
+
+For an OAuth App provider, users' browsers also reach `/login/oauth/authorize` through the **Public API URL** when they connect or reauthorize their accounts. Browser requests don't carry the `Proxy-Authorization` header, so don't require the header on that path. Keep the access controls that already apply to browser traffic there.
+
+The header authenticates requests to the same reverse proxy described in this section. It doesn't provide private network connectivity, so the proxy still needs to be reachable from Buildkite over the internet.
+
 ## Multiple GitHub Enterprise integrations
 
 You can [connect multiple GitHub Apps](#github-app-set-up-the-github-app) to the same GitHub Enterprise Server with different permissions and non-overlapping sets of selected repositories. For example, enable **Code Read Access** for one App and leave it disabled for another.
