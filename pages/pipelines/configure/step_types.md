@@ -14,3 +14,5 @@ The following pages describe the different step types:
 - [Input step](/docs/pipelines/configure/step-types/input-step)
 - [Trigger step](/docs/pipelines/configure/step-types/trigger-step)
 - [Group step](/docs/pipelines/configure/step-types/group-step)
+
+Some step attributes require a minimum version of the Buildkite agent. For a list of these attributes, see [Pipeline feature compatibility](/docs/agent/pipeline-feature-compatibility).

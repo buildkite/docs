@@ -158,6 +158,8 @@
           path: "agent"
         - name: "Version support policy"
           path: "agent/version-support-policy"
+        - name: "Pipeline feature compatibility"
+          path: "agent/pipeline-feature-compatibility"
         - name: "v3 to v4 upgrade guide"
           path: "agent/v3-v4-upgrade-guide"
         - name: "Reference architectures"

@@ -8,6 +8,8 @@ A fixed support window gives you a predictable timeline for planning agent upgra
 
 Buildkite recommends using the latest stable agent release. If you stay on an older supported minor release line, use its latest patch release.
 
+For the minimum agent versions that pipeline features require, see [Pipeline feature compatibility](/docs/agent/pipeline-feature-compatibility).
+
 ## What changes on January 1, 2027
 
 When the policy takes effect, each release line will enter the phase determined by its original release date:
