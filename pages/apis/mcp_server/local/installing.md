@@ -33,7 +33,7 @@ For minimum access, select the following [scopes](/docs/apis/managing-api-tokens
   <thead>
     <tr>
       <th style="width:20%">Scope</th>
-      <th style="width:20%"></th>
+      <th style="width:20%">API scope</th>
       <th style="width:60%">Access permissions</th>
     </tr>
   </thead>
@@ -80,7 +80,7 @@ For all read-only access, select both the [minimum access permissions](#configur
   <thead>
     <tr>
       <th style="width:25%">Scope</th>
-      <th style="width:25%"></th>
+      <th style="width:25%">API scope</th>
       <th style="width:50%">Access permissions</th>
     </tr>
   </thead>
@@ -142,7 +142,7 @@ For all read and write access, select both the [minimum access permissions](#con
   <thead>
     <tr>
       <th style="width:20%">Scope</th>
-      <th style="width:20%"></th>
+      <th style="width:20%">API scope</th>
       <th style="width:60%">Access permissions</th>
     </tr>
   </thead>

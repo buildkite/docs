@@ -20,7 +20,7 @@ There are several methods you can use to upload and download artifacts, summariz
 <table>
   <thead>
     <tr>
-      <th></th>
+      <th>Method</th>
       <th>Upload</th>
       <th>Download</th>
     </tr>
