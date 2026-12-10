@@ -395,6 +395,44 @@ The **Workload Identities** scopes only appear when you belong to a Buildkite or
   </tbody>
 </table>
 
+### Test Scheduler
+
+The [Test Scheduler API](/docs/apis/rest-api/test-engine/test-scheduler) distributes tests across Buildkite Pipelines jobs using Test Pools. The following scope lets an API access token read these pools and their metrics.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:25%">Feature and scopes</th>
+      <th style="width:55%">Description</th>
+      <th style="width:7%">Read</th>
+      <th style="width:7%">Write</th>
+      <th style="width:6%">Delete</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        name: "Test Pools",
+        key: "read_test_pool",
+        description: "List and retrieve details of Test Scheduler pools and their metrics.",
+        read: true, write: false, delete: false
+      }
+    ].each do |scope| %>
+      <tr>
+        <td><strong><%= scope[:name] %></strong><br><%= scope[:key].split(", ").map { |k| "<code>#{k}</code>" }.join(", ") %></td>
+        <td><%= render_markdown(text: scope[:description]) %></td>
+        <td><%= scope[:read] ? "✅" : "" %></td>
+        <td><%= scope[:write] ? "✅" : "" %></td>
+        <td><%= scope[:delete] ? "✅" : "" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+The **Test Pools** scope only appears when you belong to a Buildkite organization that has the Test Scheduler API enabled. The Test Scheduler API is in private preview. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
+
+Writing to Test Scheduler pools requires a job [OIDC token](/docs/apis/rest-api/test-engine/test-scheduler#authentication-oidc-authentication) with the `write_test_pool` scope. API access tokens can't write to pools.
+
 ### Packages
 
 <table>
