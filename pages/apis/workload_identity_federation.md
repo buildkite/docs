@@ -50,7 +50,7 @@ To create a workload identity in the Buildkite interface:
 1. In **Resource access**, select **Edit** on each resource type the workload needs, choose **None**, **Selected**, or **All**, and select **Done**.
 1. In **Scopes**, select the [API scopes](/docs/apis/managing-api-tokens#token-scopes) that minted tokens receive.
 1. In **Security**, configure token lifetime and optional network restrictions:
-    * **Maximum token lifetime (seconds):** From 30 to 3,600 seconds (one hour, the default).
+    * **Maximum token lifetime (seconds):** From 30 to 3,600 seconds (one hour). New workload identities default to 1,200 seconds (20 minutes).
     * **Allowed IPs for token exchange requests** (optional, recommended): Space-separated CIDR ranges allowed to call `/oauth/token` for this identity.
     * **Allowed IPs for minted token usage** (optional, recommended): Space-separated CIDR ranges allowed to call Buildkite APIs with minted tokens.
 
@@ -220,7 +220,7 @@ Plan your client code around three operational rules:
 
 - **Exchange promptly and cache the `bkwi_` token:** A `bkwi_` token never outlives the OIDC token it came from. Its lifetime is the earliest of the OIDC token's `exp` claim, the workload identity's **Maximum token lifetime (seconds)**, and any `expires_in` value in the request. Exchange the OIDC token right after requesting it, then cache and reuse the `bkwi_` token across API requests until shortly before it expires.
 - **Request a fresh OIDC token on every exchange or retry:** When an OIDC token contains a `jti` (JWT ID) claim, as Buildkite agent, GitHub Actions, and AWS STS tokens do, the workload identity accepts that `jti` only once until the OIDC token expires, preventing replay if an OIDC token leaks. Reusing the same OIDC token, including when retrying after a network timeout, fails with `invalid_client`. Always request a fresh OIDC token before exchanging again. OIDC tokens without a `jti` claim can be exchanged more than once until they expire.
-- **Stay within the 50 exchanges per minute limit:** Buildkite allows up to 50 token exchange requests per minute for each workload identity. Above that limit, `/oauth/token` returns `429 Too Many Requests` with the seconds until reset in `RateLimit-WorkloadIdentityTokenExchange-Reset`. Because **Client ID** isn't secret, caching `bkwi_` tokens avoids burning this budget.
+- **Stay within the exchange rate limit:** By default, Buildkite allows up to 50 token exchange requests per minute for each workload identity. The workload identity's page shows your organization's limit. Above that limit, `/oauth/token` returns `429 Too Many Requests` with the seconds until reset in `RateLimit-WorkloadIdentityTokenExchange-Reset`. Because **Client ID** isn't secret, caching `bkwi_` tokens avoids burning this budget.
 
 <a id="troubleshooting"></a>
 

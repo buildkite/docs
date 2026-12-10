@@ -373,7 +373,7 @@ Optional [request body properties](/docs/apis/rest-api#request-body-properties):
   </tr>
   <tr>
     <th><code>max_token_ttl_seconds</code></th>
-    <td>Longest lifetime, in seconds, that an API access token can have, from 30 to 3,600. A token also expires when the OIDC token that it was exchanged for expires.<p class="Docs__api-param-eg"><em>Default:</em> <code>3600</code></p></td>
+    <td>Longest lifetime, in seconds, that an API access token can have, from 30 to 3,600. A token also expires when the OIDC token that it was exchanged for expires.<p class="Docs__api-param-eg"><em>Default:</em> <code>1200</code></p></td>
   </tr>
   <tr>
     <th><code>allowed_ip_addresses</code></th>
