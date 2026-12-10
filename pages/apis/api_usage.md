@@ -19,7 +19,7 @@ On initial load, the search defaults to the last 24 hours. If the selected API h
 
 To look at a custom window, such as during an incident, select **Custom range**. Times use the selected display time zone. A custom range must start within the last 30 days and span at least five minutes for REST or 25 minutes for GraphQL (up to 30 days). [Zooming into a chart](#usage-over-time-zooming-into-a-time-range) also sets a custom range.
 
-The time range control also includes a **Display time zone** setting, either **Local** (the browser's time zone) or **UTC**. This doesn't change the selected range or reload the page's data. The browser saves the time zone selection.
+The time range control also lets you show times in **Local** (the browser's time zone) or **UTC**. This doesn't change the selected range or reload the page's data. The browser saves the time zone selection.
 
 ## Totals and rejections
 
@@ -43,7 +43,7 @@ Gaps in the chart indicate that no usage was recorded, not zero usage. For Graph
 The **Usage over time** chart shows REST requests or GraphQL complexity points over the selected time range. Use the toggle above the chart to stack it by:
 
 - **User**: the top callers, with everyone else grouped into **Other**.
-- **Type**: **People**, **Machine users**, and **Other**.
+- **Type**: **People**, **Machine users**, **Workloads** (OIDC and workload identity requests), and **Other** (requests without a user).
 - **Status**: HTTP response status, such as **2xx Success** or **429 Rate limited**. For GraphQL, this view counts requests instead of complexity points.
 
 Select a legend entry to show or hide that series. When stacked by user, select **View all** to see the full [usage table](#exploring-usage-by-user-token-route-and-ip-address).
@@ -77,7 +77,7 @@ Use **Group by** to start the table from **User**, **Token**, **Route** (**Opera
 
 ### Showing more rows
 
-The table shows the top 10 rows and groups the rest into **Other**. Select **Show _N_ more** to see the rest.
+The table shows the top 10 rows and groups the rest into **Other**. Select **Show more** to see the rest.
 
 ### Unidentified callers
 
