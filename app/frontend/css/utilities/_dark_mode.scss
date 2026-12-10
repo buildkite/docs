@@ -101,13 +101,20 @@ html.dark {
   .Reference__link,
   p {
     color: $navy-300;
-    a {
+    // Pills keep their own text color on their light backgrounds. :where()
+    // keeps the specificity low, so heading anchors keep their own color.
+    a:where(:not(.pill)) {
       color: #9f83fe;
       text-decoration-color: #340469;
       &:hover {
         text-decoration-color: #9f83fe;
       }
     }
+  }
+
+  .Article a:has(> code),
+  .Article code > a {
+    text-decoration-color: currentColor;
   }
 
   .Article pre {
@@ -117,7 +124,7 @@ html.dark {
 
   .Article .highlight-figure figcaption {
     border-color: #1e293b;
-    color: $navy-500;
+    color: $navy-400;
     background-color: #0f172a;
   }
 
@@ -270,6 +277,10 @@ html.dark {
   .DocSearch-Button {
     color: #fff;
     background: #020617;
+  }
+
+  .DocSearch-Button-Key {
+    color: $navy-400;
   }
 
   .Toc {

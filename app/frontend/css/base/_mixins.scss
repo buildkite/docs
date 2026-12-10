@@ -48,10 +48,6 @@
     }
   }
 
-  &:has(code) {
-    text-decoration: none;
-  }
-
   &.external-link {
     &::after {
       content: "↗";

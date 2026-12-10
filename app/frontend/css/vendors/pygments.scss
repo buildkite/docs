@@ -13,7 +13,11 @@
 .highlight .cp, /* Comment.Preproc */
 .highlight .c1, /* Comment.Single */
 .highlight .cs  /* Comment.Special */ {
-  color: #999;
+  color: #707070;
+
+  html.dark & {
+    color: #999;
+  }
 }
 
 .highlight .err /* Error */ {
@@ -49,7 +53,7 @@
 .highlight .sr, /* Literal.String.Regex */
 .highlight .s1, /* Literal.String.Single */
 .highlight .ss  /* Literal.String.Symbol */ {
-  color: #388a26;
+  color: #307725;
 }
 
 .highlight .k,  /* Keyword */

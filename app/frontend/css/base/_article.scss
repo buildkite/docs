@@ -104,20 +104,17 @@
     @include style-text-link;
   }
 
+  a:has(> code),
+  code > a {
+    text-decoration-color: currentColor;
+  }
+
   code {
     font-family:
       "SFMono-Regular", Monaco, Menlo, Consolas, "Liberation Mono", Courier,
       monospace;
     font-size: map-get($font-size-aliases, "code");
     overflow-wrap: anywhere;
-
-    a {
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
   }
 
   h1,
