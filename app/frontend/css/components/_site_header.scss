@@ -1,3 +1,22 @@
+.SkipLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 21;
+  padding: 7px 15px;
+  border-radius: 5px;
+  background: map-get($color-aliases, "button-purple");
+  color: $base-0;
+  font-family: $font-family-display;
+  font-size: map-get($font-size-aliases, "template");
+  font-weight: 500;
+  text-decoration: none;
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
 .SiteHeader {
   background-color: $base-0;
   border-bottom: 1px solid $navy-100;

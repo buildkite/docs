@@ -225,12 +225,12 @@ h6.Docs__heading .Docs__heading__anchor:after {
 html {
   scroll-padding-top: 15px;
 
+  // The fixed header wraps to two rows at widths that depend on its content,
+  // so application.js sets --site-header-height from its rendered height.
   @media (min-width: $screen-md) {
-    scroll-padding-top: map-get($header-height, "two-rows") + 15px;
-  }
-
-  @media (min-width: $screen-md) {
-    scroll-padding-top: map-get($header-height, "one-row") + 15px;
+    scroll-padding-top: calc(
+      var(--site-header-height, #{map-get($header-height, "two-rows")}) + 15px
+    );
   }
 }
 

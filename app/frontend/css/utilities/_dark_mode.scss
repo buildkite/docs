@@ -63,6 +63,7 @@ html.dark {
   h4,
   h5,
   h6,
+  .Toc__title,
   .TileItem .TileItem__title-link,
   .Docs__heading .Docs__heading__anchor,
   .Footer__heading,
@@ -278,6 +279,13 @@ html.dark {
       border: 0 none;
       background: transparent;
     }
+  }
+
+  .Toc__toggle::after,
+  .Nav__toggle::before,
+  .Nav__dropdown-toggle:not(:hover)::after,
+  .Button--dropdown::after {
+    filter: invert(92%) hue-rotate(180deg);
   }
 
   .Dropdown,

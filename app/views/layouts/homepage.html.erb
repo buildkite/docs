@@ -4,9 +4,10 @@
     <%= render "head" %>
   </head>
   <body data-keywords="docs">
+    <a class="SkipLink" href="#main" data-turbo="false">Skip to main content</a>
     <%= render "site_header" %>
     <div class="HomePage__container">
-      <main id="main">
+      <main id="main" tabindex="-1">
         <%= yield %>
       </main>
       <%= render "footer", hide_feedback: true %>

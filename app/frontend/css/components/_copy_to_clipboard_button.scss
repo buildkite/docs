@@ -33,7 +33,7 @@
     opacity: 1;
   }
 
-  &[aria-checked="true"] {
+  &[data-copied] {
     border-color: map-get($color-aliases, "button-primary");
     background: $base-0;
 

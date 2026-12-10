@@ -44,6 +44,15 @@ RSpec.feature "reading pages" do
     expect(page).to have_css("footer", count: 1)
   end
 
+  it "provides keyboard navigation past the header in both docs layouts" do
+    ["/docs", "/docs/pipelines/getting-started"].each do |path|
+      visit path
+      skip_link = page.find("body > a:first-child", text: "Skip to main content")
+      expect(page).to have_css("main#{skip_link[:href]}[tabindex='-1']")
+      expect(page).to have_css("select[aria-label='Color theme']")
+    end
+  end
+
   describe "/docs/pipelines/configure/environment-variables" do
     it "identifies where environment variable values can be modified" do
       visit "/docs/pipelines/configure/environment-variables"

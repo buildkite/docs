@@ -4,12 +4,13 @@
     <%= render "head" %>
   </head>
   <body id="top" class="<%= beta? ? 'beta' : ''-%>" data-keywords="<%= content_for :keywords %>">
+    <a class="SkipLink" href="#__main" data-turbo="false">Skip to main content</a>
     <%= render "site_header" %>
 
     <div class="PageContainer">
       <div class="Page">
         <div class="Page__content">
-          <main id="__main">
+          <main id="__main" tabindex="-1">
             <%= yield %>
           </main>
           <%= render "footer" %>

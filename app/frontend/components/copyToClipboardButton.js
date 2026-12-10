@@ -21,22 +21,34 @@ export function createCopyToClipboardButton(code) {
   code.setAttribute("tabindex", 0);
 
   const button = document.createElement("button");
-  button.setAttribute("class", "CopyToClipboardButton");
-  setButtonChecked(false);
+  button.type = "button";
+  button.className = "CopyToClipboardButton";
+  button.setAttribute("aria-label", "Copy code");
+  button.innerHTML = clipboardDocumentIcon;
 
-  function setButtonChecked(checked) {
-    code.setAttribute("aria-copied", checked);
-    button.setAttribute("aria-checked", checked);
-    button.innerHTML = checked
-      ? `<label>Copied</label>` + checkedCircleIcon
-      : clipboardDocumentIcon;
-  }
+  const status = document.createElement("span");
+  status.className = "sr-only";
+  status.setAttribute("role", "status");
+  let reset;
 
-  button.addEventListener("click", (e) => {
-    navigator.clipboard.writeText(code.textContent);
-    setButtonChecked(true);
-    setTimeout(() => setButtonChecked(false), COPY_TIMEOUT);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+    } catch {
+      status.textContent = "Could not copy code";
+      return;
+    }
+
+    status.textContent = "Code copied";
+    button.dataset.copied = "true";
+    button.innerHTML = `<span>Copied</span>` + checkedCircleIcon;
+    clearTimeout(reset);
+    reset = setTimeout(() => {
+      delete button.dataset.copied;
+      button.innerHTML = clipboardDocumentIcon;
+      status.textContent = "";
+    }, COPY_TIMEOUT);
   });
 
-  code.insertAdjacentElement("afterend", button);
+  code.after(button, status);
 }

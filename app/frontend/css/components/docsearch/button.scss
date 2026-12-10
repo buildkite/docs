@@ -79,8 +79,18 @@
 }
 
 @media (max-width: 768px) {
-  .DocSearch-Button-Keys,
-  .DocSearch-Button-Placeholder {
+  .DocSearch-Button-Keys {
     display: none;
+  }
+
+  // Hidden visually but kept as the icon-only button's accessible name.
+  .DocSearch-Button-Placeholder {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

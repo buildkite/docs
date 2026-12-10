@@ -10,11 +10,13 @@ function setupPage(t, fragment = "") {
       h2, h3 { scroll-margin-top: 40px }
     </style>
     <body id="top">
+    <main id="__main">
     <article class="Article">
       <h2 id="setup" class="Docs__heading"><a class="Docs__heading__anchor" href="#setup">Setup</a></h2>
       <table><tr id="timeout_in_minutes"><td>Timeout</td></tr></table>
       <h3 id="setup-options" class="Docs__heading"><a class="Docs__heading__anchor" href="#setup-options">Options</a></h3>
-    </article>`,
+    </article>
+    </main>`,
     {
       url: `https://example.com/docs/guide?source=example${fragment}`,
       pretendToBeVisual: true,
@@ -35,6 +37,12 @@ function setupPage(t, fragment = "") {
   });
   Object.defineProperty(document.documentElement, "clientHeight", {
     value: 600,
+  });
+  const main = document.getElementById("__main");
+  main.getClientRects = () => [{}];
+  main.getBoundingClientRect = () => ({
+    top: 0 - window.scrollY,
+    bottom: 3200 - window.scrollY,
   });
   for (const [id, top] of [
     ["setup", 400],
@@ -116,6 +124,14 @@ test("an explicit table-row link survives the landing scroll", async (t) => {
 
   await scroll(1300);
   assert.equal(window.location.hash, "#setup");
+  await scroll(1831);
+  assert.equal(window.location.hash, "#setup-options");
+});
+
+test("scrolling after the skip link still updates the section link", async (t) => {
+  const { window, scroll } = setupPage(t, "#__main");
+  initSectionLinks();
+
   await scroll(1831);
   assert.equal(window.location.hash, "#setup-options");
 });

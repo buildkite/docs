@@ -137,7 +137,7 @@ export function initToc() {
     }
 
     toggleNode.addEventListener("click", (e) => {
-      e.target.classList.toggle("Toc__toggle--is-collapsed");
+      toggleNode.classList.toggle("Toc__toggle--is-collapsed");
       listNode.classList.toggle("Toc__list--is-collapsed");
     });
   };

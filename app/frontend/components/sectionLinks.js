@@ -27,10 +27,11 @@ export function initSectionLinks() {
 
     // Keep explicit anchors such as table rows until the reader scrolls away.
     // Turbo can set the fragment before rendering and scroll to it afterward.
+    // Containers of the headings, such as the skip link's <main>, don't count.
     const target = currentHash && document.getElementById(currentHash.slice(1));
     if (
       target &&
-      target !== document.body &&
+      !target.contains(links[0]) &&
       !links.some((link) => link.parentElement === target) &&
       target.getClientRects().length
     ) {
