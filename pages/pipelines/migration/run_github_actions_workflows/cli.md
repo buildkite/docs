@@ -113,7 +113,7 @@ XDG_CACHE_HOME="${XDG_CACHE_HOME:-/cache/importer}" \
 
 This uses existing cache behavior and preserves an explicit `XDG_CACHE_HOME` override. Later invocations can reuse fresh ref resolutions. Persisting only `--action-cache-dir` doesn't preserve the ref-resolution cache. Full commit SHA references need no resolution request.
 
-#### Validate options
+### Validate options
 
 | Option | Description |
 | --- | --- |
@@ -127,7 +127,7 @@ This uses existing cache behavior and preserves an explicit `XDG_CACHE_HOME` ove
 
 The `--event`, `--event-path`, and `--all-events` options are mutually exclusive. Generated snapshots are test inputs, not substitutes for real payloads.
 
-#### Validate a workflow corpus
+### Validate a workflow corpus
 
 For a large workflow corpus, reuse one validator process and action resolver:
 
@@ -318,7 +318,7 @@ buildkite-gha upload .github/workflows/ci.yml
 
 The importer must run on Linux/amd64, Linux/arm64, or Darwin/arm64 with Buildkite agent v3.129 or newer, `BUILDKITE=true`, and `BUILDKITE_STEP_KEY`.
 
-#### Upload options
+### Upload options
 
 | Option | Description |
 | --- | --- |

@@ -166,6 +166,12 @@ Evaluate expressions made up of [boolean operators](#variable-and-syntax-referen
 The following expressions are supported by the `if` attribute.
 
  <table>
+   <thead>
+     <tr>
+       <th scope="col">Element</th>
+       <th scope="col">Syntax</th>
+     </tr>
+   </thead>
  	<tbody>
  		<tr>
  			<td>Comparators</td>
@@ -221,6 +227,13 @@ The following variables are supported by the `if` attribute. Note that you canno
 > Note that GitHub accepts <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification">unsigned commits</a>, including information about the commit author and passes them along to webhooks, so you should not rely on these for authentication unless you are confident that all of your commits are trusted.
 
 <table>
+<thead>
+  <tr>
+    <th scope="col">Variable</th>
+    <th scope="col">Type</th>
+    <th scope="col">Description</th>
+  </tr>
+</thead>
 <tbody>
 	<tr>
 		<td><code>build.author.email</code></td>
@@ -353,7 +366,7 @@ The following variables are supported by the `if` attribute. Note that you canno
 	</tr>
 	<tr>
 		<td><code>build.id</code></td>
-		<td width="20%"><code>String</code></td>
+		<td><code>String</code></td>
 		<td>The ID of the current build</td>
 	</tr>
 	<tr>
@@ -505,10 +518,17 @@ The following variables are supported by the `if` attribute. Note that you canno
 The following step variables are also available for <a href="#conditional-notifications">conditional notifications</a> only.
 
 <table>
+<thead>
+  <tr>
+    <th scope="col">Variable</th>
+    <th scope="col">Type</th>
+    <th scope="col">Description</th>
+  </tr>
+</thead>
 <tbody>
 	<tr>
 		<td><code>step.id</code></td>
-		<td width="20%"><code>String</code></td>
+		<td><code>String</code></td>
 		<td>The ID of the current step</td>
 	</tr>
 	<tr>

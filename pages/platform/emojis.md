@@ -11,9 +11,9 @@ Explore the full list of Buildkite-specific emojis below or at [emoji.buildkite.
 </a>
 <iframe
   src='https://emoji.buildkite.com'
-  allow="fullscreen; clipboard-read; clipboard-write;" crossorigin="anonymous" width="100%" height="400px"
-  style="border-radius:0 0 8px 8px;box-sizing: border-box;"
-/>
+  title="Buildkite emoji directory"
+  allow="fullscreen; clipboard-read; clipboard-write;" crossorigin="anonymous"
+  style="width:100%;height:400px;border-radius:0 0 8px 8px;box-sizing: border-box;"></iframe>
 
 ## Adding custom emojis
 

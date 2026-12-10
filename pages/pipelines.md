@@ -18,9 +18,11 @@ Use Buildkite Pipelines to build, test, and deploy software on [Buildkite-hosted
 - [Buildkite agent](/docs/agent)
 - [Pipeline security](/docs/platform/security)
 
-## Related guides
+## Advanced guides
 
 - [Connect source control](/docs/pipelines/source-control)
 - [Migrate to Buildkite Pipelines](/docs/pipelines/migration)
+- [Best practices and tutorials](/docs/pipelines/best-practices)
+- [APIs and references](/docs/apis)
 - [Speed up builds with Buildkite Cache](/docs/pipelines/configure/cache)
 - [Pipelines topic guide](/docs/llms-pipelines.txt)

@@ -106,9 +106,11 @@ Cluster maintainer permissions can be targeted to either a [user or team](/docs/
 
 <table class="responsive-table">
   <thead>
-    <th>Target</th>
-    <th>Value</th>
-    <th>Example request body</th>
+    <tr>
+      <th>Target</th>
+      <th>Value</th>
+      <th>Example request body</th>
+    </tr>
   </thead>
   <tbody>
     <tr>

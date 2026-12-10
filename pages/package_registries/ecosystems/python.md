@@ -83,7 +83,7 @@ A Python package can be downloaded from the package's details page. To do this:
 1. [Access the package's details](#access-a-packages-details).
 1. Select **Download**.
 
-<h3 id="access-a-packages-details-installing-a-package"></h3>
+<div id="access-a-packages-details-installing-a-package"></div>
 
 ### Installing a package from a source registry
 

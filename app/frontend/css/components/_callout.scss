@@ -96,6 +96,10 @@
     }
   }
 
+  li {
+    color: #{$foreground}db;
+  }
+
   p {
     margin: 0;
     color: #{$foreground}db;

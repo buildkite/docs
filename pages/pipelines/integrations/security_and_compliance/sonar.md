@@ -183,7 +183,7 @@ sonar.working.directory=/tmp/.scannerwork # Runs as buildkite-agent user
 
 This example demonstrates a complete SonarScanner setup for analyzing a typical multi-language project using the [pre-installed binary approach](/docs/pipelines/integrations/security-and-compliance/sonar#implementation-approaches-pre-installed-binary-approach). You can adapt this configuration for your own projects by modifying the properties file.
 
-#### Pipeline configuration
+### Pipeline configuration
 
 ```yaml
 steps:

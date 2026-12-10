@@ -62,7 +62,7 @@ inline_image 'https://media0.giphy.com/media/8Ry7iAVwKBQpG/giphy.gif' 'Rainbows'
 
 When rendered in Buildkite (using our open-source [Terminal tool](http://buildkite.github.io/terminal-to-html/)) it will look like this:
 
-<%= image("external_image.png", size: '598x410') %>
+<%= image("external_image.png", size: '598x410', alt: "External GIF displayed in a job log") %>
 
 When you run the script locally you won't see any output because your terminal will ignore the escape code. If you pipe your build script to `more` you can see the raw escape codes.
 
@@ -70,7 +70,7 @@ When you run the script locally you won't see any output because your terminal w
 
 You can inline artifact images by using the `artifact://` URL syntax. For example you can inline the following artifact:
 
-<%= image("artifact_path.png", size: '228x140') %>
+<%= image("artifact_path.png", size: '228x140', alt: "The job artifacts list showing the path tmp/images/omg.gif") %>
 
 by using the following URL:
 
@@ -93,4 +93,4 @@ If you want to embed an image encoded in base64, you can use [iTerm's image form
 
 The [capybara-inline-screenshot](https://github.com/buildkite/capybara-inline-screenshot) Ruby gem will automatically inline screenshots of your integration test failures and also supports the iTerm image format for viewing failures directly in your terminal. When run under CI it automatically uses the `artifact://` URL format.
 
-<%= image("ruby_gem.png", size: '806x387') %>
+<%= image("ruby_gem.png", size: '806x387', alt: "A browser screenshot displayed below a test failure in the job log") %>

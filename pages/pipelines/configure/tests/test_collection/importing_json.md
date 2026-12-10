@@ -257,7 +257,7 @@ end
           <%= render_markdown(text: field['desc']) %>
         </td>
         <td>
-          <%= field['examples'].map{|example| "<code>#{render_markdown(text: example)}</code>"}.join(', ') unless field['examples'].nil? %>
+          <%= field['examples'].map{|example| "<code>#{CGI.escapeHTML(example)}</code>"}.join(', ') unless field['examples'].nil? %>
         </td>
       </tr>
     <% end -%>

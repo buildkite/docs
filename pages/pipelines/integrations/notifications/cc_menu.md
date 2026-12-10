@@ -12,7 +12,7 @@ https://cc.buildkite.com/[organization-slug].xml?access_token=xxx
 
 You'll need to <a href="<%= url_helpers.user_access_tokens_url %>" rel="nofollow">create an API access token</a> with scope `read_builds`.
 
-<%= image "ccmenu.png", width: 481, height: 490 %>
+<%= image "ccmenu.png", width: 481, height: 490, alt: "The CCMenu status menu showing the latest results for several pipelines" %>
 
 ## Filtering by pipeline
 

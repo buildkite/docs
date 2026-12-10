@@ -28,8 +28,8 @@ Once you have [created your own plugin](/docs/pipelines/integrations/plugins/wri
     src="https://buildkite.com/resources/plugins/embed/"
     title="Buildkite plugins directory"
     referrerpolicy="same-origin"
-    allow="fullscreen" crossorigin="anonymous" width="100%" height="800px"
-    style="border-radius:0 0 8px 8px;box-sizing: border-box;"
+    allow="fullscreen" crossorigin="anonymous"
+    style="width:100%;height:800px;border-radius:0 0 8px 8px;box-sizing: border-box;"
   ></iframe>
 </div>
 <% end %>

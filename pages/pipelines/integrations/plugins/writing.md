@@ -71,31 +71,31 @@ The agent uppercases plugin names and configuration properties and replaces each
   </thead>
   <tbody>
     <tr>
-      <td>name</th>
-      <td>The name of the plugin, in Title Case.</th>
+      <td>name</td>
+      <td>The name of the plugin, in Title Case.</td>
     </tr>
     <tr>
-      <td>description</th>
-      <td>A short sentence describing what the plugin does.</th>
+      <td>description</td>
+      <td>A short sentence describing what the plugin does.</td>
     </tr>
     <tr>
-      <td>author</th>
-      <td>A URL to the plugin author (for example, website or GitHub profile).</th>
+      <td>author</td>
+      <td>A URL to the plugin author (for example, website or GitHub profile).</td>
     </tr>
     <tr>
-      <td>requirements</th>
-      <td>An array of commands that are expected to exist in the agent's <code>$PATH</code>.</th>
+      <td>requirements</td>
+      <td>An array of commands that are expected to exist in the agent's <code>$PATH</code>.</td>
     </tr>
     <tr>
-      <td>configuration</th>
-      <td>A <a href="https://json-schema.org">JSON Schema</a> describing the valid configuration options available.</th>
+      <td>configuration</td>
+      <td>A <a href="https://json-schema.org">JSON Schema</a> describing the valid configuration options available.</td>
     </tr>
   </tbody>
 </table>
 
 ## Step 3: Validate the plugin
 
-The [Buildkite Plugin Linter](https://github.com/buildkite-plugins/buildkite-plugin-linter) is an app that helps ensure your plugin is up-to-date and has all the files required to list it in the plugins directory. The app is available as a Docker image you can run on the command line, with a dedicated plugin, or with Docker Compose. We recommend you start by running the linter on the command line, and then include the dedicated plugin in the pipeline for your plugin.
+The [Buildkite Plugin Linter](https://github.com/buildkite-plugins/buildkite-plugin-linter) is an app that helps ensure your plugin is up-to-date and has all the files required to list it in the plugins directory. The app is available as a Docker image you can run on the command line, with a dedicated plugin, or with Docker Compose. Start by running the linter on the command line, then add the dedicated plugin to the pipeline for your plugin.
 
 ### Run on the command line
 
@@ -308,7 +308,7 @@ If you would like your plugin to appear in a certain category in the plugins dir
   * Other languages: `julia`, `python`, `rust`, `c++`, `c#`, `dhall`
 
 > 🚧
-> If you've completed the above steps and your plugin doesn't appear in the directory, send an email to <a href="mailto:support@buildkite.com">support@buildkite.com</a> and we'll investigate it for you.
+> If you've completed the above steps and your plugin doesn't appear in the directory, send an email to [support@buildkite.com](mailto:support@buildkite.com) and we'll investigate it for you.
 
 ## Designing plugins: single-command plugins versus library plugins
 

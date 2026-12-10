@@ -10,7 +10,7 @@ The following diagram shows the lifecycle of build data by plan.
 
 ## Retention periods
 
-<table width="100%">
+<table>
   <thead>
     <tr>
       <th>Plan</th>

@@ -20,20 +20,19 @@ You can set the style of the badge by passing in a `style` parameter:
 <table class="status-badges__examples">
   <tbody>
     <tr>
-      <th>Default</th>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=passing" %></td>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=failing" %></td>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=unknown" %></td>
+      <th scope="row">Default</th>
+      <%- %w[passing failing unknown].each do |status| -%>
+        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}", alt: "#{status.capitalize} build status badge" %></td>
+      <%- end -%>
     </tr>
-
-    <% for style in ["square"] %>
+    <%- for style in ["square"] -%>
       <tr>
-        <th><code><span class="muted">?style=</span><%= style %></code></th>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=passing&style=#{style}" %></td>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=failing&style=#{style}" %></td>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=unknown&style=#{style}" %></td>
+        <th scope="row"><code><span class="muted">?style=</span><%= style %></code></th>
+        <%- %w[passing failing unknown].each do |status| -%>
+          <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}&style=#{style}", alt: "#{status.capitalize} build status badge" %></td>
+        <%- end -%>
       </tr>
-    <% end %>
+    <%- end -%>
   </tbody>
 </table>
 <!-- vale on -->
@@ -48,19 +47,19 @@ You can change the colors of the badges by passing in a `theme` parameter:
 <table class="status-badges__examples">
   <tbody>
     <tr>
-      <th>Default</th>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=passing" %></td>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=failing" %></td>
-      <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=unknown" %></td>
+      <th scope="row">Default</th>
+      <%- %w[passing failing unknown].each do |status| -%>
+        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}", alt: "#{status.capitalize} build status badge" %></td>
+      <%- end -%>
     </tr>
-    <% for theme in ["slack", "github", "saturn", "flickr", "solarized", "mono"] %>
+    <%- for theme in ["slack", "github", "saturn", "flickr", "solarized", "mono"] -%>
       <tr>
-        <th><code><span class="muted">?theme=</span><%= theme %></code></th>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=passing&theme=#{theme}" %></td>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=failing&theme=#{theme}" %></td>
-        <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=unknown&theme=#{theme}" %></td>
+        <th scope="row"><code><span class="muted">?theme=</span><%= theme %></code></th>
+        <%- %w[passing failing unknown].each do |status| -%>
+          <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}&theme=#{theme}", alt: "#{status.capitalize} build status badge" %></td>
+        <%- end -%>
       </tr>
-    <% end %>
+    <%- end -%>
   </tbody>
 </table>
 <!-- vale on -->
@@ -76,22 +75,22 @@ For example:
 <!-- vale off -->
 <table class="status-badges__examples">
   <tbody>
-    <%
+    <%-
       examples = [
         "9c0,f93,0ad",
         "9c0,f93,0ad,d6d6d6",
         "9c0,f93,0ad,d6d6d6,000",
         "9c0,f93,0ad,d6d6d6,000,fff"
       ]
-    %>
-    <% for example in examples %>
+    -%>
+    <%- for example in examples -%>
       <tr>
-        <th><code><span class="muted">?theme=</span><%= example %></code></th>
-        <% for status in %w( passing failing unknown ) do %>
-          <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}&theme=#{example}" %></td>
-        <% end %>
+        <th scope="row"><code><span class="muted">?theme=</span><%= example %></code></th>
+        <%- %w[passing failing unknown].each do |status| -%>
+          <td><%= image_tag "#{ENV["BADGE_DOMAIN"]}/sample.svg?status=#{status}&theme=#{example}", alt: "#{status.capitalize} build status badge" %></td>
+        <%- end -%>
       </tr>
-    <% end %>
+    <%- end -%>
   </tbody>
 </table>
 <!-- vale on -->

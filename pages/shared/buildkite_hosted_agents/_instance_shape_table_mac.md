@@ -1,10 +1,12 @@
 <table class="responsive-table">
   <thead>
-    <th>Instance shape</th>
-    <th>Size</th>
-    <th>vCPU</th>
-    <th>Memory</th>
-    <th>Disk space</th>
+    <tr>
+      <th>Instance shape</th>
+      <th>Size</th>
+      <th>vCPU</th>
+      <th>Memory</th>
+      <th>Disk space</th>
+    </tr>
   </thead>
   <tbody>
     <tr>
