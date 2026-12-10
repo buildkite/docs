@@ -93,6 +93,8 @@ def parse_experiments_go(content)
       if constants[const_name]
         name = constants[const_name]
         case msg
+        when /has been promoted to a stable feature in agent version (v[\w.-]+), and is on by default\./
+          promoted[name] = $1
         when /has been removed as of agent (v[\w.-]+), because (.+)\z/
           removed[name] = { version: $1, reason: $2 }
         when /has been replaced with (?:`([^`]+)`|the ([^ ]+) flag) as of agent (v[\w.-]+)\z/
