@@ -478,7 +478,20 @@ Choose how each worker runs its leases:
 
 Run `bktec pool plan` in a separate step to discover tests and create the pool once. Pass the resulting pool ID to each `bktec pool run` worker using `BUILDKITE_TEST_ENGINE_POOL_ID` (or `--pool-id`). Without a pool ID, the worker fails unless `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Use the same test discovery settings in the planner and workers so fallback discovers the same tests.
 
-You need bktec v3.7.0 or later on the agent's `PATH`. bktec uses [OIDC through the Buildkite agent](/docs/agent/cli/reference/oidc) by default. Configure the suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) to allow `read_test_pool` and `write_test_pool` for the planning and worker jobs. The planning job also needs `read_test_plan`.
+You need bktec v3.7.0 or later on the agent's `PATH`. bktec uses [OIDC through the Buildkite agent](/docs/agent/cli/reference/oidc) by default. Configure the suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) to allow `read_test_pool` and `write_test_pool` for the planning and worker jobs. The planning job also needs `read_test_plan`, and uploads need `write_uploads`. The following example policy grants these scopes along with `read_suites`:
+
+```yaml
+- iss: "https://agent.buildkite.com"
+  claims:
+    organization_slug: "your-org"
+    pipeline_slug: "your-pipeline"
+  scopes:
+    - "read_suites"
+    - "write_uploads"
+    - "read_test_plan"
+    - "read_test_pool"
+    - "write_test_pool"
+```
 
 For this example, install the [persistent RSpec runner and configure its test collector](https://github.com/buildkite/bktest/blob/v3.7.0/docs/rspec.md#run-tests-in-one-rspec-process-with-bktec-pool-run).
 
@@ -504,9 +517,13 @@ steps:
 ```
 {: codeblock-file=".buildkite/pool-workers.yml"}
 
+For complete pipelines that use the [Tests Buildkite plugin](#installation-buildkite-plugin) to install the Test Engine Client, see the [Test Scheduler pool examples](https://github.com/buildkite/bktest-examples#choose-an-example) for each supported runner. When you use the plugin, unset `BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planning and worker jobs. Test Scheduler requests need a token with job identity claims. bktec requests this token through OIDC, but the token that the plugin sets lacks these claims.
+
 ### Let Test Scheduler recommend the number of jobs
 
 To use recommended parallelism instead of a fixed job count, add `--max-parallelism 10 --target-time 2m` to `bktec pool plan` and set `parallelism: ${BUILDKITE_TEST_ENGINE_PARALLELISM}` in the worker template. `--max-parallelism` caps the recommendation. `--target-time` is optional and sets a target duration. An empty plan recommends zero jobs.
+
+With a fixed job count, a worker can finish without running any tests when the other workers have already leased every test in the pool. The log for that worker reports zero attempts. Recommended parallelism usually avoids this by starting only as many jobs as the pool needs.
 
 ### Handle retries and fallback
 
