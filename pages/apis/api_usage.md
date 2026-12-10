@@ -81,7 +81,7 @@ The table shows the top 10 rows and groups the rest into **Other**. Select **Sho
 
 ### Unidentified callers
 
-When a request cannot be matched to a known user, token, route, or operation, the table shows a generic label, such as **Unknown user** or **Unknown token**. Requests from [workload identities](/docs/apis/workload-identity-federation) are labeled **OIDC workload**, tokens issued by the Buildkite MCP server are labeled **Buildkite MCP server**, and GraphQL requests rejected before running are labeled **Rejected before running**.
+When a request cannot be matched to a known user, token, route, or operation, the table shows a generic label, such as **Unknown user** or **Unknown token**. OIDC requests that aren't tied to a user are labeled **OIDC workload**, tokens issued by the Buildkite MCP server are labeled **Buildkite MCP server**, and GraphQL requests rejected before running are labeled **Rejected before running**. [Workload identities](/docs/apis/workload-identity-federation) and portals appear under their own names.
 
 ## Response errors
 
