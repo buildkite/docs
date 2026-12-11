@@ -30,6 +30,8 @@ The **Audit Log** contains two tabs:
 
     <%= image "audit-log-event-search.png", width: 1752/2, height: 1356/2, alt: "Events tab with search bar in Audit Log" %>
 
+    Events created by an API request show how Buildkite authenticated the request. Requests authenticated with a [workload identity](/docs/apis/workload-identity-federation) token record the workload identity as the actor and display the verified OIDC claims from the exchanged token, so you can trace the change back to the repository, pipeline, branch, or run that made it.
+
 - **Query & Export**: Query and export your organization's audit log using the [GraphQL API](/docs/graphql-api).
 
     <%= image "query-and-export.png", width: 1752/2, height: 1250/2, alt: "Query and export of Audit Log" %>
@@ -42,7 +44,7 @@ Filter | Matches | Example
 --- | --- | ---
 `type:EVENT_TYPE` | An event type, matched case-insensitively | `type:PIPELINE_CREATED`
 `pipeline:PIPELINE_SLUG` | A pipeline, identified by slug or UUID | `pipeline:my-app`
-`actor:EMAIL_OR_UUID` | A user, identified by email address or UUID | `actor:sam@example.com`
+`actor:EMAIL_OR_UUID` | A user, identified by email address or UUID, or a workload identity, identified by UUID | `actor:sam@example.com`
 `subject:SUBJECT_TYPE` | A kind of record, matched case-insensitively | `subject:CLUSTER`
 {: class="responsive-table"}
 
@@ -67,7 +69,7 @@ Separate terms with spaces. The combination depends on the keys and prefixes:
 Filters match the event's subject or actor, not every related resource:
 
 - `pipeline:`: Matches events about the pipeline itself, not its schedules or other related records. Deleted pipeline slugs still resolve. If several pipelines have used a slug, the search uses the current pipeline or the last one to use it.
-- `actor:`: Matches user actors only. Agents and API applications are neither matched nor excluded. Email addresses resolve current and removed organization members. UUIDs match as given, without a membership check.
+- `actor:`: Matches user and [workload identity](/docs/apis/workload-identity-federation) actors only. Agents and API applications are neither matched nor excluded. Email addresses resolve current and removed organization members. UUIDs match a user or workload identity as given, without a membership check.
 - `subject:`: Matches a kind of record rather than one resource. For example, `subject:PIPELINE` matches events for all pipelines. Values come from the [`AuditSubjectType`](/docs/apis/graphql/schemas/enum/auditsubjecttype) GraphQL enum, such as `CLUSTER`, `PIPELINE`, or `SCM_SERVICE`.
 
 ### Search errors
@@ -82,7 +84,7 @@ Invalid queries return an error instead of results. Check for these causes:
 
 These checks also apply to negative terms, such as `-type:`, `-pipeline:`, `-actor:`, and `-subject:`.
 
-An unmatched user UUID is not an error. An `actor:` filter with that UUID returns no events; a `-actor:` filter excludes no events.
+An unmatched user or workload identity UUID is not an error. An `actor:` filter with that UUID returns no events; a `-actor:` filter excludes no events.
 
 To find valid filter values, use the controls below the search bar:
 

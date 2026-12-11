@@ -340,7 +340,7 @@ Select **READ** under **Spend Alerts** to grant `read_spend_alerts`. This scope 
       {
         name: "Workload Identities",
         key: "read_workload_identities, write_workload_identities, delete_workload_identities",
-        description: "List and retrieve details of [workload identities](/docs/apis/rest-api/organizations/workload-identities)—create and update workload identities—delete workload identities. Requires an organization administrator.",
+        description: "List and retrieve details of [workload identities](/docs/apis/rest-api/organizations/workload-identities)—create and update workload identities—delete workload identities. A user's token requires an organization administrator. A [workload identity](/docs/apis/workload-identity-federation) token requires **Workload identities** resource access (**All** to create), and cannot update itself.",
         read: true, write: true, delete: true
       }
     ].each do |scope| %>

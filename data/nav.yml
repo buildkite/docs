@@ -1099,6 +1099,8 @@
           path: "apis/workload-identity-federation/buildkite-agents"
         - name: "Working with AWS"
           path: "apis/workload-identity-federation/aws"
+        - name: "Working with Terraform"
+          path: "apis/workload-identity-federation/terraform"
     - name: "API differences"
       path: "apis/api-differences"
     - name: "Request log exports"

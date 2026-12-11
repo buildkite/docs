@@ -1,6 +1,6 @@
 # Working with Buildkite agents
 
-A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks.
+A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks. To run the Buildkite Terraform provider from a job, see [Working with Terraform](/docs/apis/workload-identity-federation/terraform).
 
 ## Create the workload identity
 
@@ -42,6 +42,8 @@ Keep two token behaviors in mind inside job scripts:
 
 - **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique `jti` that the workload identity accepts only once.
 - **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
+
+<a id="limit-which-jobs-can-exchange-tokens"></a>
 
 ## Narrow which jobs can exchange tokens
 

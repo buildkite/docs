@@ -18,8 +18,8 @@ config:
     actorFontWeight: 600
     bottomMarginAdj: 16
     mirrorActors: false
-    actorMargin: 35
-    width: 145
+    actorMargin: 40
+    width: 195
     messageMargin: 28
     diagramMarginX: 20
     diagramMarginY: 20
@@ -35,7 +35,7 @@ sequenceDiagram
     participant W as Workload
     participant P as OIDC provider
     participant T as Buildkite token<br/>exchange endpoint
-    participant A as Buildkite<br/>REST API
+    participant A as Buildkite<br/>APIs
     W->>P: Request OIDC token (unique jti)
     P-->>W: OIDC token (valid until exp)
     W->>T: Exchange promptly

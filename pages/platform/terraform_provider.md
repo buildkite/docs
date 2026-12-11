@@ -24,7 +24,7 @@ Once you have met the prerequisites (see [Before you start](#before-you-start)) 
 
 The Terraform provider requires the following Buildkite configuration values:
 
-- **API access token**: A [Buildkite API access token](/docs/apis/managing-api-tokens) (`BUILDKITE_API_TOKEN`) with `write_pipelines` and `read_pipelines` [REST API scopes and _GraphQL API access_](/docs/apis/managing-api-tokens#token-scopes) enabled. You can generate a token from your [API Access Tokens](https://buildkite.com/user/api-access-tokens) page.
+- **API access token**: A [Buildkite API access token](/docs/apis/managing-api-tokens) (`BUILDKITE_API_TOKEN`) with `write_pipelines` and `read_pipelines` [REST API scopes and _GraphQL API access_](/docs/apis/managing-api-tokens#token-scopes) enabled. You can generate a token from your [API Access Tokens](https://buildkite.com/user/api-access-tokens) page, or exchange an OIDC token in CI without storing a static secret using [workload identity federation with Terraform](/docs/apis/workload-identity-federation/terraform).
 
     **Note:** You can also add the `write_suites` REST API scope to this token, although this is only required if you plan to manage [Test Engine](/docs/pipelines/configure/tests) test suites using the Terraform provider.
 
