@@ -44,14 +44,14 @@ The disabled schedule's failure notification email contains the same error messa
 
 ## Schedule intervals
 
-The interval defines when the schedule will create builds. Schedules run in UTC time by default, and can be defined using either predefined intervals or standard crontab time syntax.
+Use a [predefined interval](#schedule-intervals-predefined-intervals) or a crontab expression to control when a schedule creates builds.
 
-> 🚧 Interval granularity
-> Buildkite only guarantees that scheduled builds run within 10 minutes of the scheduled time, and therefore does not support intervals less than 10 minutes.
+> 🚧 Scheduled build timing
+> Scheduled builds may be created after their scheduled time. Don't rely on exact timing.
 
 ### Predefined intervals
 
-Buildkite supports 6 predefined intervals:
+Use these aliases instead of writing out a crontab expression:
 
 <table>
   <thead>
@@ -60,15 +60,16 @@ Buildkite supports 6 predefined intervals:
   <tbody>
     <tr><th><code>@hourly</code></th><td>At the start of every hour</td><td><code>0 * * * *</code></td></tr>
     <tr><th><code>@daily</code> or <code>@midnight</code></th><td>Every day at midnight UTC</td><td><code>0 0 * * *</code></td></tr>
+    <tr><th><code>@noon</code></th><td>Every day at noon UTC</td><td><code>0 12 * * *</code></td></tr>
     <tr><th><code>@weekly</code></th><td>Every week at midnight Sunday UTC</td><td><code>0 0 * * 0</code></td></tr>
     <tr><th><code>@monthly</code></th><td>Every month, at midnight UTC on the first day</td><td><code>0 0 1 * *</code></td></tr>
-    <tr><th><code>@yearly</code></th><td>Every year, at midnight UTC on the first day</td><td><code>0 0 1 1 *</code></td></tr>
+    <tr><th><code>@yearly</code> or <code>@annually</code></th><td>Every year, at midnight UTC on the first day</td><td><code>0 0 1 1 *</code></td></tr>
   </tbody>
 </table>
 
 ### Crontab time syntax
 
-Intervals can be defined using a variant of the crontab time syntax:
+Use the standard five-field form for schedules. Separate the fields with spaces and optionally add a time zone at the end:
 
 ```
  ┌───────────── minute (0 - 59)
@@ -78,10 +79,12 @@ Intervals can be defined using a variant of the crontab time syntax:
  │ │ │ │ ┌───────────── day of week (0 - 6) (Sunday to Saturday)
  │ │ │ │ │          ┌─── time zone name or offset (optional)
  │ │ │ │ │          │
- * * * * * Australia/Melbourne
+ 0 9 * * * Australia/Melbourne
 ```
 
-A time zone can optionally be specified as the last segment, either as an [IANA Time Zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) like `Australia/Melbourne` or `Europe/Berlin`, or as an offset from UTC like `+09:00` or `-05:00`. If no time zone is given, the schedule will run in UTC.
+For the time zone, use an [IANA time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) such as `Australia/Melbourne` or `Europe/Berlin`, or a UTC offset such as `+09:00` or `-05:00`. If you omit the time zone, the schedule runs in UTC.
+
+The cron parser also accepts three-letter month and weekday names such as `JAN` and `SUN`, and `7` as another value for Sunday. The parser accepts a leading seconds field, but that field does not make scheduled builds run at second-level precision.
 
 > 📘 Default cron expression
 > When you create a new schedule, the **Cron Interval** field is pre-filled with a daily cron expression at a random minute and a random hour, for example, `37 14 * * *`. This spreads scheduled builds throughout the day, rather than clustering them at the top of the hour or at midnight UTC. You can edit this value to set any supported interval.
@@ -108,9 +111,13 @@ You can also use the offset + operator alongside a modulo value. For instance, a
 
 For more information on how modulo works, see the official documentation of [Fugit](https://github.com/floraison/fugit?tab=readme-ov-file#the-modulo-extension), which is used for extending the POSIX cron syntax in Buildkite.
 
-#### Unsupported syntax
+#### Validation rules
 
-The `~` random-value operator (for example, `0 ~ * * *`) is not supported in Buildkite Pipelines schedules and will be rejected at validation time.
+By default, Buildkite Pipelines requires the minutes selected by an expression to be at least ten minutes apart. This check uses only the minute field and includes the gap across the hour boundary. For example, `0,55 9 * * *` selects two times during the 09:00 UTC hour each day. The expression fails validation because the gap from `:55` to `:00` is five minutes.
+
+Buildkite Pipelines rejects the `~` random-value operator, for example, `0 ~ * * *`.
+
+To check expressions locally in CI, use `Fugit::Cron.do_parse` with [Fugit 1.14.0](https://github.com/floraison/fugit/tree/v1.14.0), the version Buildkite Pipelines currently uses. The parser version can change. Check the rules above separately: a successful parse does not guarantee that Buildkite Pipelines accepts the schedule.
 
 #### Examples
 
