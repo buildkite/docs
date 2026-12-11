@@ -1,6 +1,6 @@
 # Working with Buildkite agents
 
-A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks. To run the Buildkite Terraform provider from a job, see [Working with Terraform](/docs/apis/workload-identity-federation/terraform).
+A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks. To run Terraform from a job, see [Working with the Buildkite Terraform provider](/docs/apis/workload-identity-federation/terraform).
 
 ## Create the workload identity
 

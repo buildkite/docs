@@ -19,7 +19,7 @@ Product area | Resource access | Scopes
 [Organization administration](#organization-administration) | Not filtered by **Resource access** | `read_organizations`, `write_organizations`, `read_organization_settings`, `write_organization_settings`, `read_organization_member_security_settings`, `read_organization_sso`, `read_organization_api_access_tokens`, `revoke_organization_api_access_tokens`, `read_notification_services`, `write_notification_services`, `read_audit_events`, `read_organization_invitations`, `write_organization_invitations`, `read_api_request_logs`, `read_organization_repository_connections`, `read_portals`, `read_user`
 {: class="responsive-table"}
 
-Configure these settings when you [create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity). To manage resources with infrastructure as code, see [Working with Terraform](/docs/apis/workload-identity-federation/terraform).
+Configure these settings when you [create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity). To manage resources with infrastructure as code, see [Working with the Buildkite Terraform provider](/docs/apis/workload-identity-federation/terraform).
 
 ## Pipelines and builds
 

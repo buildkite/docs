@@ -333,7 +333,6 @@ security:
     - "apis/workload-identity-federation"
     - "apis/workload-identity-federation/supported-endpoints"
     - "apis/workload-identity-federation/buildkite-agents"
-    - "apis/workload-identity-federation/aws"
     - "apis/workload-identity-federation/terraform"
   related_topics:
     - governance
