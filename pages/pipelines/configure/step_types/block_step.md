@@ -21,7 +21,7 @@ steps:
 
 <%= image "confirm_modal.png", width: 2048/2, height: 2048/2, alt: "Screenshot of a basic block step" %>
 
-You can add form `fields` to block steps by adding a fields attribute. Block steps with input fields can only be defined using a `pipeline.yml`. There are two field types available: text or select. The select input type appears differently depending on how you configure the options. If there are more than five options, they appear in a searchable dropdown menu, even if you allow people to select multiple options. If there are five or fewer options and you allow people to select multiple options, they appear as checkboxes. If there are five or fewer options and you are required to select only one, they appear as radio buttons. If there are five or fewer options and the field is optional, they appear in a dropdown menu.
+You can add form `fields` to block steps by adding a fields attribute. Block steps with input fields can only be defined using a `pipeline.yml`. There are two field types available: text or select. The select input type appears differently depending on how you configure the options. If there are more than five options, they appear in a searchable dropdown menu, even if you allow people to select multiple options. If there are five or fewer options and you allow people to select multiple options, they appear as checkboxes. If there are five or fewer options and you are required to select only one, they appear as radio buttons. If there are five or fewer options and the field is optional and allows only one selection, they appear in a dropdown menu.
 
 The data you collect from these fields is then available to subsequent steps in the pipeline in the [build meta-data](/docs/pipelines/configure/build-meta-data).
 
