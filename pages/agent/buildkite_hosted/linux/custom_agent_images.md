@@ -130,7 +130,8 @@ Install the following tools in every custom agent image:
 Make Bash available as an executable within the image. You can use any Linux distribution that provides these tools. The image's architecture must match the queue that runs the job.
 
 > 📘 Image user
-> Buildkite Linux hosted agents do not support changing `USER` within the Dockerfile or setting the `GID` and `UID` environment variables.
+> Buildkite Linux hosted agents run as the `root` user and do not support changing `USER` within the Dockerfile or setting the `GID` and `UID` environment variables.
+> If your build or test commands require a non-root user, see [Running commands as a non-root user](/docs/agent/buildkite-hosted/linux#running-commands-as-a-non-root-user).
 
 ## Issues with starting a job
 
@@ -140,4 +141,5 @@ If a job does not start successfully, check the following:
 - Images in an internal container registry are only available within that registry's cluster. Build and use the image in the same cluster.
 - The image's architecture matches the queue's architecture.
 - The required tools are installed. Without `ca-certificates`, the agent cannot communicate with the Buildkite platform.
+- The custom Dockerfile does not set a non-root user with a `USER` instruction. A non-root `USER` in the Dockerfile prevents the hosted agent from creating runtime build directories on startup.
 - A public registry may rate-limit image downloads. Mirror the image in your internal container registry to avoid this issue.

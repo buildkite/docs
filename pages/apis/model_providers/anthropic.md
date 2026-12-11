@@ -37,7 +37,7 @@ The `--permission-mode bypassPermissions` flag is required for CI environments w
 
 ### Running as a non-root user
 
-Claude Code refuses to run with `--permission-mode bypassPermissions` as the root user for security reasons. If your Buildkite agent runs as root, use `su` to switch to a non-root user:
+Claude Code refuses to run with `--permission-mode bypassPermissions` as the root user for security reasons. If your Buildkite agent runs as root, use `su` to switch to a non-root user, as shown in the following example. For Linux hosted agents, see [Running commands as a non-root user](/docs/agent/buildkite-hosted/linux#running-commands-as-a-non-root-user).
 
 ```yaml
 steps:

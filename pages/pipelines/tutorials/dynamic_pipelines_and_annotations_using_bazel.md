@@ -29,7 +29,7 @@ Buildkite Pipelines requires an [agent](/docs/agent) running Bazel to build this
 
 ### Create a Buildkite hosted agent for macOS
 
-Unlike [Linux hosted agents](/docs/agent/buildkite-hosted/linux), which would require you to install Bazel or Bazelisk on the agent (for example, using an [agent image](/docs/agent/buildkite-hosted/linux#agent-images)), and implement other configurations to ensure that Bazel runs successfully on the agent (for example, ensuring Bazel runs as a non-root user), [macOS hosted agents](/docs/agent/buildkite-hosted/macos) already come pre-installed with Bazelisk and ready to run Bazel.
+Unlike [Linux hosted agents](/docs/agent/buildkite-hosted/linux), which would require you to install Bazel or Bazelisk on the agent (for example, using an [agent image](/docs/agent/buildkite-hosted/linux#agent-images)), and implement other configurations to ensure that Bazel runs successfully on the agent (for example, ensuring Bazel [runs as a non-root user](/docs/agent/buildkite-hosted/linux#running-commands-as-a-non-root-user)), [macOS hosted agents](/docs/agent/buildkite-hosted/macos) already come pre-installed with Bazelisk and ready to run Bazel.
 
 You can create the first [Buildkite hosted agent](/docs/agent/buildkite-hosted) for [macOS](/docs/agent/buildkite-hosted/macos) within a Buildkite organization for a two-week free trial, after which a usage cost (based on the agent's capacity) is charged per minute.
 
