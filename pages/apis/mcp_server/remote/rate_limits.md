@@ -6,7 +6,7 @@ Requests through the [API token pass-through endpoint](/docs/apis/mcp-server#api
 
 ## Checking rate limit details
 
-For requests subject to the separate MCP quota, rate limit status is available in the following REST API response headers.
+For requests subject to the separate MCP quota, the underlying REST API returns rate limit status in the following response headers. The Buildkite MCP server does not include these headers in MCP tool responses.
 
 - `RateLimit-Remaining`: The remaining requests that can be made within the current time window.
 - `RateLimit-Limit`: The current rate limit.
