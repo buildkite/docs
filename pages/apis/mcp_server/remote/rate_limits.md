@@ -26,9 +26,9 @@ You can also inspect your current remote MCP server rate limit status without ma
 
 ## Exceeding the rate limit
 
-Once your Buildkite MCP server rate limit is exceeded, API requests made by the MCP server on your behalf fail with a `429` HTTP status code until the rate limit window is reset. The window resets after every 60 seconds, from which requests will work again.
+Once your Buildkite MCP server rate limit is exceeded, the underlying REST API requests fail with a `429` HTTP status code until the rate limit window resets. The MCP server returns the REST API error body to the AI client as an MCP tool error, without the HTTP status or response headers. The window resets every 60 seconds, after which requests work again.
 
-The `429` response body includes additional context:
+The REST API error body includes additional context:
 
 ```json
 {
@@ -40,10 +40,10 @@ The `429` response body includes additional context:
 }
 ```
 
-When an AI client receives a `429` response:
+When an AI client receives a rate limit tool error:
 
 1. Stop repeated or parallel retries.
-1. Find out which limit was exceeded. If your client surfaces the REST API error, check the `scope` and `reset` fields. A scope of `mcp` identifies the separate MCP quota. If you have access to the REST API response headers, see [Checking rate limit details](#checking-rate-limit-details).
+1. Find out which limit was exceeded. Check the `scope` and `reset` fields in the tool error body. A scope of `mcp` identifies the separate MCP quota.
 1. Wait for the indicated reset time before retrying. If no reset time is available, use a bounded retry with backoff.
 1. Reduce the number of tool calls by narrowing the prompt, enabling only the required [toolsets](/docs/apis/mcp-server/tools/toolsets), or asking the client to summarize results in one pass.
 
@@ -52,7 +52,7 @@ Requests can also be limited by other components in the request path:
 - The OAuth token endpoint that clients use to refresh their sessions can apply a separate rate limit. If refresh returns `429`, wait before trying again.
 - A web application firewall (WAF), customer-managed gateway, or proxy can apply its own limits.
 
-If a `429` response doesn't identify the `mcp` scope, check the REST API, gateway, and proxy response headers and logs to identify which component returned it. Do not configure immediate retries for `429` responses because they increase load without restoring capacity.
+If a rate limit error doesn't identify the `mcp` scope, check your current MCP quota using the organization rate limits endpoint, and check the gateway and proxy logs to identify which component returned the error. Do not configure immediate retries for `429` responses because they increase load without restoring capacity.
 
 ## Recovering from authentication errors
 
