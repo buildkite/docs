@@ -4,52 +4,52 @@ You can run the [Buildkite Terraform provider](/docs/platform/terraform-provider
 
 ## Run Terraform in a Buildkite Pipelines job
 
-1. Configure the provider in `provider.tf` with your Buildkite organization slug. Omit `api_token` so the provider reads `BUILDKITE_API_TOKEN` from the environment:
+Configure the provider in `provider.tf` with your Buildkite organization slug, omitting `api_token` so the provider reads `BUILDKITE_API_TOKEN` from the environment:
 
-    ```hcl
-    terraform {
-      required_providers {
-        buildkite = {
-          source  = "buildkite/buildkite"
-          version = "~> 1.0"
-        }
-      }
+```hcl
+terraform {
+  required_providers {
+    buildkite = {
+      source  = "buildkite/buildkite"
+      version = "~> 1.0"
     }
+  }
+}
 
-    provider "buildkite" {
-      organization = "acme-inc"
-    }
-    ```
-    {: codeblock-file="provider.tf"}
+provider "buildkite" {
+  organization = "acme-inc"
+}
+```
+{: codeblock-file="provider.tf"}
 
-1. Create a workload identity using the **Buildkite Agents** preset (see [Working with Buildkite agents](/docs/apis/workload-identity-federation/buildkite-agents)). Configure **Resource access** and **Scopes** for the Terraform resources you manage (see [Choose scopes and resource access](#choose-scopes-and-resource-access)), and set **Maximum token lifetime (seconds)** to cover your longest Terraform run (for example, `1800`).
+Next, [create a workload identity](/docs/apis/workload-identity-federation/buildkite-agents#create-the-workload-identity) using the **Buildkite Agents** preset. Configure **Resource access** and **Scopes** for the Terraform resources you manage (see [Choose scopes and resource access](#choose-scopes-and-resource-access)), and set **Maximum token lifetime (seconds)** to cover your longest Terraform run (for example, `1800`).
 
-1. In `pipeline.yml`, request an agent OIDC token with a matching `--lifetime`, exchange it for `BUILDKITE_API_TOKEN`, and run Terraform:
+In `pipeline.yml`, request an agent OIDC token with a matching `--lifetime`, exchange it for `BUILDKITE_API_TOKEN`, and run Terraform:
 
-    ```yaml
-    steps:
-      - label: "Apply Buildkite Terraform"
-        key: "terraform-apply"
-        env:
-          BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
-          BUILDKITE_AUDIENCE: "YOUR_OIDC_AUDIENCE"
-        command: |
-          OIDC_TOKEN="$$(buildkite-agent oidc request-token \
-            --audience "$$BUILDKITE_AUDIENCE" \
-            --lifetime 1800)"
+```yaml
+steps:
+  - label: "Apply Buildkite Terraform"
+    key: "terraform-apply"
+    env:
+      BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
+      BUILDKITE_AUDIENCE: "YOUR_OIDC_AUDIENCE"
+    command: |
+      OIDC_TOKEN="$$(buildkite-agent oidc request-token \
+        --audience "$$BUILDKITE_AUDIENCE" \
+        --lifetime 1800)"
 
-          export BUILDKITE_API_TOKEN="$$(curl -sSf https://buildkite.com/oauth/token \
-            -d "grant_type=client_credentials" \
-            -d "client_id=$$BUILDKITE_CLIENT_ID" \
-            -d "client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer" \
-            -d "client_assertion=$$OIDC_TOKEN" | jq -r .access_token)"
+      export BUILDKITE_API_TOKEN="$$(curl -sSf https://buildkite.com/oauth/token \
+        -d "grant_type=client_credentials" \
+        -d "client_id=$$BUILDKITE_CLIENT_ID" \
+        -d "client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer" \
+        -d "client_assertion=$$OIDC_TOKEN" | jq -r .access_token)"
 
-          terraform init
-          terraform apply -auto-approve
-    ```
-    {: codeblock-file="pipeline.yml"}
+      terraform init
+      terraform apply -auto-approve
+```
+{: codeblock-file="pipeline.yml"}
 
-    You can use the same pattern from GitHub Actions or AWS by exchanging that platform's OIDC token into `BUILDKITE_API_TOKEN` before running `terraform plan` or `terraform apply`.
+You can use the same pattern from GitHub Actions or AWS by exchanging that platform's OIDC token into `BUILDKITE_API_TOKEN` before running `terraform plan` or `terraform apply`.
 
 ## Plan for token lifetime
 
