@@ -21,7 +21,7 @@ steps:
 
 <%= image "confirm_modal.png", width: 2048/2, height: 2048/2, alt: "Screenshot of a basic block step" %>
 
-You can add form `fields` to block steps by adding a fields attribute. Block steps with input fields can only be defined using a `pipeline.yml`. There are two field types available: text or select. The select input type displays differently depending on how you configure the options. If you allow people to select multiple options, they display as checkboxes. If you are required to select only one option from six or fewer, they display as radio buttons. Otherwise, the options display in a dropdown menu.
+You can add form `fields` to block steps by adding a fields attribute. Block steps with input fields can only be defined using a `pipeline.yml`. There are two field types available: text or select. The select input type displays differently depending on how you configure the options. If there are more than five options, they display in a searchable dropdown menu, even if you allow people to select multiple options. If there are five or fewer options and you allow people to select multiple options, they display as checkboxes. If there are five or fewer options and you are required to select only one, they display as radio buttons. Otherwise, the options display in a dropdown menu.
 
 The data you collect from these fields is then available to subsequent steps in the pipeline in the [build meta-data](/docs/pipelines/configure/build-meta-data).
 
@@ -244,8 +244,8 @@ Required attributes:
     <td><code>options</code></td>
     <td>
       The list of select field options.<br/>
-      For six or fewer options they'll be displayed as radio buttons, otherwise they'll be displayed in a dropdown box.<br/>
-      If selecting multiple options is permitted, the options will be displayed as checkboxes.
+      For more than five options they'll be displayed in a searchable dropdown box, including when selecting multiple options is permitted.<br/>
+      For five or fewer options they'll be displayed as checkboxes if selecting multiple options is permitted, or as radio buttons if the field is required.
     </td>
   </tr>
 </table>
@@ -288,6 +288,7 @@ Optional attributes:
     <td>
       A boolean value that defines whether multiple options may be selected.<br/>
       When multiple options are selected, they are delimited in the meta-data field by a newline (<code>\n</code>).<br/>
+      When the field is displayed as checkboxes and filled in on the <a href="/docs/pipelines/configure/build-meta-data#using-build-input-parameters"><strong>New Build</strong> dialog</a>, the selected options are currently delimited by a comma (<code>,</code>) instead.<br/>
       <em>Default:</em> <code>false</code>
     </td>
   </tr>
