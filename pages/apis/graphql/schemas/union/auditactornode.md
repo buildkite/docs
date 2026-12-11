@@ -40,4 +40,7 @@ Kinds of actors which can perform audit events
 <a href="/docs/apis/graphql/schemas/object/user" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT User">
   <code>User</code>
 </a>
+<a href="/docs/apis/graphql/schemas/object/workloadidentity" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT WorkloadIdentity">
+  <code>WorkloadIdentity</code>
+</a>
 </div>

@@ -272,4 +272,7 @@ An object with an ID.
 <a href="/docs/apis/graphql/schemas/object/viewer" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT Viewer">
   <code>Viewer</code>
 </a>
+<a href="/docs/apis/graphql/schemas/object/workloadidentity" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT WorkloadIdentity">
+  <code>WorkloadIdentity</code>
+</a>
 </div>

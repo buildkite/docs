@@ -1012,6 +1012,11 @@ Context for an audit event created during an REST/GraphQL API request
 """
 type AuditAPIContext {
   """
+  The verified OIDC claims of the workload identity token used to authenticate the request
+  """
+  oidcClaims: JSON
+
+  """
   The API access token UUID used to authenticate the request
   """
   requestApiAccessTokenUuid: String
@@ -1060,7 +1065,7 @@ type AuditActor {
 """
 Kinds of actors which can perform audit events
 """
-union AuditActorNode = APIApplication | Agent | User
+union AuditActorNode = APIApplication | Agent | User | WorkloadIdentity
 
 """
 All the possible types of actors in an Audit Event
@@ -1069,6 +1074,7 @@ enum AuditActorType {
   AGENT
   API_APPLICATION
   USER
+  WORKLOAD_IDENTITY
 }
 
 """
@@ -8202,6 +8208,17 @@ type Organization implements Node {
     clustered: Boolean = true
     createdAtFrom: DateTime
     createdAtTo: DateTime
+
+    """
+    Exclude pipelines in any of these clusters, by UUID or GraphQL ID. Include
+    `unclustered` to exclude pipelines without a cluster
+    """
+    excludeClusters: [ID!]
+
+    """
+    Exclude pipelines that have any of these tags
+    """
+    excludeTags: [String!]
 
     """
     Only return favorited pipelines
@@ -17480,6 +17497,27 @@ type ViewerPermissions {
   Whether the viewer can configure two-factor authentication
   """
   totpConfigure: Permission!
+}
+
+"""
+A workload identity
+"""
+type WorkloadIdentity implements Node {
+  """
+  A description of this workload identity
+  """
+  description: String!
+  id: ID!
+
+  """
+  The name of this workload identity
+  """
+  name: String!
+
+  """
+  The public UUID of this workload identity
+  """
+  uuid: ID!
 }
 
 """

@@ -1074,6 +1074,8 @@
     path: apis/graphql/schemas/object/viewer
   - name: ViewerPermissions
     path: apis/graphql/schemas/object/viewerpermissions
+  - name: WorkloadIdentity
+    path: apis/graphql/schemas/object/workloadidentity
   - name: __Directive
     path: apis/graphql/schemas/object/--directive
   - name: __EnumValue
