@@ -129,13 +129,10 @@ Use the details below when configuring provider presets, exact claim matching, C
 
 Multi-tenant platforms sign OIDC tokens for every customer from a single issuer URL, so Buildkite requires an owner claim in **Claims** for shared issuers:
 
-Preset | OIDC issuer | Required in **Claims** | Example **OIDC subject**
------- | ----------- | ---------------------- | ------------------------
-**Buildkite Agents** | `https://agent.buildkite.com` | `organization_id` or `organization_slug` | `organization:acme-inc:pipeline:deploy:ref:refs/heads/main:commit:*:step:*`
-**GitHub Actions** | `https://token.actions.githubusercontent.com` | `repository_id` or `repository_owner_id` | `repo:acme-inc/app:ref:refs/heads/main`
-**AWS** | Your AWS account outbound OIDC issuer URL | None (use **Claim conditions** for nested `https://sts.amazonaws.com/` claims) | `arn:aws:iam::123456789012:role/deploy`
-**Custom** | Your issuer's HTTPS URL | Optional (up to 10 top-level claims) | Issuer-specific `sub` pattern
-{: class="responsive-table"}
+- **Buildkite Agents (`https://agent.buildkite.com`):** Requires `organization_id` or `organization_slug` in **Claims** (for example, `{"organization_id": "00000000-0000-4000-8000-000000000001"}`), with an **OIDC subject** such as `organization:acme-inc:pipeline:deploy:ref:refs/heads/main:commit:*:step:*`.
+- **GitHub Actions (`https://token.actions.githubusercontent.com`):** Requires `repository_id` or `repository_owner_id` in **Claims**, with an **OIDC subject** such as `repo:acme-inc/app:ref:refs/heads/main`.
+- **AWS (account outbound OIDC issuer URL):** Leave **Claims** empty (`{}`), match the IAM role ARN in **OIDC subject** (such as `arn:aws:iam::123456789012:role/deploy`), and check nested `https://sts.amazonaws.com/` claims in **Claim conditions**.
+- **Custom (your issuer's HTTPS URL):** Optionally match up to 10 top-level claims in **Claims**, alongside your issuer's `sub` pattern.
 
 Prefer immutable IDs (`organization_id`, `repository_id`, `repository_owner_id`) over slugs or names, which can change or be reused. **Claims** checks up to 10 top-level scalar claims and matches JSON types strictly (`"42"` doesn't match `42`).
 
