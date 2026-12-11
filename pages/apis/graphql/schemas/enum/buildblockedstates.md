@@ -33,11 +33,9 @@ All the possible blocked states a build can be in
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>FAILED</code></strong></p><p>The blocked build is failed</p></td></tr><tr><td><p><strong><code>PASSED</code></strong></p><p>The blocked build is passed</p></td></tr><tr><td><p><strong><code>RUNNING</code></strong></p><p>The blocked build is running</p></td></tr>
   </tbody>

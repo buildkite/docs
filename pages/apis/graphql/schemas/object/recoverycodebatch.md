@@ -25,11 +25,9 @@ toc: false
 A batch of recovery codes
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>active</code><a href="/docs/apis/graphql/schemas/scalar/boolean" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Boolean"><code>Boolean!</code></a></h3><p>Whether the batch of recovery codes is active</p></td></tr><tr><td><h3 class="is-small has-pills"><code>codes</code><a href="/docs/apis/graphql/schemas/object/recoverycode" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT RecoveryCode"><code>[RecoveryCode!]</code></a></h3><p>The recovery codes from this batch. Codes are consumed when used, and codes will be included in this list whether consumed or not</p></td></tr><tr><td><h3 class="is-small has-pills"><code>id</code><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></h3></td></tr>
   </tbody>

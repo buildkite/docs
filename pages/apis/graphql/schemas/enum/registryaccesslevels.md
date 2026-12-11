@@ -33,11 +33,9 @@ The access levels that can be assigned to a registry
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>READ_AND_WRITE</code></strong></p><p>Allow read and push</p></td></tr><tr><td><p><strong><code>READ_ONLY</code></strong></p><p>Read only</p></td></tr><tr><td><p><strong><code>READ_WRITE_AND_ADMIN</code></strong></p><p>Allow read, push, delete and management</p></td></tr>
   </tbody>

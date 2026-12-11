@@ -33,11 +33,9 @@ All the possible types of actors in an Audit Event
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>AGENT</code></strong></p></td></tr><tr><td><p><strong><code>API_APPLICATION</code></strong></p></td></tr><tr><td><p><strong><code>USER</code></strong></p></td></tr><tr><td><p><strong><code>WORKLOAD_IDENTITY</code></strong></p></td></tr>
   </tbody>

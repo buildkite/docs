@@ -185,6 +185,15 @@ func TestFormatDescriptionFormatsCommandLineExamples(t *testing.T) {
 	}
 }
 
+func TestFormatDescriptionFormatsPlaceholders(t *testing.T) {
+	got := formatDescription("Writes .buildkite/pipeline.<vendor>.yml. Uses a bk/preflight/<preflight_id> branch (bk/preflight/<uuid>).")
+	want := "Writes `.buildkite/pipeline.<vendor>.yml`. Uses a `bk/preflight/<preflight_id>` branch (`bk/preflight/<uuid>`)."
+
+	if got != want {
+		t.Fatalf("formatDescription() = %q, want %q", got, want)
+	}
+}
+
 func TestFormatDescriptionFormatsStdinMarker(t *testing.T) {
 	got := formatDescription("Read the secret value from a file, or from stdin with -. Content is preserved exactly.")
 	want := "Read the secret value from a file, or from stdin with `-`. Content is preserved exactly."

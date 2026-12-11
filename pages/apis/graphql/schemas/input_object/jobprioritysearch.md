@@ -27,11 +27,9 @@ Search jobs by priority
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>max</code></strong><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int</code></a></p><p>The maximum priority to search (inclusive)</p></td></tr><tr><td><p><strong><code>min</code></strong><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int</code></a></p><p>The minimum priority to search (inclusive)</p></td></tr><tr><td><p><strong><code>number</code></strong><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>[Int!]</code></a></p><p>The priority number to search</p></td></tr>
   </tbody>

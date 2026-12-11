@@ -33,11 +33,9 @@ The scope of the annotation
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>BUILD</code></strong></p><p>The annotation is scoped to a build</p></td></tr><tr><td><p><strong><code>JOB</code></strong></p><p>The annotation is scoped to a job</p></td></tr>
   </tbody>

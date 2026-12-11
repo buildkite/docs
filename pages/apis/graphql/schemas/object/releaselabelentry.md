@@ -25,11 +25,9 @@ toc: false
 A key/value label assigned to a Releases resource, with its organization-wide label definition if one exists
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>key</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String!</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>label</code><a href="/docs/apis/graphql/schemas/object/releaselabel" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT ReleaseLabel"><code>ReleaseLabel</code></a></h3><p>The organization-wide label definition for this key, or null for free-form labels</p></td></tr><tr><td><h3 class="is-small has-pills"><code>value</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String!</code></a></h3></td></tr>
   </tbody>

@@ -28,11 +28,9 @@ toc: false
 Append 1–100 observations atomically, including on archived infrastructure. Identical retries return the original observations.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/releaseobservationsreportinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT ReleaseObservationsReportInput"><code>ReleaseObservationsReportInput!</code></a></h3><p>Parameters for ReleaseObservationsReport</p></td></tr>
   </tbody>

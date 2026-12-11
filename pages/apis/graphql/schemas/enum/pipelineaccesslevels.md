@@ -33,11 +33,9 @@ The access levels that can be assigned to a pipeline
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>BUILD_AND_READ</code></strong></p><p>Allows builds and read only</p></td></tr><tr><td><p><strong><code>MANAGE_BUILD_AND_READ</code></strong></p><p>Allows edits, builds and reads</p></td></tr><tr><td><p><strong><code>READ_ONLY</code></strong></p><p>Read only - no builds or edits</p></td></tr>
   </tbody>

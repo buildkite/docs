@@ -28,11 +28,9 @@ toc: false
 Revoke an invitation to an organization so that it can no longer be accepted.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/organizationinvitationrevokeinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT OrganizationInvitationRevokeInput"><code>OrganizationInvitationRevokeInput!</code></a></h3><p>Parameters for OrganizationInvitationRevoke</p></td></tr>
   </tbody>

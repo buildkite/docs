@@ -25,11 +25,9 @@ toc: false
 GitHub App Installation Rate Limit (limits set by GitHub)
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>limit</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int!</code></a></h3><p>The maximum number of requests that Buildkite is permitted to make per hour, as set by GitHub.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>remaining</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int!</code></a></h3><p>The number of requests remaining in the current rate limit window.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>resetAt</code><a href="/docs/apis/graphql/schemas/scalar/datetime" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR DateTime"><code>DateTime!</code></a></h3><p>The time at which the current rate limit window resets</p></td></tr><tr><td><h3 class="is-small has-pills"><code>used</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int!</code></a></h3><p>The number of requests remaining in the current rate limit window.</p></td></tr>
   </tbody>

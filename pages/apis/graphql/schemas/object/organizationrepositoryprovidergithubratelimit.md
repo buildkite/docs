@@ -25,11 +25,9 @@ toc: false
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>mostRecent</code><a href="/docs/apis/graphql/schemas/object/githubratelimit" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT GitHubRateLimit"><code>GitHubRateLimit</code></a></h3><p>The most recent rate limit data from GitHub</p></td></tr>
   </tbody>

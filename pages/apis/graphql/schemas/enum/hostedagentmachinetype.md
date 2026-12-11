@@ -33,11 +33,9 @@ Possible machine types for the hosted agent instance
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>LINUX</code></strong></p><p>Linux</p></td></tr><tr><td><p><strong><code>MACOS</code></strong></p><p>macOS</p></td></tr><tr><td><p><strong><code>WINDOWS</code></strong></p><p>Windows</p></td></tr>
   </tbody>

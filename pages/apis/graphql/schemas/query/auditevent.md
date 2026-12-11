@@ -28,11 +28,9 @@ toc: false
 Find an audit event via its uuid
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>uuid</code><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></h3><p>The UUID for the audit event i.e. <code>0bd5ea7c-89b3-4f40-8ca3-ffac805771eb</code></p></td></tr>
   </tbody>

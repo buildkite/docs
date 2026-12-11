@@ -28,11 +28,9 @@ toc: false
 Restore an archived Resource. Its labels must satisfy the current label definitions.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/releaseresourceunarchiveinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT ReleaseResourceUnarchiveInput"><code>ReleaseResourceUnarchiveInput!</code></a></h3><p>Parameters for ReleaseResourceUnarchive</p></td></tr>
   </tbody>

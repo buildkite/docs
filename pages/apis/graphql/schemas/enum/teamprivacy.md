@@ -33,11 +33,9 @@ Whether a team is visible or secret within an organization
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>SECRET</code></strong></p><p>Visible to organization administrators and members</p></td></tr><tr><td><p><strong><code>VISIBLE</code></strong></p><p>Visible to all members of the organization</p></td></tr>
   </tbody>

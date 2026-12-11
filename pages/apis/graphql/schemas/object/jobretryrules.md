@@ -25,11 +25,9 @@ toc: false
 Retry Rules for a job
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>automatic</code><a href="/docs/apis/graphql/schemas/object/jobretryruleautomatic" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT JobRetryRuleAutomatic"><code>[JobRetryRuleAutomatic]</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>manual</code><a href="/docs/apis/graphql/schemas/scalar/boolean" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Boolean"><code>Boolean</code></a></h3></td></tr>
   </tbody>

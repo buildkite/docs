@@ -33,11 +33,9 @@ The source that triggered a build
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>API</code></strong></p><p>The build was triggered via the REST API</p></td></tr><tr><td><p><strong><code>MANUAL</code></strong></p><p>The build was triggered manually from the web interface</p></td></tr><tr><td><p><strong><code>SCHEDULE</code></strong></p><p>The build was triggered by a pipeline schedule</p></td></tr><tr><td><p><strong><code>TRIGGER_JOB</code></strong></p><p>The build was triggered by a trigger step in another build</p></td></tr><tr><td><p><strong><code>WEBHOOK</code></strong></p><p>The build was triggered by a webhook</p></td></tr>
   </tbody>

@@ -28,11 +28,9 @@ toc: false
 Create a webhook on the repository for a pipeline.  This mutation creates a webhook on the pipeline's source repository (e.g., GitHub) that will trigger builds when code is pushed. Requires a GitHub App integration to be configured for the organization.  Returns an error if a webhook already exists for the repository.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/pipelinecreatewebhookinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT PipelineCreateWebhookInput"><code>PipelineCreateWebhookInput!</code></a></h3><p>Parameters for PipelineCreateWebhook</p></td></tr>
   </tbody>

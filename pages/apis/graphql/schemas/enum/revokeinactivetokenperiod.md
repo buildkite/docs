@@ -33,11 +33,9 @@ API tokens with access to this organization will be automatically revoked after 
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>DAYS_180</code></strong></p><p>Revoke organization access from API tokens after 180 days of inactivity</p></td></tr><tr><td><p><strong><code>DAYS_30</code></strong></p><p>Revoke organization access from API tokens after 30 days of inactivity</p></td></tr><tr><td><p><strong><code>DAYS_365</code></strong></p><p>Revoke organization access from API tokens after 365 days of inactivity</p></td></tr><tr><td><p><strong><code>DAYS_60</code></strong></p><p>Revoke organization access from API tokens after 60 days of inactivity</p></td></tr><tr><td><p><strong><code>DAYS_90</code></strong></p><p>Revoke organization access from API tokens after 90 days of inactivity</p></td></tr><tr><td><p><strong><code>NEVER</code></strong></p><p>Never revoke organization access from inactive API tokens</p></td></tr>
   </tbody>

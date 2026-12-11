@@ -211,6 +211,29 @@
     color: currentColor;
   }
 
+  // A caption is drawn as the table's header row.
+  table:has(> caption) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  caption {
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 0 0 1px #28205020;
+    padding: 16px;
+    text-align: left;
+
+    // Responsive tables are blocks below this width, so the caption
+    // would shrink to its text instead of spanning the table.
+    @media (max-width: ($screen-md - 1)) {
+      display: block;
+    }
+
+    h2 {
+      margin: 0;
+    }
+  }
+
   tbody tr {
     border-top: 1px solid $navy-100;
     border-bottom: 1px solid $navy-100;

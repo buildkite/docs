@@ -25,11 +25,9 @@ toc: false
 Steps defined on a pipeline
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>yaml</code><a href="/docs/apis/graphql/schemas/scalar/yaml" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR YAML"><code>YAML</code></a></h3><p>A YAML representation of the pipeline steps</p></td></tr>
   </tbody>

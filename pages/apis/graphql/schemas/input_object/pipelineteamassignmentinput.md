@@ -27,11 +27,9 @@ Used to assign teams to pipelines
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>accessLevel</code></strong><a href="/docs/apis/graphql/schemas/enum/pipelineaccesslevels" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM PipelineAccessLevels"><code>PipelineAccessLevels</code></a></p><p>The access level members within the team have to the pipeline</p><p>Default value: MANAGE_BUILD_AND_READ</p></td></tr><tr><td><p><strong><code>id</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></p><p>The ID of the team you want to be assigned</p></td></tr>
   </tbody>

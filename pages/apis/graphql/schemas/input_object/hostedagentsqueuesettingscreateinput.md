@@ -27,11 +27,9 @@ Settings for hosted agents on this queue
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>instanceShape</code></strong><a href="/docs/apis/graphql/schemas/enum/hostedagentinstanceshapename" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM HostedAgentInstanceShapeName"><code>HostedAgentInstanceShapeName!</code></a></p><p>Hosted agent instance shape</p></td></tr><tr><td><p><strong><code>platformSettings</code></strong><a href="/docs/apis/graphql/schemas/input-object/hostedagentsplatformsettingsinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT HostedAgentsPlatformSettingsInput"><code>HostedAgentsPlatformSettingsInput</code></a></p><p>Per-platform settings for hosted agents on this queue</p></td></tr>
   </tbody>

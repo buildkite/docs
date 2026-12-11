@@ -27,11 +27,9 @@ A raw Resource observation naming exactly one of resource or resourceId. Omitted
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>eventId</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></p><p>A client-generated UUIDv7, unique within the Resource</p></td></tr><tr><td><p><strong><code>occurredAt</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p><p>RFC3339 timestamp; omit to use server recording time</p></td></tr><tr><td><p><strong><code>resource</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p><p>A registered Resource's name</p></td></tr><tr><td><p><strong><code>resourceId</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID</code></a></p><p>A registered Resource's ID</p></td></tr><tr><td><p><strong><code>type</code></strong><a href="/docs/apis/graphql/schemas/enum/releaseresourceobservationtype" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM ReleaseResourceObservationType"><code>ReleaseResourceObservationType!</code></a></p></td></tr><tr><td><p><strong><code>versionId</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></p><p>The ID of a published Version of the Resource's Deployable</p></td></tr>
   </tbody>

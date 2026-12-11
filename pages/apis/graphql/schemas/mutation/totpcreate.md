@@ -28,11 +28,9 @@ toc: false
 Create a new TOTP configuration for the current user.  This will produce a TOTP configuration with an associated set of Recovery Codes. The Recovery Codes must be presented to the user prior to the TOTP's activation with `totpActivate`. Neither TOTP configuration nor Recovery Codes will be usable until they have been activated.  This mutation is private, requires an escalated session, and cannot be accessed via the public GraphQL API.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/totpcreateinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT TOTPCreateInput"><code>TOTPCreateInput!</code></a></h3><p>Parameters for TOTPCreate</p></td></tr>
   </tbody>

@@ -55,6 +55,8 @@ var (
 	commandLineExampleRE = regexp.MustCompile(`\be\.g\. (--[a-zA-Z0-9-]+(?: "[^"]*")?)`)
 	identifierRE         = regexp.MustCompile(`\b[a-zA-Z][a-zA-Z0-9]*_[a-zA-Z0-9_]+\b`)
 	literalListItemRE    = regexp.MustCompile(`(?m)^- ([a-z][a-z0-9-]*)( \()`)
+	// Unformatted <placeholder> text would render as an unknown HTML element.
+	placeholderRE = regexp.MustCompile(`[^\s"(),]*<[a-z][a-z0-9_-]*>(?:[^\s"(),]*[^\s"(),.:;])?`)
 )
 
 func main() {
@@ -733,6 +735,10 @@ func formatDescription(description string) string {
 	description = strings.ReplaceAll(description, "stdin with -", "stdin with `-`")
 	// Help is plain text. Format identifiers as code without nesting existing spans.
 	parts := strings.Split(description, "`")
+	for i := 0; i < len(parts); i += 2 {
+		parts[i] = placeholderRE.ReplaceAllString(parts[i], "`$0`")
+	}
+	parts = strings.Split(strings.Join(parts, "`"), "`")
 	for i := 0; i < len(parts); i += 2 {
 		parts[i] = identifierRE.ReplaceAllString(parts[i], "`$0`")
 		parts[i] = literalListItemRE.ReplaceAllString(parts[i], "- `$1`$2")

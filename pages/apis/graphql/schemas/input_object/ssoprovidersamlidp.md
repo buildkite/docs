@@ -27,11 +27,9 @@ toc: false
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>certificate</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p></td></tr><tr><td><p><strong><code>issuer</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p></td></tr><tr><td><p><strong><code>metadata</code></strong><a href="/docs/apis/graphql/schemas/input-object/ssoprovidersamlidpmetadata" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT SSOProviderSAMLIdPMetadata"><code>SSOProviderSAMLIdPMetadata</code></a></p></td></tr><tr><td><p><strong><code>ssoURL</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p></td></tr>
   </tbody>

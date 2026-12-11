@@ -25,11 +25,9 @@ toc: false
 Permissions information about what actions the current user can do against the team
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>pipelineView</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can see the pipelines within the team</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamDelete</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can delete the team</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamMemberCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can administer add members from the organization to this team</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamPipelineCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can add pipelines from other teams to this one</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamRegistryCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can add registries from other teams to this one</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamSuiteCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can add suites from other teams to this one</p></td></tr><tr><td><h3 class="is-small has-pills"><code>teamUpdate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission</code></a></h3><p>Whether the user can update the team's name and description</p></td></tr>
   </tbody>

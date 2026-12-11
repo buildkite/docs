@@ -27,11 +27,9 @@ toc: false
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>mode</code></strong><a href="/docs/apis/graphql/schemas/enum/organizationmemberssomodeenum" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM OrganizationMemberSSOModeEnum"><code>OrganizationMemberSSOModeEnum!</code></a></p></td></tr>
   </tbody>

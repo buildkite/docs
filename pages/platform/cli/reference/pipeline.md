@@ -333,7 +333,7 @@ The command will automatically detect the vendor based on the file path and name
 if not specified.
 
 When using --file, the converted pipeline is saved to
-.buildkite/pipeline.<vendor>.yml by default. When reading from stdin, output
+`.buildkite/pipeline.<vendor>.yml` by default. When reading from stdin, output
 goes to stdout by default. Use the --output flag to specify a custom output path
 in either case.
 
@@ -349,7 +349,7 @@ bk pipeline convert --file=STRING [flags]
 | Flag | Description |
 | --- | --- |
 | `-F`, `--file=STRING` | Path to the pipeline file to convert (required) |
-| `-o`, `--output=STRING` | Custom path to save the converted pipeline (default: .buildkite/pipeline.<vendor>.yml) |
+| `-o`, `--output=STRING` | Custom path to save the converted pipeline (default: `.buildkite/pipeline.<vendor>.yml`) |
 | `-v`, `--vendor=STRING` | CI/CD vendor (auto-detected if the file name matches vendor path and name - otherwise, needs to be specified) |
 | `--debug` | Log HTTP API traffic to stderr; bodies may contain sensitive data |
 | `--org=STRING` | Organization slug for this invocation (overrides environment and configuration) |

@@ -25,11 +25,9 @@ toc: false
 An event created when a stack notification is triggered
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>actor</code><a href="/docs/apis/graphql/schemas/object/jobeventactor" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT JobEventActor"><code>JobEventActor!</code></a></h3><p>The actor that caused this event to occur</p></td></tr><tr><td><h3 class="is-small has-pills"><code>id</code><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>job</code><a href="/docs/apis/graphql/schemas/object/jobtypecommand" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT JobTypeCommand"><code>JobTypeCommand!</code></a></h3><p>The job that this event belongs to</p></td></tr><tr><td><h3 class="is-small has-pills"><code>message</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>Message from the stack notification</p></td></tr><tr><td><h3 class="is-small has-pills"><code>timestamp</code><a href="/docs/apis/graphql/schemas/scalar/datetime" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR DateTime"><code>DateTime!</code></a></h3><p>The time when the event occurred</p></td></tr><tr><td><h3 class="is-small has-pills"><code>type</code><a href="/docs/apis/graphql/schemas/enum/jobeventtype" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM JobEventType"><code>JobEventType!</code></a></h3><p>The type of event</p></td></tr><tr><td><h3 class="is-small has-pills"><code>uuid</code><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></h3><p>The public UUID for this job event</p></td></tr>
   </tbody>

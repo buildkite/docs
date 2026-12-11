@@ -25,11 +25,9 @@ toc: false
 Information about the SSO setup for this invited organization member
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>mode</code><a href="/docs/apis/graphql/schemas/enum/organizationmemberssomodeenum" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM OrganizationMemberSSOModeEnum"><code>OrganizationMemberSSOModeEnum</code></a></h3><p>The SSO mode of the invited organization member</p></td></tr>
   </tbody>

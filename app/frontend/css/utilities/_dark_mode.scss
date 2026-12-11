@@ -224,6 +224,10 @@ html.dark {
       #10172ac7 0px 1px 3px;
   }
 
+  .Article caption {
+    box-shadow: #121e3c 0px 0px 0px 1px;
+  }
+
   .Article h1:not([class]) > code,
   .Article h2:not([class]) > code,
   .Article h3:not([class]) > code,

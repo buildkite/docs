@@ -33,11 +33,9 @@ The roles a user can be within a team
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>MAINTAINER</code></strong></p><p>The user can manage pipelines and users within the team</p></td></tr><tr><td><p><strong><code>MEMBER</code></strong></p><p>The user is a regular member of the team</p></td></tr>
   </tbody>

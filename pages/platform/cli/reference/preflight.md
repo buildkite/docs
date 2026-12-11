@@ -34,7 +34,7 @@ Run a build against a snapshot of the local working tree (experimental)
 Preflight is an experimental preview and subject to change without notice.
 
 Snapshots your working tree (staged, unstaged, and untracked files) to a
-temporary commit on a bk/preflight/<id> branch, triggers a build on the selected
+temporary commit on a `bk/preflight/<id>` branch, triggers a build on the selected
 pipeline, monitors failures, exits as soon as the build starts failing,
 and cleans up the temporary branch when finished.
 
@@ -78,5 +78,5 @@ bk preflight cleanup [flags]
 | `--dry-run` | Show which branches would be deleted without actually deleting them. |
 | `--json` | Emit one JSON object per event (JSONL). |
 | `--org=STRING` | Organization slug for this invocation (overrides environment and configuration) |
-| `--preflight-uuid=STRING` | Target a single preflight branch by its UUID (bk/preflight/<uuid>). |
+| `--preflight-uuid=STRING` | Target a single preflight branch by its UUID (`bk/preflight/<uuid>`). |
 | `--text` | Use plain text output instead of interactive terminal UI. |

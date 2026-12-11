@@ -28,11 +28,9 @@ toc: false
 Specify the maximum timeframe to revoke organization access from inactive API tokens.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/organizationrevokeinactivetokensafterupdatemutationinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT OrganizationRevokeInactiveTokensAfterUpdateMutationInput"><code>OrganizationRevokeInactiveTokensAfterUpdateMutationInput!</code></a></h3><p>Parameters for OrganizationRevokeInactiveTokensAfterUpdateMutation</p></td></tr>
   </tbody>

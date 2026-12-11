@@ -25,11 +25,9 @@ toc: false
 A Resource's observed state, computed from its observations in sequence order
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>activeVersion</code><a href="/docs/apis/graphql/schemas/object/deployableversion" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT DeployableVersion"><code>DeployableVersion</code></a></h3><p>The version of the latest observation</p></td></tr><tr><td><h3 class="is-small has-pills"><code>firstSeenAt</code><a href="/docs/apis/graphql/schemas/scalar/datetime" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR DateTime"><code>DateTime</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>lastSeenAt</code><a href="/docs/apis/graphql/schemas/scalar/datetime" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR DateTime"><code>DateTime</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>resource</code><a href="/docs/apis/graphql/schemas/object/releaseresource" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT ReleaseResource"><code>ReleaseResource!</code></a></h3></td></tr><tr><td><h3 class="is-small has-pills"><code>sequence</code><a href="/docs/apis/graphql/schemas/scalar/jsint" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR JSInt"><code>JSInt</code></a></h3></td></tr>
   </tbody>

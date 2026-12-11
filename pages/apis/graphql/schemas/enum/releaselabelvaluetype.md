@@ -33,11 +33,9 @@ toc: false
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>ENUM</code></strong></p><p>Value restricted to allowedValues</p></td></tr><tr><td><p><strong><code>STRING</code></strong></p><p>Free-form string value</p></td></tr>
   </tbody>

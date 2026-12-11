@@ -28,11 +28,9 @@ toc: false
 Delete the webhook on the repository for a pipeline.  This mutation removes the webhook from the pipeline's source repository (e.g., GitHub) that triggers builds when code is pushed. Requires a GitHub App integration to be configured for the organization.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/pipelinedeletewebhookinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT PipelineDeleteWebhookInput"><code>PipelineDeleteWebhookInput!</code></a></h3><p>Parameters for PipelineDeleteWebhook</p></td></tr>
   </tbody>

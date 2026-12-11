@@ -33,11 +33,9 @@ All the possible states an artifact can be in
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>DELETED</code></strong></p><p>The artifact has been deleted</p></td></tr><tr><td><p><strong><code>ERROR</code></strong></p><p>The artifact failed to upload</p></td></tr><tr><td><p><strong><code>EXPIRED</code></strong></p><p>The artifact has aged out of its retention window</p></td></tr><tr><td><p><strong><code>FINISHED</code></strong></p><p>The artifact was uploaded successfully</p></td></tr><tr><td><p><strong><code>NEW</code></strong></p><p>The artifact has been registered but not yet uploaded</p></td></tr>
   </tbody>

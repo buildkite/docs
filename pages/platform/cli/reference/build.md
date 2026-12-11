@@ -51,7 +51,7 @@ bk build create [flags]
 
 | Flag | Description |
 | --- | --- |
-| `-a`, `--author=STRING` | Author of the build. Supports: "Name <email>", "email@domain.com", "Full Name", or "username" |
+| `-a`, `--author=STRING` | Author of the build. Supports: "Name `<email>`", "email@domain.com", "Full Name", or "username" |
 | `-b`, `--branch=STRING` | The branch to build. Defaults to the default branch of the pipeline. |
 | `-c`, `--commit="HEAD"` | The commit to build. |
 | `-e`, `--env=ENV` | Set environment variables for the build (KEY=VALUE) |

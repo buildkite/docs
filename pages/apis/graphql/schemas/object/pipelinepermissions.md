@@ -25,11 +25,9 @@ toc: false
 Permission information about what actions the current user can do against the pipeline
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>buildCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission!</code></a></h3><p>Whether the user can create builds on this pipeline</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pipelineDelete</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission!</code></a></h3><p>Whether the user can delete this pipeline</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pipelineFavorite</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission!</code></a></h3><p>Whether the user can favorite this pipeline</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pipelineScheduleCreate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission!</code></a></h3><p>Whether the user can create schedules on this pipeline</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pipelineUpdate</code><a href="/docs/apis/graphql/schemas/object/permission" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT Permission"><code>Permission!</code></a></h3><p>Whether the user can edit the settings of this pipeline</p></td></tr>
   </tbody>

@@ -33,11 +33,9 @@ Possible machine architectures for the hosted agent instance
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>AMD64</code></strong></p><p>AMD64</p></td></tr><tr><td><p><strong><code>ARM64</code></strong></p><p>ARM64</p></td></tr>
   </tbody>

@@ -27,11 +27,9 @@ A raw observation. Omitted fields and timestamp spelling are part of retry ident
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>eventId</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></p><p>A client-generated UUIDv7, unique within the target</p></td></tr><tr><td><p><strong><code>instance</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String!</code></a></p><p>An already registered Instance name</p></td></tr><tr><td><p><strong><code>occurredAt</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p><p>RFC3339 timestamp; omit to use server recording time</p></td></tr><tr><td><p><strong><code>tag</code></strong><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></p><p>Required for version observations; a non-blank artifact identifier of up to 255 characters</p></td></tr><tr><td><p><strong><code>type</code></strong><a href="/docs/apis/graphql/schemas/enum/releaseobservationtype" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM ReleaseObservationType"><code>ReleaseObservationType!</code></a></p></td></tr>
   </tbody>

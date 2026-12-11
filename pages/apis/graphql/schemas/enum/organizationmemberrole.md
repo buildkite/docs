@@ -33,11 +33,9 @@ The roles a user can be within an organization
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>ADMIN</code></strong></p><p>Has full access to the entire organization</p></td></tr><tr><td><p><strong><code>MEMBER</code></strong></p><p>The user is a regular member of the organization</p></td></tr>
   </tbody>

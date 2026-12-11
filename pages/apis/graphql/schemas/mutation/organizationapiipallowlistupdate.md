@@ -28,11 +28,9 @@ toc: false
 Sets an allowlist of IP addresses for API access to an organization. Please note that this is a beta feature and is not yet available to all organizations.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/organizationapiipallowlistupdatemutationinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT OrganizationAPIIPAllowlistUpdateMutationInput"><code>OrganizationAPIIPAllowlistUpdateMutationInput!</code></a></h3><p>Parameters for OrganizationAPIIPAllowlistUpdateMutation</p></td></tr>
   </tbody>

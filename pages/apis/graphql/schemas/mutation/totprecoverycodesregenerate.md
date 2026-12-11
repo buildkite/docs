@@ -28,11 +28,9 @@ toc: false
 Generate a new set of Recovery Codes for a given TOTP.  The new Recovery Codes will immediately replace any existing recovery codes.  This mutation is private, requires an escalated session, and cannot be accessed via the public GraphQL API.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Arguments</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Arguments</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>input</code><a href="/docs/apis/graphql/schemas/input-object/totprecoverycodesregenerateinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT TOTPRecoveryCodesRegenerateInput"><code>TOTPRecoveryCodesRegenerateInput!</code></a></h3><p>Parameters for TOTPRecoveryCodesRegenerate</p></td></tr>
   </tbody>

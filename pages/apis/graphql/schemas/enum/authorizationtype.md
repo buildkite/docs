@@ -33,11 +33,9 @@ The type of the authorization
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>AMP</code></strong></p><p>Amp Authorization</p></td></tr><tr><td><p><strong><code>BITBUCKET</code></strong></p><p>Bitbucket Authorization</p></td></tr><tr><td><p><strong><code>ENTIRE</code></strong></p><p>Entire Authorization</p></td></tr><tr><td><p><strong><code>GITHUB</code></strong></p><p>GitHub Authorization</p></td></tr><tr><td><p><strong><code>GITHUB_ENTERPRISE</code></strong></p><p>GitHub Enterprise Authorization</p></td></tr>
   </tbody>

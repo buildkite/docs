@@ -25,11 +25,9 @@ toc: false
 One Resource observation report result, in submission order
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>created</code><a href="/docs/apis/graphql/schemas/scalar/boolean" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Boolean"><code>Boolean!</code></a></h3><p>False for an identical replay of an earlier report</p></td></tr><tr><td><h3 class="is-small has-pills"><code>observation</code><a href="/docs/apis/graphql/schemas/object/releaseresourceobservation" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT ReleaseResourceObservation"><code>ReleaseResourceObservation!</code></a></h3></td></tr>
   </tbody>

@@ -33,11 +33,9 @@ The action a rule enforces
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>ARTIFACTS_READ</code></strong></p><p>Artifacts read</p></td></tr><tr><td><p><strong><code>TRIGGER_BUILD</code></strong></p><p>Trigger build</p></td></tr>
   </tbody>

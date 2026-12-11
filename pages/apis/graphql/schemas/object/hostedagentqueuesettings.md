@@ -25,11 +25,9 @@ toc: false
 Platform-specific configuration for hosted agent instances.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>instanceShape</code><a href="/docs/apis/graphql/schemas/object/hostedagentinstanceshape" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT HostedAgentInstanceShape"><code>HostedAgentInstanceShape</code></a></h3><p>The hardware specifications of the hosted agent instance, such as CPU and memory</p></td></tr><tr><td><h3 class="is-small has-pills"><code>platformSettings</code><a href="/docs/apis/graphql/schemas/object/hostedagentplatformsettings" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT HostedAgentPlatformSettings"><code>HostedAgentPlatformSettings</code></a></h3><p>Platform-specific configuration for Linux and macOS hosted agents.</p></td></tr>
   </tbody>

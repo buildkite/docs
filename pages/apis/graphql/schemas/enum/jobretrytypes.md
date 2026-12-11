@@ -33,11 +33,9 @@ The retry types that can be made on a Job
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>AUTOMATIC</code></strong></p></td></tr><tr><td><p><strong><code>MANUAL</code></strong></p></td></tr>
   </tbody>

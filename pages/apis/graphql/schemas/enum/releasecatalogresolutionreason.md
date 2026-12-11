@@ -33,11 +33,9 @@ toc: false
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>INSTANCE_ABSENT</code></strong></p></td></tr><tr><td><p><strong><code>NO_ACTIVE_VERSION</code></strong></p></td></tr><tr><td><p><strong><code>VERSION_NOT_REGISTERED</code></strong></p></td></tr>
   </tbody>

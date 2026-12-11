@@ -25,11 +25,9 @@ toc: false
 Context for an audit event created during an agent API request
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>agentUuid</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The agent UUID</p></td></tr><tr><td><h3 class="is-small has-pills"><code>authenticationType</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The type of token that authenticated the agent</p></td></tr><tr><td><h3 class="is-small has-pills"><code>connectionState</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The connection state of the agent</p></td></tr><tr><td><h3 class="is-small has-pills"><code>organizationUuid</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The organization UUID that the agent belongs to</p></td></tr><tr><td><h3 class="is-small has-pills"><code>requestIpAddress</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The remote IP which made the request</p></td></tr><tr><td><h3 class="is-small has-pills"><code>sessionIpAddress</code><a href="/docs/apis/graphql/schemas/scalar/string" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR String"><code>String</code></a></h3><p>The IP of the agent session which made the request</p></td></tr>
   </tbody>

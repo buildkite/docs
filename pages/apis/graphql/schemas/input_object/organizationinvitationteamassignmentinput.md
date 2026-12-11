@@ -27,11 +27,9 @@ Used to assign teams to organization invitation in mutations
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>id</code></strong><a href="/docs/apis/graphql/schemas/scalar/id" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR ID"><code>ID!</code></a></p><p>The ID of the team you want the user to join once they've accepted the invite</p></td></tr><tr><td><p><strong><code>role</code></strong><a href="/docs/apis/graphql/schemas/enum/teammemberrole" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM TeamMemberRole"><code>TeamMemberRole!</code></a></p><p>The role in the team you want the user to have</p></td></tr>
   </tbody>

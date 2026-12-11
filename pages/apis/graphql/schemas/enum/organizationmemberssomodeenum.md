@@ -33,11 +33,9 @@ The SSO authorization modes you can use on a member
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>OPTIONAL</code></strong></p><p>The member can either use SSO or their email &amp; password</p></td></tr><tr><td><p><strong><code>REQUIRED</code></strong></p><p>The member must use SSO to access your organization</p></td></tr>
   </tbody>

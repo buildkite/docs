@@ -25,11 +25,9 @@ toc: false
 The connection type for OrganizationBanner.
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>edges</code><a href="/docs/apis/graphql/schemas/object/organizationbanneredge" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT OrganizationBannerEdge"><code>[OrganizationBannerEdge]</code></a></h3><p>A list of edges.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>nodes</code><a href="/docs/apis/graphql/schemas/object/organizationbanner" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT OrganizationBanner"><code>[OrganizationBanner]</code></a></h3><p>A list of nodes.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>pageInfo</code><a href="/docs/apis/graphql/schemas/object/pageinfo" class="pill pill--object pill--normal-case pill--medium" title="Go to OBJECT PageInfo"><code>PageInfo!</code></a></h3><p>Information to aid in pagination.</p></td></tr>
   </tbody>

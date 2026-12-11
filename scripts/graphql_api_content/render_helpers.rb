@@ -37,11 +37,9 @@ module RenderHelpers
       if table_data.is_a?(Array) && !table_data.empty?
         <<~HTML
           <table class="responsive-table responsive-table--single-column-rows">
-            <thead>
-              <th>
-                <h2 data-algolia-exclude>#{table_heading}</h2>
-              </th>
-            </thead>
+            <caption>
+              <h2 data-algolia-exclude>#{table_heading}</h2>
+            </caption>
             <tbody>
               #{
                 table_data.map {
@@ -115,11 +113,9 @@ module RenderHelpers
     if input_fields.is_a?(Array) && !input_fields.empty?
       <<~HTML
         <table class="responsive-table responsive-table--single-column-rows">
-          <thead>
-            <th>
-              <h2 data-algolia-exclude>Input Fields</h2>
-            </th>
-          </thead>
+          <caption>
+            <h2 data-algolia-exclude>Input Fields</h2>
+          </caption>
           <tbody>
             #{
               input_fields.map {
@@ -164,11 +160,9 @@ module RenderHelpers
     if enum_values.is_a?(Array) && !enum_values.empty?
       <<~HTML
         <table class="responsive-table responsive-table--single-column-rows">
-          <thead>
-            <th>
-              <h2 data-algolia-exclude>ENUM Values</h2>
-            </th>
-          </thead>
+          <caption>
+            <h2 data-algolia-exclude>ENUM Values</h2>
+          </caption>
           <tbody>
             #{
               enum_values.map {

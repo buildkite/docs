@@ -33,11 +33,9 @@ An enum describing what kind of type a given `__Type` is.
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>ENUM Values</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>ENUM Values</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>SCALAR</code></strong></p><p>Indicates this type is a scalar.</p></td></tr><tr><td><p><strong><code>OBJECT</code></strong></p><p>Indicates this type is an object. <code>fields</code> and <code>interfaces</code> are valid fields.</p></td></tr><tr><td><p><strong><code>INTERFACE</code></strong></p><p>Indicates this type is an interface. <code>fields</code> and <code>possibleTypes</code> are valid fields.</p></td></tr><tr><td><p><strong><code>UNION</code></strong></p><p>Indicates this type is a union. <code>possibleTypes</code> is a valid field.</p></td></tr><tr><td><p><strong><code>ENUM</code></strong></p><p>Indicates this type is an enum. <code>enumValues</code> is a valid field.</p></td></tr><tr><td><p><strong><code>INPUT_OBJECT</code></strong></p><p>Indicates this type is an input object. <code>inputFields</code> is a valid field.</p></td></tr><tr><td><p><strong><code>LIST</code></strong></p><p>Indicates this type is a list. <code>ofType</code> is a valid field.</p></td></tr><tr><td><p><strong><code>NON_NULL</code></strong></p><p>Indicates this type is a non-null. <code>ofType</code> is a valid field.</p></td></tr>
   </tbody>

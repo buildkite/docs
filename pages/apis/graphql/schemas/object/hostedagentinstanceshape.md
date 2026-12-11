@@ -25,11 +25,9 @@ toc: false
 The hosted agent instance configuration for this cluster queue
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Fields</h2>
+  </caption>
   <tbody>
     <tr><td><h3 class="is-small has-pills"><code>architecture</code><a href="/docs/apis/graphql/schemas/enum/hostedagentarchitecture" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM HostedAgentArchitecture"><code>HostedAgentArchitecture</code></a></h3><p>Specifies the architecture of the hosted agent instance, such as AMD64 (x86_64) or ARM64 (AArch64), used in this cluster queue.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>machineType</code><a href="/docs/apis/graphql/schemas/enum/hostedagentmachinetype" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM HostedAgentMachineType"><code>HostedAgentMachineType</code></a></h3><p>Specifies the type of machine used for the hosted agent instance in this cluster queue (e.g., Linux or MacOS).</p></td></tr><tr><td><h3 class="is-small has-pills"><code>memory</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int</code></a></h3><p>The amount of memory (in GB) available on each hosted agent instance in this cluster queue.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>name</code><a href="/docs/apis/graphql/schemas/enum/hostedagentinstanceshapename" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM HostedAgentInstanceShapeName"><code>HostedAgentInstanceShapeName</code></a></h3><p>Name of the instance shape</p></td></tr><tr><td><h3 class="is-small has-pills"><code>size</code><a href="/docs/apis/graphql/schemas/enum/hostedagentsize" class="pill pill--enum pill--normal-case pill--medium" title="Go to ENUM HostedAgentSize"><code>HostedAgentSize</code></a></h3><p>The overall size classification of the hosted agent instance, combining vCPU and memory, used in this cluster queue.</p></td></tr><tr><td><h3 class="is-small has-pills"><code>vcpu</code><a href="/docs/apis/graphql/schemas/scalar/int" class="pill pill--scalar pill--normal-case pill--medium" title="Go to SCALAR Int"><code>Int</code></a></h3><p>The number of CPU cores allocated to the hosted agent instance in this cluster queue.</p></td></tr>
   </tbody>

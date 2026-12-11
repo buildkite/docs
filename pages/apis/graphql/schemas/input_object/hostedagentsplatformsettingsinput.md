@@ -27,11 +27,9 @@ Settings for hosted agents on this queue
 
 
 <table class="responsive-table responsive-table--single-column-rows">
-  <thead>
-    <th>
-      <h2 data-algolia-exclude>Input Fields</h2>
-    </th>
-  </thead>
+  <caption>
+    <h2 data-algolia-exclude>Input Fields</h2>
+  </caption>
   <tbody>
     <tr><td><p><strong><code>linux</code></strong><a href="/docs/apis/graphql/schemas/input-object/hostedagentslinuxplatformsettingsinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT HostedAgentsLinuxPlatformSettingsInput"><code>HostedAgentsLinuxPlatformSettingsInput</code></a></p></td></tr><tr><td><p><strong><code>macos</code></strong><a href="/docs/apis/graphql/schemas/input-object/hostedagentsmacosplatformsettingsinput" class="pill pill--input_object pill--normal-case pill--medium" title="Go to INPUT_OBJECT HostedAgentsMacosPlatformSettingsInput"><code>HostedAgentsMacosPlatformSettingsInput</code></a></p></td></tr>
   </tbody>
