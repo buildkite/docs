@@ -1101,6 +1101,8 @@
           path: "apis/workload-identity-federation/aws"
     - name: "API differences"
       path: "apis/api-differences"
+    - name: "API usage"
+      path: "apis/api-usage"
     - name: "Request log exports"
       pill: "preview"
       children:
