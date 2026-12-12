@@ -32,6 +32,11 @@ Agent versions with known issues are indicated in these tables.
   <tbody>
     <% [
       {
+        version: "v4.19.0",
+        date: "2026-12-11",
+        known_issues: false
+      },
+      {
         version: "v4.18.0",
         date: "2026-12-09",
         known_issues: false
