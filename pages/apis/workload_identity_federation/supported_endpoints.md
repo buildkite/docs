@@ -1,12 +1,12 @@
 # Supported APIs and scopes
 
+<a id="graphql-api"></a>
+
 Workload identity tokens (`bkwi_`) support fine-grained scopes and resource access across the [Buildkite REST API](/docs/apis/rest-api), the [Buildkite GraphQL API](/docs/apis/graphql-api), and [Buildkite Package Registries](/docs/package-registries) (`packages.buildkite.com`). Unlike user tokens, workload tokens don't use a separate `graphql` scope: Buildkite checks the same fine-grained scopes and **Resource access** grants on both REST and GraphQL.
 
 ## How access works
 
 A token needs both the required scope and **Resource access** to the target resource. Missing a scope returns `403 Forbidden` (or a GraphQL scope error), while missing **Resource access** omits the record from lists, returns `404 Not Found` on REST, and returns `null` on GraphQL. Creating a new top-level resource requires **All** access for that resource type, and connecting two resources (such as assigning a pipeline to a team or moving a pipeline between clusters) requires access to both.
-
-<a id="graphql-api"></a>
 
 Product area | Resource access | Scopes
 ------------ | --------------- | ------
@@ -47,16 +47,16 @@ Manage granted workload identities through the [Workload identities API](/docs/a
 
 ## Organization administration
 
-Organization scopes apply across your whole Buildkite organization without filtering by **Resource access**. They cover members and invitations, organization and two-factor authentication (2FA) settings, notification services, single sign-on (SSO) and token auditing on GraphQL, audit logs, API request log exports, repository connections, and portal reads. Grant them only to administrative workloads.
+Organization scopes apply across your whole Buildkite organization without filtering by **Resource access** (`read_user` reads the workload identity's own backing user, and `read_organizations` reads organization metadata and members). Write and security-audit scopes cover organization-wide controls such as member invitations, organization and two-factor authentication (2FA) settings, and audit logs, so grant them only to administrative workloads.
 
 <a id="access-that-outlives-the-token"></a>
 
 ## Access that outlives a token
 
-Disabling or deleting a workload identity immediately stops its `bkwi_` tokens from authenticating. Credentials, automation, and access created or read while a token was active (such as agent tokens, cluster secrets, registry tokens, test suite API tokens, other workload identities, schedules, workflows, maintainers, and invited members) stay active until you revoke, rotate, or delete them.
+Disabling or deleting a workload identity immediately stops its `bkwi_` tokens from authenticating. Credentials, automation, and access created or read while a token was active (such as agent tokens, registry tokens, or build schedules) stay active until you revoke, rotate, or delete them.
 
 <a id="unsupported-apis-and-scopes"></a>
 
 ## Unsupported operations
 
-Secrets outside clusters, Buildkite Releases, portal writes, unclustered agent tokens, team member changes, SSO provider writes, and user-personal settings aren't supported.
+Secrets outside clusters, unclustered agent tokens, team member changes, creating or updating portals or single sign-on (SSO) providers, and user-personal settings aren't supported.

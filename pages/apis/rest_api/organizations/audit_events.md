@@ -171,7 +171,7 @@ Error responses:
   </tr>
   <tr>
     <th><code>actor</code></th>
-    <td>The entity that triggered the event, such as a user, agent, API application, or <a href="/docs/apis/workload-identity-federation">workload identity</a>. Contains <code>type</code>, <code>uuid</code>, and <code>name</code>. May be <code>null</code> for system-generated events.</td>
+    <td>The entity that triggered the event, such as a user, agent, API application, or workload identity. Contains <code>type</code>, <code>uuid</code>, and <code>name</code>. May be <code>null</code> for system-generated events.</td>
   </tr>
   <tr>
     <th><code>subject</code></th>
@@ -194,9 +194,9 @@ Error responses:
 
 ### API request context
 
-An event created by a REST or GraphQL API request has `context.type` set to `"APIContext"`, with `api_auth_type` indicating how the request was authenticated (such as `access_token` or `workload_identity`).
+An event created by a REST or GraphQL API request has `context.type` set to `"APIContext"`, with `api_auth_type` indicating how the request was authenticated (such as `access_token` or `workload_identity`) and `api_access_token_uuid` identifying the minted token.
 
-When authenticated with a [workload identity](/docs/apis/workload-identity-federation) token, `context` also includes `oidc_claims` with the verified claims from the exchanged OIDC token:
+When authenticated with a workload identity token, `context` also includes `oidc_claims` with the verified claims from the exchanged OIDC token:
 
 ```json
 {

@@ -22,9 +22,9 @@ provider "buildkite" {
 ```
 {: codeblock-file="provider.tf"}
 
-[Create a workload identity](/docs/apis/workload-identity-federation/buildkite-agents#create-the-workload-identity) using the **Buildkite Agents** preset, grant the **Resource access** and **Scopes** for the resources your Terraform configuration manages, and set **Maximum token lifetime (seconds)** to cover your Terraform run (for example, `1800`).
+[Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) using the **Buildkite Agents** preset, restrict **Claim conditions** to your apply step on `main` (for example, `claims.build_branch == "main" && claims.?step_key.orValue("") == "terraform-apply"`), grant the **Resource access** and **Scopes** for the resources you manage, and set **Maximum token lifetime (seconds)** to cover your Terraform run (for example, `1800`).
 
-In `pipeline.yml`, request an agent OIDC token, exchange it into `BUILDKITE_API_TOKEN`, and run Terraform:
+In `pipeline.yml`, request an agent OIDC token, exchange it into `BUILDKITE_API_TOKEN`, and run Terraform (`$$` escapes `$` during pipeline upload so variables evaluate at job runtime):
 
 ```yaml
 steps:
@@ -53,23 +53,23 @@ You can use the same pattern from GitHub Actions or cloud workloads by exchangin
 
 ## Scopes and resource access reference
 
-When refreshing state, Terraform reads linked fields on each resource (for example, a pipeline's cluster, teams, and template). Use the table below to choose the scopes and **Resource access** for the resources your configuration manages:
+When refreshing state, Terraform reads linked fields on each resource (for example, a pipeline's cluster, teams, and template). Use **All** in **Resource access** when Terraform creates new top-level resources, or **Selected** when managing existing ones:
 
 Terraform resources | Scopes | Resource access
 ------------------- | ------ | ---------------
-Pipelines, schedules, webhooks, and triggers | `read_organizations`, `read_pipelines`, `write_pipelines`, `read_clusters`, `read_teams`, `read_pipeline_templates` (add `write_teams` when assigning teams) | **Pipelines** (**All** to create, **Selected** for existing), **Clusters**, and **Teams**
+Pipelines, schedules, webhooks, and triggers | `read_organizations`, `read_pipelines`, `write_pipelines`, `read_clusters`, `read_teams`, `read_pipeline_templates` (add `write_teams` when assigning teams) | **Pipelines**, **Clusters**, and **Teams**
 Pipeline templates | `read_organizations`, `read_pipeline_templates`, `write_pipeline_templates` | **Pipelines** (**All**)
 Organization rules | `read_organizations`, `read_rules`, `write_rules`, plus the pipeline scopes above | **Pipelines** (source and target) and **Clusters**
-Clusters, queues, agent tokens, maintainers, and cache registries | `read_organizations`, `read_clusters`, `write_clusters` | **Clusters** (**All** to create, **Selected** for existing; add **Teams** for team maintainers)
+Clusters, queues, agent tokens, maintainers, and cache registries | `read_organizations`, `read_clusters`, `write_clusters` | **Clusters** (add **Teams** for team maintainers)
 Cluster secrets | `read_secrets_details`, `write_secrets` | **Clusters**
-Teams and resource assignments | `read_organizations`, `read_teams`, `write_teams` (plus `read_pipelines`, `read_suites`, or `read_registries` for assignments) | **Teams** (**All** to create, **Selected** for existing) plus the assigned resource type
-Buildkite Test Engine suites and workflows | `read_suites`, `write_suites`, `read_teams` | **Test suites** (**All** to create, **Selected** for existing) and **Teams**
-Buildkite Package Registries | `read_registries`, `write_registries`, `delete_registries` | **Package registries** (**All** to create, **Selected** for existing) and **Teams**
-Workload identities | `read_workload_identities`, `write_workload_identities`, `delete_workload_identities` | **Workload identities** (**All** to create, **Selected** for existing; cannot update itself)
-Organization settings, banners, memberships, and notifications | `read_organizations`, `write_organizations`, `read_organization_settings`, `write_organization_settings`, `read_organization_invitations`, `write_organization_invitations`, `read_notification_services`, `write_notification_services`, `read_user` | Not filtered by **Resource access** (add **Teams** when inviting into teams)
+Teams and resource assignments | `read_organizations`, `read_teams`, `write_teams` (plus `read_pipelines`, `read_suites`, or `read_registries` for assignments) | **Teams** plus the assigned resource type
+Buildkite Test Engine suites and workflows | `read_suites`, `write_suites`, `read_teams` | **Test suites** and **Teams**
+Buildkite Package Registries | `read_registries`, `write_registries`, `delete_registries` | **Package registries** and **Teams**
+Workload identities | `read_workload_identities`, `write_workload_identities`, `delete_workload_identities` | **Workload identities** (cannot update itself)
+Organization settings, banners, memberships, and notifications | `read_organizations`, `read_user`, plus the read and write scopes for the settings you manage (for example, `read_organization_settings` and `write_organization_settings` for banners; see [Organization administration](/docs/apis/workload-identity-federation/supported-endpoints#organization-administration)) | Not filtered by **Resource access** (add **Teams** when inviting into teams)
 {: class="responsive-table"}
 
-Keep two provider limits in mind:
+Two provider limits apply:
 
 - **Token lifetime:** Terraform reads `BUILDKITE_API_TOKEN` once at startup, and workload tokens last up to one hour (`3600` seconds). Size `--lifetime` and **Maximum token lifetime (seconds)** so your full `terraform apply` finishes before expiry.
-- **Unsupported resources:** Team members (`buildkite_team_member`), unclustered agent tokens (`buildkite_agent_token`), portal writes (`buildkite_portal`), and Buildkite Releases resources aren't supported with workload tokens.
+- **Unsupported resources:** Team members (`buildkite_team_member`), unclustered agent tokens (`buildkite_agent_token`), and creating or updating portals (`buildkite_portal`) aren't supported with workload tokens.

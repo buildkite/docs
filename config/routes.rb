@@ -164,7 +164,7 @@ Rails.application.routes.draw do
   moved_page.call("/docs/agent/v3/unclustered-tokens", "/docs/agent/self-hosted/tokens#working-with-unclustered-agent-tokens")
   moved_page.call("/docs/agent/v3/upgrading", "/docs/agent/self-hosted/install#upgrade-agents")
   moved_page.call("/docs/agent/v3/upgrading-to-v3", "/docs/agent/self-hosted/install#upgrade-agents")
-  moved_page.call("/docs/apis/workload-identity-federation/aws", "/docs/apis/workload-identity-federation")
+  moved_page.call("/docs/apis/workload-identity-federation/aws", "/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims")
   get "/docs/api",                                                                                   to: redirect("/docs/apis/rest-api")
   get "/docs/api/accounts",                                                                          to: redirect("/docs/apis/rest-api/organizations")
   get "/docs/api/organizations",                                                                     to: redirect("/docs/apis/rest-api/organizations")

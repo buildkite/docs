@@ -10,11 +10,11 @@ Follow [Create a workload identity](/docs/apis/workload-identity-federation#crea
 - **OIDC subject:** `organization:acme-inc\:pipeline\:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*` (with your Buildkite organization's slug in place of `acme-inc`). Replace `<pipeline-slug>` with your pipeline's slug so only builds on that pipeline's `main` branch match.
 - **Claims:** `{"organization_id": "<your-organization-uuid>"}`. Keep this claim. Agents across every Buildkite organization share `https://agent.buildkite.com`, so Buildkite requires `organization_id` or `organization_slug` in **Claims** before saving.
 
-Select the pipelines, clusters, or other resources the job needs in **Resource access**, choose its scopes in **Scopes**, and save the workload identity. Copy the **Client ID** and **OIDC audience** from the **Details** tab.
+Select the resources the job needs in **Resource access**, choose its scopes in **Scopes**, and save the workload identity. Copy the **Client ID** and **OIDC audience** from the **Details** tab.
 
 ## Exchange the token in a job
 
-Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` token to the Buildkite REST API:
+Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` token to Buildkite APIs (using `$$` in `pipeline.yml` so variables evaluate on the agent rather than during pipeline upload):
 
 ```yaml
 steps:
@@ -38,25 +38,25 @@ steps:
 
 Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
 
-Keep two token behaviors in mind inside job scripts:
+Account for two token behaviors in job scripts:
 
-- **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique `jti` that the workload identity accepts only once.
-- **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
+- **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique JWT ID (`jti`) that the workload identity accepts only once.
+- **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime and renewal](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
 
 <a id="limit-which-jobs-can-exchange-tokens"></a>
 
 ## Narrow which jobs can exchange tokens
 
-Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries, such as pinning to immutable UUIDs, step keys, build sources, or agent queues. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
+Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries, such as pinning to pipeline UUIDs or step keys. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
 
 Claim | Value | Typical check
 ----- | ----- | -------------
 `organization_id` | UUID of your Buildkite organization | Pin tokens to your organization in **Claims** (required unless `organization_slug` is set).
-`pipeline_id` | UUID of the pipeline | Restrict to one or more pipelines without relying on mutable slugs.
+`pipeline_id` | UUID of the pipeline (from **Pipeline Settings** > **GraphQL API Integration** or the REST API) | Restrict to specific pipelines without relying on mutable slugs.
 `build_branch` | Branch name, such as `main` | Allow only protected or release branches.
 `build_tag` | Git tag, present only on tagged builds | Allow only tagged release builds (`has(claims.build_tag)`).
 `step_key` | Step `key`, or `null` when unset | Restrict token minting to a single step such as `deploy`.
-`build_source` | `ui`, `api`, `webhook`, `trigger_job`, or `schedule` | Accept only scheduled or webhook-triggered builds.
+`build_source` | How the build started, such as `webhook` or `schedule` | Accept only scheduled or webhook-triggered builds.
 `runner_environment` | `buildkite-hosted` or `self-hosted` | Restrict to Buildkite hosted agents or self-hosted agents.
 {: class="responsive-table"}
 
@@ -65,19 +65,19 @@ For example, this **Claim conditions** expression accepts only the `deploy` step
 ```text
 claims.pipeline_id == "00000000-0000-4000-8000-000000000002"
   && claims.build_branch == "main"
-  && claims.step_key == "deploy"
+  && claims.?step_key.orValue("") == "deploy"
 ```
 
-Prefer UUID claims (`organization_id`, `pipeline_id`, `cluster_id`, `queue_id`) over slugs. Renaming a pipeline or organization frees its old slug for reuse.
+Prefer immutable UUID claims (such as `organization_id` or `pipeline_id`) over slugs, because renaming a pipeline or organization frees its old slug for reuse.
 
-Optional claims such as `cluster_id`, `queue_id`, and `queue_key` are included only when requested with [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims). For example, to allow only jobs running on the `deploy` queue, request `queue_key` in the step:
+Optional claims such as `cluster_id` and `queue_id` are included only when requested with [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims):
 
 ```bash
-buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_key
+buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_id
 ```
 
 Then check that claim in **Claim conditions**:
 
 ```text
-claims.queue_key == "deploy"
+claims.?queue_id.orValue("") == "00000000-0000-4000-8000-000000000005"
 ```

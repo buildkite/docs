@@ -69,7 +69,7 @@ Separate terms with spaces. The combination depends on the keys and prefixes:
 Filters match the event's subject or actor, not every related resource:
 
 - `pipeline:`: Matches events about the pipeline itself, not its schedules or other related records. Deleted pipeline slugs still resolve. If several pipelines have used a slug, the search uses the current pipeline or the last one to use it.
-- `actor:`: Matches user and [workload identity](/docs/apis/workload-identity-federation) actors only. Agents and API applications are neither matched nor excluded. Email addresses resolve current and removed organization members. UUIDs match a user or workload identity as given, without a membership check.
+- `actor:`: Matches user and workload identity actors only (using the workload identity's UUID from its API response or settings URL). Agents and API applications are neither matched nor excluded. Email addresses resolve current and removed organization members. UUIDs match a user or workload identity as given, without a membership check.
 - `subject:`: Matches a kind of record rather than one resource. For example, `subject:PIPELINE` matches events for all pipelines. Values come from the [`AuditSubjectType`](/docs/apis/graphql/schemas/enum/auditsubjecttype) GraphQL enum, such as `CLUSTER`, `PIPELINE`, or `SCM_SERVICE`.
 
 ### Search errors
