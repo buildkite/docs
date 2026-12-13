@@ -4,11 +4,11 @@ A job running on a Buildkite agent in Buildkite Pipelines can use [workload iden
 
 ## Create the workload identity
 
-Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. Selecting **Buildkite Agents** prefills the issuer, audience, a subject template, and your `organization_id` claim.
+Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. Selecting **Buildkite Agents** fills in the issuer, audience, a subject template, and your `organization_id` claim.
 
 Before saving, narrow the trust policy as much as possible:
 
-- **OIDC subject:** Replace `<pipeline-slug>` in the prefilled pattern and keep the branch and step segments as specific as your workflow allows.
+- **OIDC subject:** Replace `<pipeline-slug>` in the default pattern and keep the branch and step segments as specific as your workflow allows.
 - **Claims:** Be as specific on the owner claims as possible. By default, Buildkite adds `organization_id`, and where possible you should lock it down further to a specific `pipeline_id` or `cluster_id`.
 - **Claim conditions:** For dynamic checks, such as matching branch prefixes, multiple pipelines, build sources, or specific step keys, use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions).
 
