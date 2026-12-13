@@ -52,11 +52,11 @@ Workload identity endpoints return objects with the following fields:
   </tr>
   <tr>
     <th><code>oidc_claims</code></th>
-    <td>Object of top-level claims and the exact values that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Provider presets and owner claims</a>.</td>
+    <td>Object of top-level claims and the exact values that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Lock tokens to an owner with claims</a>.</td>
   </tr>
   <tr>
     <th><code>oidc_claim_conditions</code></th>
-    <td>Common Expression Language (CEL) expression that the OIDC token's claims must satisfy. <code>null</code> when not set. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Claim conditions</a>.</td>
+    <td>Common Expression Language (CEL) expression that the OIDC token's claims must satisfy. <code>null</code> when not set. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Write claim conditions</a>.</td>
   </tr>
   <tr>
     <th><code>jwks</code></th>
@@ -357,11 +357,11 @@ Optional [request body properties](/docs/apis/rest-api#request-body-properties):
   </tr>
   <tr>
     <th><code>oidc_claims</code></th>
-    <td>Object of up to 10 top-level claims and the exact scalar values (or <code>{"equals": value}</code> predicates) that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Provider presets and owner claims</a>. Workload identities for <a href="/docs/apis/workload-identity-federation/buildkite-agents">Buildkite agents</a> require <code>organization_id</code> or <code>organization_slug</code>, and workload identities for GitHub Actions (<code>https://token.actions.githubusercontent.com</code>) require <code>repository_id</code> or <code>repository_owner_id</code>.<p class="Docs__api-param-eg"><em>Example:</em> <code>{"organization_id": "00000000-0000-4000-8000-000000000001"}</code></p></td>
+    <td>Object of up to 10 top-level claims and the exact scalar values (or <code>{"equals": value}</code> predicates) that they must have in the OIDC token. Learn more in <a href="/docs/apis/workload-identity-federation#lock-tokens-to-an-owner-with-claims">Lock tokens to an owner with claims</a>. Workload identities for <a href="/docs/apis/workload-identity-federation/buildkite-agents">Buildkite agents</a> require <code>organization_id</code> or <code>organization_slug</code>, and workload identities for GitHub Actions (<code>https://token.actions.githubusercontent.com</code>) require <code>repository_id</code> or <code>repository_owner_id</code>.<p class="Docs__api-param-eg"><em>Example:</em> <code>{"organization_id": "00000000-0000-4000-8000-000000000001"}</code></p></td>
   </tr>
   <tr>
     <th><code>oidc_claim_conditions</code></th>
-    <td>CEL expression of up to 4,096 bytes that the OIDC token's claims must satisfy. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Claim conditions</a>.<p class="Docs__api-param-eg"><em>Example:</em> <code>"claims.build_branch == \"main\""</code></p></td>
+    <td>CEL expression of up to 4,096 bytes that the OIDC token's claims must satisfy. Learn more in <a href="/docs/apis/workload-identity-federation#write-claim-conditions">Write claim conditions</a>.<p class="Docs__api-param-eg"><em>Example:</em> <code>"claims.build_branch == \"main\""</code></p></td>
   </tr>
   <tr>
     <th><code>jwks</code></th>

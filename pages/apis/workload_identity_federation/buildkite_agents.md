@@ -41,7 +41,7 @@ Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's *
 Account for two token behaviors in job scripts:
 
 - **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique JWT ID (`jti`) that the workload identity accepts only once.
-- **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime and renewal](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
+- **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
 
 <a id="limit-which-jobs-can-exchange-tokens"></a>
 
@@ -58,7 +58,6 @@ Claim | Value | Typical check
 `step_key` | Step `key`, or `null` when unset | Restrict token minting to a single step such as `deploy`.
 `build_source` | How the build started, such as `webhook` or `schedule` | Accept only scheduled or webhook-triggered builds.
 `runner_environment` | `buildkite-hosted` or `self-hosted` | Restrict to Buildkite hosted agents or self-hosted agents.
-{: class="responsive-table"}
 
 For example, this **Claim conditions** expression accepts only the `deploy` step of one pipeline on `main`:
 
