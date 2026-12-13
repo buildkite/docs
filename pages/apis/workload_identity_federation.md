@@ -111,7 +111,7 @@ Guard optional claims with `has()` or `claims.?name` so missing claims don't fai
 - **Workload identities:** Other workload identities in your Buildkite organization.
 
 > 🚧 Organization-wide scopes
-> Organization administration scopes (`read_organizations`, `write_organization_settings`, `write_organization_invitations`, `read_audit_events`, and related scopes) apply across your whole Buildkite organization regardless of **Resource access**. Granting **All** on **Workload identities** with `write_workload_identities` also lets a workload create identities with broader access than its own token. Grant both only to administrative workloads. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
+> Organization administration scopes (`read_organizations`, `write_organization_settings`, `write_organization_invitations`, `read_audit_events`, and related scopes) apply across your whole Buildkite organization regardless of **Resource access**. Granting `write_workload_identities` also lets a workload create or update granted workload identities with broader access than its own token. Grant both only to administrative workloads. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
 
 Minted tokens keep the resource access and scopes configured when they were issued. Select **Disable** or **Delete** on the workload identity to stop active tokens immediately.
 

@@ -422,6 +422,8 @@ Set `enabled` to `false` to disable the workload identity: Buildkite stops accep
 
 Required scope: `write_workload_identities`
 
+A workload identity token can update other workload identities in its **Workload identities** [resource access](/docs/apis/workload-identity-federation#choose-resource-access), including setting broader scopes or resource access than its own token holds.
+
 Success response: `200 OK`
 
 Error responses: `403 Forbidden` when a workload identity token tries to update its own workload identity, `404 Not Found` when your Buildkite organization has no accessible workload identity with this UUID, or `422 Unprocessable Entity` when the update is invalid. An invalid update changes nothing, including `enabled`.
