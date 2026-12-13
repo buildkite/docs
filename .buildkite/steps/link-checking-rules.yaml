@@ -78,9 +78,10 @@ link_checking_exemptions:
     description: |
       Exempt URLs whose response body is too large for Muffet's read buffer.
       A 404 will still be reported, assuming the URL's site returns 404s.
-    status_pattern: "(body size exceeds the given limit|small read buffer)"
+    status_pattern: "(fasthttp: )?(body size exceeds the given limit|small read buffer)"
     url_patterns:
       - https://platform.claude.com/docs/en/api/messages
+      - https://developers\.openai\.com/api/reference/resources/responses/?$
 
   - name: ignore-sample-dot-svg
     description: We don't expect /sample.svg to work on the test server that Muffet uses.
