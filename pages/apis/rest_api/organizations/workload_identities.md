@@ -353,7 +353,7 @@ Optional [request body properties](/docs/apis/rest-api#request-body-properties):
   </tr>
   <tr>
     <th><code>grantable_token_scopes</code></th>
-    <td>Array of the maximum scopes that an API access token can have (such as <code>read_builds</code> or <code>write_pipelines</code>; see <a href="/docs/apis/workload-identity-federation/supported-endpoints">Supported APIs and scopes</a> for the full list). Must include every scope in <code>default_token_scopes</code>. When you omit this field and send <code>default_token_scopes</code>, Buildkite sets it to match <code>default_token_scopes</code>.</td>
+    <td>Array of the maximum <a href="/docs/apis/managing-api-tokens#token-scopes">scopes</a> that an API access token can have (such as <code>read_builds</code> or <code>write_pipelines</code>, plus the GraphQL organization security scopes <code>read_organization_member_security_settings</code>, <code>read_organization_sso</code>, <code>read_organization_api_access_tokens</code>, and <code>revoke_organization_api_access_tokens</code>; see <a href="/docs/apis/workload-identity-federation/supported-endpoints">Supported APIs and scopes</a> for restrictions). Must include every scope in <code>default_token_scopes</code>. When you omit this field and send <code>default_token_scopes</code>, Buildkite sets it to match <code>default_token_scopes</code>.</td>
   </tr>
   <tr>
     <th><code>oidc_claims</code></th>

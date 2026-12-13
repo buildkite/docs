@@ -66,7 +66,7 @@ Teams and resource assignments | `read_organizations`, `read_teams`, `write_team
 Buildkite Test Engine suites and workflows | `read_suites`, `write_suites`, `read_teams` | **Test suites** and **Teams**
 Buildkite Package Registries | `read_registries`, `write_registries`, `delete_registries` | **Package registries** and **Teams**
 Workload identities | `read_workload_identities`, `write_workload_identities`, `delete_workload_identities` | **Workload identities** (cannot update itself)
-Organization settings, banners, memberships, and notifications | `read_organizations`, `read_user`, plus the read and write scopes for the settings you manage (for example, `read_organization_settings` and `write_organization_settings` for banners; see [Organization administration](/docs/apis/workload-identity-federation/supported-endpoints#organization-administration)) | Not filtered by **Resource access** (add **Teams** when inviting into teams)
+Organization settings, banners, memberships, and notifications | `read_organizations`, `read_user`, plus the read and write scopes for the settings you manage (for example, `read_organization_settings` and `write_organization_settings` for banners; see [Restrictions by area](/docs/apis/workload-identity-federation/supported-endpoints#restrictions-by-area)) | Not filtered by **Resource access** (add **Teams** when inviting into teams)
 
 Two provider limits apply:
 
