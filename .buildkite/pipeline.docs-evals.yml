@@ -10,7 +10,7 @@ steps:
 
   - label: ":mag: Live-site AEO"
     key: live-aeo
-    if: build.branch == "main" && build.env("DOCS_EVAL_AEO_ENABLED") == "true"
+    if: build.source == "schedule" && build.branch == "main" && build.env("DOCS_EVAL_AEO_ENABLED") == "true"
     timeout_in_minutes: 30
     secrets:
       ANTHROPIC_API_KEY: DOCS_EVAL_ANTHROPIC_API_KEY
