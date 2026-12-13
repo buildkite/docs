@@ -32,3 +32,5 @@ github.com/algolia/algoliasearch-client-go/v4 v4.53.0 h1:UNEbEJ0SkR2QbnkEUYFz/cT
 github.com/algolia/algoliasearch-client-go/v4 v4.53.0/go.mod h1:2bHeze2/5+jvT8IYVq8j2NDLr/4R6erGxgud7ESuXww=
 github.com/algolia/algoliasearch-client-go/v4 v4.53.1 h1:B0Z/eDNspSmORc2hKmMBSPREKWZjbUeIgUQaNGJZxxs=
 github.com/algolia/algoliasearch-client-go/v4 v4.53.1/go.mod h1:2bHeze2/5+jvT8IYVq8j2NDLr/4R6erGxgud7ESuXww=
+github.com/algolia/algoliasearch-client-go/v4 v4.55.0 h1:BrI3FU4bUR6ZUxCVYCY8NjT4+nGiVkOAunxYGjgarzE=
+github.com/algolia/algoliasearch-client-go/v4 v4.55.0/go.mod h1:2bHeze2/5+jvT8IYVq8j2NDLr/4R6erGxgud7ESuXww=
