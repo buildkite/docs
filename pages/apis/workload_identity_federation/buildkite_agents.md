@@ -1,24 +1,26 @@
 # Working with Buildkite agents
 
-A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite API access token, without storing a static API token in job secrets or environment hooks. To run Terraform from a job, see [Working with the Buildkite Terraform provider](/docs/apis/workload-identity-federation/terraform).
+A job running on a Buildkite agent in Buildkite Pipelines can use [workload identity federation](/docs/apis/workload-identity-federation) to exchange its agent [OIDC token](/docs/agent/cli/reference/oidc) for a short-lived `bkwi_` Buildkite workload token, without storing a static API token in job secrets or environment hooks. To run Terraform from a job, see [Working with the Buildkite Terraform provider](/docs/apis/workload-identity-federation/terraform).
 
 ## Create the workload identity
 
-Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. The preset fills in the core trust fields:
+Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. Selecting **Buildkite Agents** prefills the issuer, audience, a subject template, and your `organization_id` claim.
 
-- **OIDC issuer:** `https://agent.buildkite.com`.
-- **OIDC subject:** `organization:acme-inc\:pipeline\:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*` (with your Buildkite organization's slug in place of `acme-inc`). Replace `<pipeline-slug>` with your pipeline's slug so only builds on that pipeline's `main` branch match.
-- **Claims:** `{"organization_id": "<your-organization-uuid>"}`. Keep this claim. Agents across every Buildkite organization share `https://agent.buildkite.com`, so Buildkite requires `organization_id` or `organization_slug` in **Claims** before saving.
+Before saving, narrow the trust policy as much as possible:
+
+- **OIDC subject:** Replace `<pipeline-slug>` in the prefilled pattern and keep the branch and step segments as specific as your workflow allows.
+- **Claims:** Be as specific on the owner claims as possible. By default, Buildkite adds `organization_id`, and where possible you should lock it down further to a specific `pipeline_id` or `cluster_id`.
+- **Claim conditions:** For dynamic checks, such as matching branch prefixes, multiple pipelines, build sources, or specific step keys, use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions).
 
 Select the resources the job needs in **Resource access**, choose its scopes in **Scopes**, and save the workload identity. Copy the **Client ID** and **OIDC audience** from the **Details** tab.
 
 ## Exchange the token in a job
 
-Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` token to Buildkite APIs (using `$$` in `pipeline.yml` so variables evaluate on the agent rather than during pipeline upload):
+Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` workload token to Buildkite APIs (`$$` escapes `$` during pipeline upload so variables evaluate on the agent):
 
 ```yaml
 steps:
-  - label: "Call the Buildkite REST API"
+  - label: "Call Buildkite APIs"
     env:
       BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
       BUILDKITE_AUDIENCE: "YOUR_OIDC_AUDIENCE"
@@ -47,12 +49,12 @@ Account for two token behaviors in job scripts:
 
 ## Narrow which jobs can exchange tokens
 
-Use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) to restrict exchanges beyond what the `sub` string carries, such as pinning to pipeline UUIDs or step keys. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
+Use **Claims** for exact equality checks and [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions) for dynamic checks beyond what `sub` carries. See the [OIDC token claims reference](/docs/agent/cli/reference/oidc#claims) for every available claim.
 
 Claim | Value | Typical check
 ----- | ----- | -------------
 `organization_id` | UUID of your Buildkite organization | Pin tokens to your organization in **Claims** (required unless `organization_slug` is set).
-`pipeline_id` | UUID of the pipeline (from **Pipeline Settings** > **GraphQL API Integration** or the REST API) | Restrict to specific pipelines without relying on mutable slugs.
+`pipeline_id` | UUID of the pipeline | Lock down to specific pipelines without relying on mutable slugs.
 `build_branch` | Branch name, such as `main` | Allow only protected or release branches.
 `build_tag` | Git tag, present only on tagged builds | Allow only tagged release builds (`has(claims.build_tag)`).
 `step_key` | Step `key`, or `null` when unset | Restrict token minting to a single step such as `deploy`.
@@ -67,15 +69,15 @@ claims.pipeline_id == "00000000-0000-4000-8000-000000000002"
   && claims.?step_key.orValue("") == "deploy"
 ```
 
-Prefer immutable UUID claims (such as `organization_id` or `pipeline_id`) over slugs, because renaming a pipeline or organization frees its old slug for reuse.
+Prefer immutable UUID claims (`organization_id`, `pipeline_id`, `cluster_id`, `queue_id`) over slugs, because renaming a pipeline or organization frees its old slug for reuse.
 
 Optional claims such as `cluster_id` and `queue_id` are included only when requested with [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims):
 
 ```bash
-buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_id
+buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim cluster_id --claim queue_id
 ```
 
-Then check that claim in **Claim conditions**:
+Then check those claims in **Claims** or **Claim conditions**:
 
 ```text
 claims.?queue_id.orValue("") == "00000000-0000-4000-8000-000000000005"

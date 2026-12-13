@@ -1,6 +1,6 @@
 # Working with the Buildkite Terraform provider
 
-You can run the [Buildkite Terraform provider](/docs/platform/terraform-provider) with a short-lived `bkwi_` token from [workload identity federation](/docs/apis/workload-identity-federation) instead of storing a static API access token in CI secrets. Workload tokens support fine-grained scopes across both REST and GraphQL without needing the `graphql` scope.
+You can run the [Buildkite Terraform provider](/docs/platform/terraform-provider) with a short-lived `bkwi_` Buildkite workload token from [workload identity federation](/docs/apis/workload-identity-federation) instead of storing a static API access token in CI secrets. Workload tokens support fine-grained scopes across both REST and GraphQL without needing the `graphql` scope.
 
 ## Run Terraform in a Buildkite Pipelines job
 
