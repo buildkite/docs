@@ -679,7 +679,14 @@ The effective value overrides action/workflow `ACTIONS_CACHE_MODE` in JavaScript
 
 Compatible JavaScript and Docker actions can receive job-bound cache credentials when available; ordinary shell steps and native adapters don't. Root `actions/setup-node`, `setup-java`, `setup-python`, `setup-go`, and `setup-dotnet` invocations can receive a subprocess-only synthetic `GITHUB_SERVER_URL` to select cache v2. Workflow expressions retain the real provider URL. This is a repository-level allowlist, not a guarantee that every accepted revision or bundled dependency has been individually audited.
 
-Windows cache tools use a restricted path containing Git's `usr\bin` and zstd under Program Files, then System32. Install Git for Windows and zstd there for GNU tar/zstd. From v0.105.3, the runtime also accepts `tools\zstd\zstd.exe` on the system volume only for the official [zstd 1.5.7 Windows x64](https://github.com/facebook/zstd/releases/tag/v1.5.7) binary with SHA-256 `8076aae03feac7c66b319579e82172eed168deed2a3f25e5e2d3c60f55e84111`. Each lifecycle invocation uses a temporary verified copy, not that writable directory or its siblings. No download/install occurs; missing or different bytes don't add the tool.
+Windows cache tools use a restricted path containing Git's `usr\bin` and zstd under Program Files, then System32. Install Git for Windows and zstd there for GNU tar/zstd. The runtime also accepts `tools\zstd\zstd.exe` on the system volume, where GitHub-hosted Windows images install zstd, only for these official zstd Windows x64 binaries:
+
+| zstd | Accepted from | `zstd.exe` SHA-256 |
+| --- | --- | --- |
+| [1.5.7](https://github.com/facebook/zstd/releases/tag/v1.5.7) | v0.105.3 | `8076aae03feac7c66b319579e82172eed168deed2a3f25e5e2d3c60f55e84111` |
+| [1.6.0](https://github.com/facebook/zstd/releases/tag/v1.6.0) | v0.138.3 | `9bcb7c177aeac2cac5855683281af2dad59485bb45a43bea1e7716684ae2b408` |
+
+Each lifecycle invocation uses a temporary verified copy, not that writable directory or its siblings. No download/install occurs; missing or different bytes don't add the tool.
 
 Without admitted zstd, clients use gzip; without Git tar, they can use System32 tar. Cross-OS archives require GNU tar and zstd, but cross-OS or cross-worker persistence isn't guaranteed by this reference. Compression changes can cause one-time misses. Workflow paths, `GITHUB_PATH`, and package-manager shims don't select these tools. Keep Program Files outside workflow write access. Tool selection isn't a sandbox against administrators or processes sharing the runner account and doesn't enable Windows cache volumes.
 
