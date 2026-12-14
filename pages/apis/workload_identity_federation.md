@@ -1,12 +1,13 @@
 # Workload identity federation
 
-_Workload identity federation_ lets a workload, such as a job running on a Buildkite agent or a workload on AWS, call the [Buildkite REST API](/docs/apis/rest-api) without a stored API access token. The workload exchanges the [OpenID Connect (OIDC)](https://openid.net/developers/how-connect-works/) token from your identity provider for a short-lived [Buildkite API access token](/docs/apis/managing-api-tokens). There's no secret to create, store, rotate, or leak.
+_Workload identity federation_ lets a workload call Buildkite APIs without a stored API access token. The workload exchanges an [OpenID Connect (OIDC)](https://openid.net/developers/how-connect-works/) token from your identity provider for a short-lived [Buildkite API access token](/docs/apis/managing-api-tokens). There's no secret to create, store, rotate, or leak.
 
-Access is denied by default. An administrator creates a _workload identity_, which works as a rule: OIDC tokens from this issuer, with claims that match these conditions, can reach these resources with these scopes. A new workload identity's tokens can't reach any resources until an administrator [chooses resource access](#choose-resource-access).
+> 📘 Private preview feature
+> Workload identity federation is currently in private preview and is only available to Buildkite customers on the [Enterprise](https://buildkite.com/pricing) plan. To have it enabled for your Buildkite organization, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-Workload identity federation is only as secure as the identity provider that signs the OIDC tokens and the workload identity that accepts them.
+Access is denied by default. An administrator creates a _workload identity_, which defines which OIDC tokens Buildkite trusts and which resources and scopes minted tokens can reach.
 
-Use workload identity federation when the workload can get OIDC tokens from an identity provider. Use [OAuth Token Exchange](/docs/apis/oauth-token-exchange) when your own service signs assertions with a private key, or must act on behalf of a specific user. To use the OIDC tokens of Buildkite agents to access other services, such as AWS, see [OIDC in Buildkite Pipelines](/docs/pipelines/security/oidc).
+Use workload identity federation when your workload gets OIDC tokens from an identity provider. Use [OAuth Token Exchange](/docs/apis/oauth-token-exchange) when your own service signs assertions with a private key to act on behalf of a specific user. To use Buildkite agent OIDC tokens to access external cloud services, see [OIDC in Buildkite Pipelines](/docs/pipelines/security/oidc).
 
 ## How it works
 
@@ -14,76 +15,69 @@ An administrator [creates a workload identity](#create-a-workload-identity) befo
 
 <!-- The diagram is rendered from images/docs/apis/workload_identity_federation/how-it-works.mmd. Edit that Mermaid file and regenerate the PNG instead of editing the PNG directly. -->
 
-<%= image "how-it-works.png", width: 1704/2, height: 1110/2, alt: "Sequence diagram of the six steps listed below, between the workload, its OIDC provider, the Buildkite token exchange endpoint, and the Buildkite REST API", class: "no-decoration" %>
+<%= image "how-it-works.png", width: 1800/2, height: 1054/2, alt: "Sequence diagram showing a workload requesting an OIDC token from its OIDC provider, exchanging it at the Buildkite token exchange endpoint for a short-lived bkwi_ token, and calling Buildkite APIs", class: "no-decoration" %>
 
-1. The workload requests an OIDC token from its identity provider, using the audience configured on the workload identity.
-1. The identity provider returns a signed OIDC token that contains claims about the workload, such as its Buildkite organization, pipeline, and branch.
-1. The workload sends the workload identity's client ID and the OIDC token to the Buildkite token exchange endpoint, `https://buildkite.com/oauth/token`.
-1. Buildkite checks the token against the workload identity, as described in [OIDC token requirements](#oidc-token-requirements), and returns a short-lived API access token. The access token acts as the workload identity, not as a person.
-1. The workload uses the access token to call the Buildkite REST API.
-1. Buildkite returns the API response if the token's [resource access](#choose-resource-access) and scopes allow the request.
+1. The workload requests an OIDC token from its identity provider using the audience configured on the workload identity.
+1. The identity provider returns a signed OIDC token containing claims about the workload.
+1. The workload sends the workload identity's client ID and the OIDC token to the Buildkite token exchange endpoint.
+1. Buildkite verifies the token against the workload identity's trust policy and returns a short-lived API access token. The access token acts as the workload identity, not as a person.
+1. The workload calls Buildkite APIs with the access token.
+1. Buildkite checks the token's [resource access](#choose-resource-access) and scopes before returning the response.
+
+Actions performed with the access token appear in the [audit log](/docs/platform/audit-log) under the workload identity with the verified OIDC claims attached.
 
 ## Create a workload identity
 
-> 📘 Private preview feature
-> Workload identity federation is currently in private preview and is only available to Buildkite customers on the [Enterprise](https://buildkite.com/pricing) plan. To have it enabled for your Buildkite organization, contact the Buildkite Support team at [support@buildkite.com](mailto:support@buildkite.com).
+You need to be a Buildkite organization administrator to create a workload identity:
 
-You need to be a Buildkite organization administrator to create a workload identity. You can also create and manage workload identities with the [workload identities REST API](/docs/apis/rest-api/organizations/workload-identities). For the settings to use on a specific platform, follow [Working with Buildkite agents](/docs/apis/workload-identity-federation/buildkite-agents) or [Working with AWS](/docs/apis/workload-identity-federation/aws).
-
-To create a workload identity:
-
-1. Navigate to your organization's [**Workload Identities**](https://buildkite.com/organizations/~/workload-identities) settings, and select **New Workload Identity**.
+1. Select **Settings** > [**Workload Identities**](https://buildkite.com/organizations/~/workload-identities) > **New Workload Identity**.
 1. In **Details**, enter a **Name** and **Description**.
 1. In **Trust Policy**, describe the OIDC tokens that Buildkite trusts:
-    * **Provider:** Select the **Buildkite Agents**, **AWS**, **GitHub Actions**, or **Custom** OIDC configuration.
+    * **Provider:** Select **Buildkite Agents**, **AWS**, **GitHub Actions**, or **Custom**.
     * **OIDC issuer:** The token's `iss` claim.
     * **OIDC audience:** The token's `aud` claim. Keep the default, which is unique to your Buildkite organization.
-    * **OIDC subject:** The token's `sub` claim. Accepts `*` wildcards, but keep it as specific as possible.
-    * **Claims** (optional): Claims that must have exact values, to lock the workload identity to tokens from one owner. Learn more in [Lock tokens to an owner with claims](#lock-tokens-to-an-owner-with-claims).
-    * **Claim conditions** (optional): An expression for any other check on the token's claims. Learn more in [Write claim conditions](#write-claim-conditions).
-    * **JWKS override** (optional, under **Advanced settings**): If the issuer doesn't support OIDC discovery, add a [JSON Web Key Set (JWKS)](https://datatracker.ietf.org/doc/html/rfc7517) URL or inline JWKS JSON.
+    * **OIDC subject:** Pattern matching the token's `sub` claim, with `*` wildcards.
+    * **Claims** (optional): Exact claim values that pin tokens to an account. Learn more in [Lock tokens to an owner with claims](#lock-tokens-to-an-owner-with-claims).
+    * **Claim conditions** (optional): CEL conditions for more complex claim checks. Learn more in [Write claim conditions](#write-claim-conditions).
+    * **JWKS override** (optional, under **Advanced settings**): A [JSON Web Key Set (JWKS)](https://datatracker.ietf.org/doc/html/rfc7517) URL or inline JWKS JSON when the issuer doesn't support OIDC discovery.
 
-    **Note:** A trust policy that's too broad is a serious security risk, because it lets workloads that you didn't intend mint API access tokens for your Buildkite organization. Make the **OIDC subject** as restrictive as possible, and use claims and claim conditions to narrow it further.
+    **Note:** Keep **OIDC subject** as specific as possible, and narrow it further with **Claims** and **Claim conditions** so unintended workloads cannot mint tokens for your Buildkite organization.
 
-1. In **Resource Access**, select **Edit** for each resource type you want the workload to access. Choose **None**, **Selected**, or **All**, then select **Done** to apply the selection to the form. By default, tokens can't reach any resources. Learn more in [Choose resource access](#choose-resource-access).
-1. Expand **Grantable Scopes**, and select the maximum [REST API scopes](/docs/apis/managing-api-tokens#token-scopes) that a token can have. A token exchange request can ask for any subset of these scopes. **Resource Access** doesn't limit organization administration scopes, such as `read_organizations`, `write_organization_settings`, or `read_audit_events`, which reach across your whole Buildkite organization. Learn more in [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
-1. Expand **Default Scopes**, and select the scopes that a token gets when the request doesn't specify any. Default scopes must be a subset of the grantable scopes.
-1. In **Security**, set the following:
-    * **Maximum token lifetime (seconds):** From 30 to 3,600 seconds (one hour), which is the default. A token can expire sooner. Learn more in [Token lifetime](#exchange-an-oidc-token-token-lifetime).
-    * **Allowed IPs for token exchange requests** (optional, recommended): Space-separated CIDR ranges that can exchange tokens.
-    * **Allowed IPs for minted token usage** (optional, recommended): Space-separated CIDR ranges that can use minted tokens.
-
+1. In **Resource access**, select the resources that you want the workload to access. By default, none of the resources have access. Learn more in [Choose resource access](#choose-resource-access).
+1. In **Scopes**, select the [API scopes](/docs/apis/managing-api-tokens#token-scopes) that minted tokens receive. By default, workload tokens have no scopes.
+1. In **Security**, set **Maximum token lifetime (seconds)** (defaults to 1,200 seconds, or 20 minutes; up to 3,600 seconds) and optional IP allowlists for token exchange and API requests.
 1. Select **Create Workload Identity**.
 
-The **Details** tab of the workload identity's page shows the **Client ID**, **Token endpoint**, and **OIDC audience** that the workload needs to [exchange an OIDC token](#exchange-an-oidc-token), and the number of active tokens. These values aren't secrets, so you can store them in CI variables or commit them to your repository.
+The **Details** tab shows the **Client ID**, **Token endpoint**, and **OIDC audience** needed to [exchange an OIDC token](#exchange-an-oidc-token). These values aren't secrets, so you can store them in CI variables or commit them to your repository.
 
-A workload identity trusts one OIDC issuer and one audience. Create one for each platform that your workloads run on. Each Buildkite organization can have up to 100 workload identities by default.
+You can also create and manage workload identities with the [Workload identities API](/docs/apis/rest-api/organizations/workload-identities). Each Buildkite organization can create up to 100 workload identities by default; see [Limits](/docs/platform/limits). For setup guides, see [Working with Buildkite agents](/docs/apis/workload-identity-federation/buildkite-agents) and [Working with the Buildkite Terraform provider](/docs/apis/workload-identity-federation/terraform).
+
+<a id="lock-tokens-to-an-owner-with-claims"></a>
 
 ## Lock tokens to an owner with claims
 
-**Claims** lock a workload identity to OIDC tokens from one owner, such as your Buildkite organization. The field holds a JSON object. Each key names a top-level claim in the token, and each value is the exact value that the claim must have:
+Multi-tenant platforms sign OIDC tokens for every customer from a single issuer URL, so checking the issuer alone isn't enough. Use **Claims** to lock a workload identity down to as granular a boundary as possible using exact equality matches.
+
+For example, in Buildkite Pipelines, lock tokens down to `organization_id` or `organization_slug` at a minimum, and narrow further to a specific `cluster_id` or `pipeline_id` when only one cluster or pipeline needs access:
 
 ```json
 {
-  "organization_id": "00000000-0000-4000-8000-000000000001"
+  "organization_id": "00000000-0000-4000-8000-000000000001",
+  "pipeline_id": "00000000-0000-4000-8000-000000000002"
 }
 ```
 
-Buildkite agents in every Buildkite organization share the same issuer. A workload identity for Buildkite agents must therefore have an `organization_id` or `organization_slug` claim.
+For GitHub Actions (`https://token.actions.githubusercontent.com`), lock tokens down to `repository_id` or `repository_owner_id`. Prefer immutable IDs over slugs or names, which can change or be reused.
 
-Buildkite compares claims as follows:
+**Claims** accepts up to 10 top-level claims and checks exact equality, including JSON type (`"42"` doesn't match `42`).
 
-- **JSON types:** Values must match exactly, including their JSON type, so the string `"42"` doesn't match the number `42`.
-- **Missing claims:** The token doesn't match.
-- **Nested and array claims:** Keys only name top-level claims, and a claim whose value is an array or an object never matches. Use [claim conditions](#write-claim-conditions) for these claims.
-
-**Claims** can hold up to 10 claims, and can't include `iss`, `aud`, `sub`, `exp`, `iat`, `nbf`, or `jti`, which Buildkite checks separately.
+<a id="write-claim-conditions"></a>
 
 ## Write claim conditions
 
-**Claim conditions** hold a [Common Expression Language (CEL)](https://cel.dev/) expression for any check that claims can't make, such as a list of allowed values, a branch prefix, or alternatives across several claims. The expression reads the token's claims from the `claims` variable. Buildkite only mints an API access token when the expression returns `true`.
+For more complex checks where equality matching isn't enough, such as allowing only specific steps or branch prefixes to mint tokens, use a [Common Expression Language (CEL)](https://cel.dev/) expression in **Claim conditions**. Buildkite reads the token's payload into `claims` and mints a token only when the expression returns `true`.
 
-For example, this expression on a Buildkite agent's OIDC token accepts builds of release branches, except `release/legacy`, from two pipelines:
+For example, this condition accepts tokens only from two pipelines on `release/` branches, excluding `release/legacy`:
 
 ```text
 claims.pipeline_id in ["00000000-0000-4000-8000-000000000002",
@@ -92,95 +86,61 @@ claims.pipeline_id in ["00000000-0000-4000-8000-000000000002",
   && claims.build_branch != "release/legacy"
 ```
 
-The following expressions show common checks:
-
 Check | Expression
 ----- | ----------
-Equals one of several values | `claims.step_key in ["deploy-staging", "deploy-production"]`
-Doesn't equal a value | `claims.build_branch != "release/legacy"`
-Starts with a prefix | `claims.build_branch.startsWith("release/")`
-Matches a regular expression | `claims.build_branch.matches("^release/v[0-9]+$")`
-Matches either of two checks | <code>claims.build_branch == "main" &#124;&#124; claims.build_source == "schedule"</code>
-Checks a claim that a token might not have | `has(claims.build_tag) && claims.build_tag.startsWith("v")`
-Checks a nested claim | `claims["https://sts.amazonaws.com/"].aws_account == "123456789012"`
-{: class="responsive-table"}
+Allow specific steps | `claims.step_key in ["deploy-staging", "deploy-production"]`
+Match a prefix or regular expression | `claims.build_branch.startsWith("release/")` or `claims.build_branch.matches("^release/v[0-9]+$")`
+Check an optional claim | `has(claims.build_tag) && claims.build_tag.startsWith("v")`
+Read a nested claim | `claims["https://sts.amazonaws.com/"].aws_account == "123456789012"`
 
-When the expression reads a claim that the token doesn't have, it fails, and Buildkite refuses the token. Use `has()` to check for an optional claim first. Comparisons check JSON types, as they do for claims.
-
-Buildkite won't save an expression that:
-
-- Is longer than 4,096 bytes
-- Reads any variable other than `claims`
-- Uses a macro that loops over a list, such as `all()`, `exists()`, `map()`, or `filter()`
-- Returns something other than a boolean when Buildkite can determine this without a token
-- Returns `true` for a token with no claims, such as `true` or `!has(claims.environment)`
+Guard optional claims with `has()` or `claims.?name` so missing claims don't fail evaluation. Expressions can be up to 4,096 bytes and support CEL comparison, boolean, and `in` operators, optional helpers (`value()`, `orValue()`, `hasValue()`), string and number helpers (`size()`, `startsWith()`, `endsWith()`, `contains()`, `matches()`, `lowerAscii()`, `upperAscii()`, `split()`, `trim()`, `substring()`, `max()`, `min()`), type conversions, and `timestamp()` or `duration()` methods. List macros (`all()`, `exists()`, `map()`, `filter()`) aren't supported.
 
 <a id="choose-pipeline-access"></a>
 
+<a id="choose-resource-access"></a>
+
 ## Choose resource access
 
-**Resource Access** limits which resources a workload identity's tokens can reach. Configure each row separately:
+**Resource access** lets administrators restrict a workload identity to specific resources, such as individual pipelines, working alongside its configured scopes:
 
-- **Pipelines:** Pipelines and their builds, jobs, and artifacts
-- **Teams:** Teams, their members, and their pipeline assignments. Reading a team's pipeline assignments also requires access to those pipelines.
-- **Clusters:** Clusters and their resources, such as queues, agent tokens, secrets, maintainers, and agents. Unclustered agents are never included.
-- **Test suites:** [Buildkite Test Engine](/docs/pipelines/configure/tests) test suites and their runs, tests, test plans, and workflows.
-- **Package registries:** [Buildkite Package Registries](/docs/package-registries) registries and their packages and registry tokens.
+- **Pipelines:** Pipelines in Buildkite Pipelines, including builds, jobs, logs, artifacts, schedules, triggers, and rules.
+- **Teams:** Teams, their members, and their resource assignments.
+- **Clusters:** Clusters and their queues, agent tokens, maintainers, cache registries, secrets, and connected agents.
+- **Test suites:** [Buildkite Test Engine](/docs/pipelines/configure/tests) test suites, runs, tests, test plans, and workflows.
+- **Package registries:** [Buildkite Package Registries](/docs/package-registries) registries, packages, and registry tokens.
+- **Workload identities:** Other workload identities in your Buildkite organization.
 
-Each row has three options:
+> 🚧 Organization-wide scopes
+> Organization administration scopes (`read_organizations`, `write_organization_settings`, `write_organization_invitations`, `read_audit_events`, and related scopes) apply across your whole Buildkite organization regardless of **Resource access**. Granting `write_workload_identities` also lets a workload create or update granted workload identities with broader access than its own token. Grant both only to administrative workloads. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints).
 
-- **None:** No resources of that type. A new workload identity starts with this option.
-- **Selected:** Up to 10 resources of that type per grant.
-- **All:** Every resource of that type in your Buildkite organization, including resources created later.
-
-To change access, select **Edit** in the resource's row, choose an option, and select **Done**. Select **Cancel** or press Escape to discard changes in the popup. Selecting **Done** only updates the form. Submit the form to save the workload identity.
-
-To configure access through the REST API, see the [resource grants example](/docs/apis/rest-api/organizations/workload-identities#workload-identity-data-model-resource-grants).
-
-For resources outside the token's access, the REST API returns `404 Not Found`. A token keeps the resource access that the workload identity had when the token was minted. To remove access from existing tokens, disable the workload identity, which revokes them. Disabling a workload identity doesn't revoke agent tokens, remove cluster maintainers, or stop schedules that its tokens created. Learn more in [Access that outlives the token](/docs/apis/workload-identity-federation/supported-endpoints#access-that-outlives-the-token).
-
-> 🚧 Limited API support
-> Workload identity federation supports a subset of REST API endpoints and scopes. Resource access doesn't enable every operation on a resource. See [Supported APIs and scopes](/docs/apis/workload-identity-federation/supported-endpoints) for the supported operations.
+Minted tokens keep the resource access and scopes configured when they were issued. Select **Disable** or **Delete** on the workload identity to stop active tokens immediately.
 
 ## Exchange an OIDC token
 
-A workload gets an OIDC token, exchanges it for an API access token, and then calls the REST API:
+Exchanging an OIDC token for a workload token requires the workload identity's **Client ID** and the OIDC token itself. Call the Buildkite OAuth token endpoint (`https://buildkite.com/oauth/token`) with the `client_credentials` grant type and `client_id`:
 
 ```bash
-# 1. Get an OIDC token, for example from a Buildkite agent.
-OIDC_TOKEN="$(buildkite-agent oidc request-token \
-  --audience "$BUILDKITE_AUDIENCE")"
-
-# 2. Exchange it for a short-lived Buildkite API access token.
-BUILDKITE_API_TOKEN="$(curl -sSf https://buildkite.com/oauth/token \
+curl https://buildkite.com/oauth/token \
   -d "grant_type=client_credentials" \
   -d "client_id=$BUILDKITE_CLIENT_ID" \
   -d "client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer" \
-  -d "client_assertion=$OIDC_TOKEN" | jq -r .access_token)"
-
-# 3. Call the REST API with the access token.
-curl -sSf -H "Authorization: Bearer $BUILDKITE_API_TOKEN" \
-  https://api.buildkite.com/v2/organizations/acme-inc/builds
+  -d "client_assertion=$OIDC_TOKEN"
 ```
-
-Set `BUILDKITE_CLIENT_ID` and `BUILDKITE_AUDIENCE` to the workload identity's **Client ID** and **OIDC audience**. How the workload gets its OIDC token depends on the platform. Learn more in [Working with Buildkite agents](/docs/apis/workload-identity-federation/buildkite-agents) and [Working with AWS](/docs/apis/workload-identity-federation/aws).
-
-### Request parameters
 
 <!-- vale Buildkite.existence = NO -->
 
-Parameter | Description
---------- | -----------
-`grant_type` | Must be `client_credentials`.
-`client_id` | The workload identity's **Client ID**.
-`client_assertion_type` | Must be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
-`client_assertion` | The OIDC token from the workload's identity provider.
+Parameter | Required | Description
+--------- | -------- | -----------
+`grant_type` | Yes | Must be `client_credentials`.
+`client_id` | Yes | The workload identity's **Client ID**.
+`client_assertion_type` | Yes | Must be `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`.
+`client_assertion` | Yes | Signed OIDC token from your identity provider.
+`scope` | No | Space-separated subset of **Scopes** (or extra scopes enabled under **Grantable scopes**).
+`expires_in` | No | Requested lifetime in seconds, up to **Maximum token lifetime (seconds)**.
 
 <!-- vale Buildkite.existence = YES -->
 
-### Response
-
-A successful response returns an API access token with the workload identity's default scopes. The `expires_in` value is the token's lifetime in seconds:
+The response returns a `bkwi_` token, its granted scopes, and its `expires_in` lifetime in seconds:
 
 ```json
 {
@@ -191,98 +151,50 @@ A successful response returns an API access token with the workload identity's d
 }
 ```
 
-The token only works for your Buildkite organization, and only with the REST API.
+Pass the `bkwi_` token in `Authorization: Bearer <token>` when calling the Buildkite REST API, the Buildkite GraphQL API (without needing the `graphql` scope), or `packages.buildkite.com`.
 
-### Token lifetime
+<a id="oidc-token-requirements"></a>
 
-An API access token never outlives the OIDC token that it was exchanged for. The access token expires at the earliest of:
+## OIDC token and signing key rules
 
-- The OIDC token's expiry, from its `exp` claim
-- The exchange time plus the workload identity's **Maximum token lifetime**
-- The exchange time plus the request's `expires_in` value, if set
+Incoming OIDC tokens must:
 
-To get a shorter-lived token, add an `expires_in` parameter to the request, in seconds.
+- Match **OIDC issuer** exactly (including any trailing `/`), contain **OIDC audience**, and match the full **OIDC subject** pattern (`*` is the only supported wildcard)
+- Carry an `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384`, or `ES512` signature
+- Be unexpired (`iat` and `nbf` at most 60 seconds in the future) with a total lifetime (`exp - iat`) of one hour (`3600` seconds) or less
 
-Exchange an OIDC token soon after the workload requests it, because the access token only lasts as long as the OIDC token has left.
+Buildkite discovers the issuer's signing keys, caches the JWKS, and refreshes it automatically when keys rotate. If the JWKS cannot be discovered from the issuer, add a direct HTTPS JWKS endpoint or inline JWKS JSON in **JWKS override** under **Advanced settings**.
 
-Cache the access token and reuse it until it's close to expiry, instead of exchanging a token for every API request. To keep calling the API after that, such as in a long-running job, request a new OIDC token and exchange it.
+<a id="exchange-an-oidc-token-token-lifetime"></a>
 
-### Get a new OIDC token for each exchange
+<a id="exchange-an-oidc-token-get-a-new-oidc-token-for-each-exchange"></a>
 
-A workload identity accepts each OIDC token only once. Until the OIDC token expires, Buildkite refuses to exchange it again, and returns an `invalid_client` error. Someone who copies an OIDC token after the workload exchanged it can't use it to mint API access tokens.
+<a id="exchange-an-oidc-token-rate-limit"></a>
 
-Request a new OIDC token for every exchange, including retries. For example, a retry after a network error fails if Buildkite accepted the first request.
+## Token lifetime, renewal, and rate limits
 
-Buildkite identifies OIDC tokens by their `jti` (JWT ID) claim. Buildkite agent, GitHub Actions, and AWS STS tokens have a unique `jti` claim. A workload can exchange an OIDC token without a `jti` claim more than once, until it expires.
+<!-- The diagram is rendered from images/docs/apis/workload_identity_federation/token-lifetime.mmd. Edit that Mermaid file and regenerate the PNG instead of editing the PNG directly. -->
 
-### Rate limit
+<%= image "token-lifetime.png", width: 1988/2, height: 1446/2, alt: "Sequence diagram showing a workload exchanging a fresh OIDC token promptly, reusing the cached bkwi_ token across API calls, and requesting a new OIDC token with a new jti when renewing or retrying", class: "no-decoration" %>
 
-Buildkite accepts up to 50 token exchange requests per minute for each workload identity. Over the limit, Buildkite returns `429 Too Many Requests`, and the `RateLimit-WorkloadIdentityTokenExchange-Reset` header gives the number of seconds until the limit resets. Because the **Client ID** isn't a secret, anyone who knows it can use up this limit. Cache and reuse API access tokens instead of exchanging a token for every request.
+- **Cache and reuse the `bkwi_` token:** A `bkwi_` token expires at the earliest of the OIDC token's `exp` claim, **Maximum token lifetime (seconds)**, or `expires_in`. Exchange the OIDC token promptly, then reuse the `bkwi_` token across API calls until shortly before expiry.
+- **Request a fresh OIDC token on every exchange:** OIDC tokens with a `jti` claim (including Buildkite agent, GitHub Actions, and AWS STS tokens) can be exchanged only once. Always request a new OIDC token before renewing or retrying.
+- **Rate limit:** Each workload identity allows 50 token exchanges per minute by default (a [service quota](/docs/platform/limits) shown on the **Details** tab). Above the limit, `/oauth/token` returns `429 Too Many Requests` with `RateLimit-WorkloadIdentityTokenExchange-Reset`.
 
-## OIDC token requirements
+<a id="troubleshooting"></a>
 
-Buildkite only mints a token when all of the following are true:
+<a id="troubleshooting-find-why-a-token-exchange-failed"></a>
 
-- The workload identity is enabled.
-- The request comes from an IP address that the workload identity's **Allowed IPs for token exchange requests** and the organization's [API IP allowlist](/docs/apis/managing-api-tokens#restricting-api-access-by-ip-address) allow, if set.
-- The OIDC token's `iss` claim exactly matches the **OIDC issuer**.
-- The OIDC token's `aud` claim equals the **OIDC audience**, or is an array that contains it.
-- The OIDC token's `sub` claim matches the **OIDC subject**.
-- The OIDC token is signed with RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, or ES512, and the signature matches a key from the issuer or the **JWKS override**.
-- The OIDC token hasn't expired, and its `iat` and `nbf` claims are no more than 60 seconds in the future.
-- The OIDC token's lifetime (its `exp` claim minus its `iat` claim) is one hour or less.
-- The OIDC token's claims match **Claims**, and the **Claim conditions** expression returns `true`.
-- If the OIDC token has a `jti` claim, the claim is a non-empty string that the workload identity hasn't already accepted.
+## Troubleshooting token exchange errors
 
-Buildkite agent, GitHub Actions, and AWS STS tokens last five minutes by default, and [CircleCI](https://circleci.com/docs/guides/permissions-authentication/openid-connect-tokens/) tokens last one hour. [GitLab CI/CD](https://docs.gitlab.com/ci/secrets/id_token_authentication/) tokens last as long as the job timeout, and fail this check when the timeout is longer than one hour. Request OIDC tokens that last no longer than the workload needs.
-
-By default, Buildkite finds the issuer's signing keys with OIDC discovery, from the `jwks_uri` in the issuer's discovery document. If you set the **JWKS override** to an HTTPS URL, Buildkite fetches the keys from that URL instead. Buildkite caches fetched keys for up to one hour, so providers can rotate keys without changes to the workload identity. You can also add the JWKS inline as JSON. Inline keys never refresh, so update them before the provider signs tokens with a new key.
-
-## Troubleshooting
-
-The token endpoint returns [RFC 6749 §5.2](https://datatracker.ietf.org/doc/html/rfc6749#section-5.2) error responses with an `error` code and, for some errors, an `error_description`:
-
-```json
-{
-  "error": "invalid_scope",
-  "error_description": "Requested scopes exceed grantable scopes"
-}
-```
-
-### Common errors
-
-`error` | `error_description` | Fix
-------- | ------------------- | ---
-`invalid_client` | A description of the problem, or none | Fix what the description names. Otherwise, learn more in [Find why a token exchange failed](#troubleshooting-find-why-a-token-exchange-failed).
-`invalid_request` | "Missing required parameter: …" | Add the named parameter to the request.
-`invalid_request` | "`expires_in` exceeds maximum allowed TTL of … seconds" | Lower `expires_in` to the workload identity's **Maximum token lifetime** or less, or omit it.
-`invalid_scope` | "No scopes requested and no default scopes configured" | Select **Default Scopes** on the workload identity.
-
-### Find why a token exchange failed
-
-Buildkite returns an `invalid_client` error for every verification failure. When the OIDC token is expired, reused, or malformed, or its claims don't match the workload identity, the `error_description` says so. Buildkite doesn't describe other failures, such as a wrong client ID, issuer, audience, or signature, a disabled workload identity, or a request from an IP address that isn't allowed. Failed exchanges don't appear in the audit log.
-
-To find the cause of a failure without a description, decode the OIDC token in the workload. Decoding doesn't need a key:
+Token exchange failures return [RFC 6749](https://datatracker.ietf.org/doc/html/rfc6749#section-5.2) errors (`invalid_client`, `invalid_request`, or `invalid_scope`). When `error_description` is omitted on `invalid_client`, decode the OIDC header and payload inside your workload without printing the raw token:
 
 ```bash
-# The header, which holds the signing algorithm (alg) and key ID (kid)
-echo "$OIDC_TOKEN" | jq -R 'split(".")[0] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson'
-
-# The payload, which holds the claims
-echo "$OIDC_TOKEN" | jq -R 'split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson'
+echo "$OIDC_TOKEN" | jq -R 'split(".")[0,1] | gsub("-"; "+") | gsub("_"; "/") | @base64d | fromjson'
 ```
 
-Print only the decoded header and payload, never the token itself, because someone else could exchange it before it expires.
+Check for a trailing `/` mismatch on `iss`, a `sub` string not covered by `*` in **OIDC subject**, a JSON type mismatch in **Claims**, an unguarded optional claim in **Claim conditions**, an OIDC lifetime over one hour, or a reused `jti` on retry.
 
-Compare the result with the [OIDC token requirements](#oidc-token-requirements). Common causes are:
+## Troubleshooting unexpected API responses
 
-- The `iss` claim and the **OIDC issuer** differ by a trailing `/`.
-- The **OIDC subject** doesn't match the whole `sub` claim. Use `*` for the parts that change between runs, such as the commit and step key in a Buildkite agent token.
-- A claim has the wrong JSON type, such as `"123456789"` for a claim of `123456789`.
-- A claim condition reads a claim that the token doesn't have. Check for the claim with `has()` first.
-- The request uses the wrong client ID, the workload identity is disabled, or the request comes from an IP address that isn't allowed.
-- The workload sent an OIDC token that the workload identity had already accepted, for example in a retry. Learn more in [Get a new OIDC token for each exchange](#exchange-an-oidc-token-get-a-new-oidc-token-for-each-exchange).
-
-### Fix API requests that return 404
-
-A REST API request returns `404 Not Found` for an existing pipeline, build, or job when the token can't reach that pipeline. Add the pipeline to the workload identity's **Resource Access** setting, then exchange a new OIDC token.
+Missing a required scope returns `403 Forbidden` on REST or a GraphQL scope error. Having the scope without **Resource access** returns `404 Not Found` on REST and `null` on GraphQL. Add the resource in **Resource access**, then mint a new token.

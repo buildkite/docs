@@ -50,6 +50,8 @@ API request log exports per day | The maximum number of accepted [API request lo
 API request log exports in progress | The maximum number of [API request log exports](/docs/apis/rest-api/organizations/api-request-log-exports) that a single organization can have pending or running at once. | 5 exports
 IP addresses per token | The maximum number of IP allowlist entries per token. | 24 addresses
 Maximum OIDC lifetime | The default maximum lifetime for OIDC. | 2 hours
+Workload identities per organization | The maximum number of [workload identities](/docs/apis/workload-identity-federation) that can be created in a Buildkite organization. | 100 workload identities
+Token exchange rate limit per workload identity | The number of token exchange requests that each workload identity can make per minute. | 50 requests per minute
 {: class="responsive-table"}
 
 ## Pipelines limits

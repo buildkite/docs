@@ -18,8 +18,8 @@ config:
     actorFontWeight: 600
     bottomMarginAdj: 16
     mirrorActors: false
-    actorMargin: 30
-    width: 130
+    actorMargin: 40
+    width: 185
     messageMargin: 30
     diagramMarginX: 20
     diagramMarginY: 20
@@ -35,12 +35,12 @@ sequenceDiagram
     participant W as Workload
     participant P as OIDC provider
     participant T as Buildkite token<br/>exchange endpoint
-    participant A as Buildkite<br/>REST API
+    participant A as Buildkite<br/>APIs
     W->>P: Request an OIDC token
     P-->>W: Signed OIDC token
     W->>T: Client ID and OIDC token
-    Note over T: Check the token against<br/>the workload identity
-    T-->>W: bkwi_ access token
-    W->>A: API request with the bkwi_ token
-    Note over A: Check the token's<br/>pipeline access and scopes
-    A-->>W: API response for allowed pipelines
+    Note over T: Verify trust policy<br/>and OIDC claims
+    T-->>W: Short-lived bkwi_ token
+    W->>A: API request with bkwi_ token
+    Note over A: Check resource access<br/>and token scopes
+    A-->>W: Response for allowed resources

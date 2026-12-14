@@ -171,7 +171,7 @@ Error responses:
   </tr>
   <tr>
     <th><code>actor</code></th>
-    <td>The entity that triggered the event. Contains <code>type</code>, <code>uuid</code>, and <code>name</code>. May be <code>null</code> for system-generated events.</td>
+    <td>The entity that triggered the event, such as a user, agent, API application, or workload identity. Contains <code>type</code>, <code>uuid</code>, and <code>name</code>. May be <code>null</code> for system-generated events.</td>
   </tr>
   <tr>
     <th><code>subject</code></th>
@@ -179,7 +179,7 @@ Error responses:
   </tr>
   <tr>
     <th><code>context</code></th>
-    <td>Request context for the event. Contains <code>type</code> and additional fields depending on the context type, such as <code>request_ip</code>, <code>request_user_agent</code>, or agent connection details. May be <code>null</code>.</td>
+    <td>Request context for the event. Contains <code>type</code> and additional fields depending on the context type, such as <code>request_ip</code>, <code>request_user_agent</code>, or agent connection details. May be <code>null</code>. See <a href="#response-fields-api-request-context">API request context</a>.</td>
   </tr>
   <tr>
     <th><code>data</code></th>
@@ -191,3 +191,25 @@ Error responses:
   </tr>
 </tbody>
 </table>
+
+### API request context
+
+An event created by a REST or GraphQL API request has `context.type` set to `"APIContext"`, with `api_auth_type` indicating how the request was authenticated (such as `access_token` or `workload_identity`) and `api_access_token_uuid` identifying the minted token.
+
+When authenticated with a workload identity token, `context` also includes `oidc_claims` with the verified claims from the exchanged OIDC token:
+
+```json
+{
+  "context": {
+    "type": "APIContext",
+    "api_auth_type": "workload_identity",
+    "api_access_token_uuid": "01931fa7-3b73-4141-820a-1f8f443ca834",
+    "oidc_claims": {
+      "iss": "https://token.actions.githubusercontent.com",
+      "sub": "repo:acme-inc/example:ref:refs/heads/main",
+      "repository": "acme-inc/example",
+      "run_id": "2222"
+    }
+  }
+}
+```
