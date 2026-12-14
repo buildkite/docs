@@ -40,6 +40,22 @@ To edit an existing API access token:
 1. Edit the required fields as you would when you [created the API access token](#creating-and-editing-api-access-tokens-create-an-api-access-token), as well as its [token scopes](#token-scopes).
 1. Select **Update API Access Token** to save your changes.
 
+## Limit a token to specific pipelines
+
+A personal API access token inherits the pipeline permissions of the user who created it. [Token scopes](#token-scopes) determine which operations the token can perform, but you can't restrict the token itself to specific pipelines.
+
+To limit a personal API access token to specific pipelines:
+
+1. Ensure [teams](/docs/platform/team-management/permissions#manage-teams-and-permissions) are enabled for your Buildkite organization.
+1. Create a dedicated user without organization administrator permissions.
+1. Add the user to a team that has access only to the required pipelines.
+1. Remove the user from **Everyone** and any other team that grants broader pipeline access.
+1. Log in as the dedicated user and [create an API access token](#creating-and-editing-api-access-tokens-create-an-api-access-token) with the required scopes.
+
+If [**Restrict User API Token Creation**](/docs/apis/rest-api/organizations/api-settings) is enabled, only organization administrators can create personal API access tokens for that organization. This prevents the dedicated user from creating a token.
+
+Organizations on the Enterprise plan can request access to [workload identity federation](/docs/apis/workload-identity-federation), currently in private preview, to grant workloads access to selected pipelines without a dedicated user account.
+
 ## Token scopes
 
 When an [API access token is being created or edited](#creating-and-editing-api-access-tokens), define the required **REST API Scopes**, for which you select permissions (**READ**, **WRITE**, **DELETE**) for different Buildkite platform features that this token is granted access to. Each individual combination of these permissions and features is known as a _scope_.
