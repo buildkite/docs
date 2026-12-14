@@ -63,6 +63,10 @@ The Buildkite agents are small, reliable cross-platform build runners. Their mai
     <td>User or token that registered the agent</td>
   </tr>
   <tr>
+    <th><code>registration</code></th>
+    <td>The credential used to register the agent, or <code>null</code> if it can't be determined or you don't have permission to view it. The <code>type</code> is one of <code>cluster_token</code>, <code>trust_policy</code>, <code>registration_token</code>, or <code>hosted</code>. For <code>hosted</code> agents, no other fields are returned. Viewing cluster credential details (<code>cluster_token</code> or <code>trust_policy</code>) requires the <code>read_clusters</code> scope and cluster management access, plus token visibility for <code>cluster_token</code>. The <code>url</code> field links to the credential's REST API representation and is <code>null</code> for <code>registration_token</code>, which has no API endpoint.</td>
+  </tr>
+  <tr>
     <th><code>created_at</code></th>
     <td>When the agent was registered</td>
   </tr>
@@ -133,6 +137,13 @@ curl -H "Authorization: Bearer $TOKEN" \
       "avatar_url": "https://www.gravatar.com/avatar/e14f55d3f939977cecbf51b64ff6f861",
       "created_at": "2015-05-09T21:05:59.874Z"
     },
+    "registration": {
+      "type": "cluster_token",
+      "id": "c275fec5-32f0-45ae-93b7-cb3d09a7e257",
+      "name": "Linux builders",
+      "url": "https://api.buildkite.com/v2/organizations/my-great-org/clusters/78088c9a-6e72-4896-848d-e6f479f50c24/tokens/c275fec5-32f0-45ae-93b7-cb3d09a7e257",
+      "web_url": "https://buildkite.com/organizations/my-great-org/clusters/78088c9a-6e72-4896-848d-e6f479f50c24/tokens?id=c275fec5-32f0-45ae-93b7-cb3d09a7e257"
+    },
     "created_at": "2014-02-24T22:33:45.263Z",
     "connected_at": "2014-02-24T22:33:45.263Z",
     "disconnected_at": null,
@@ -193,6 +204,8 @@ Optional [query string parameters](/docs/api#query-string-parameters):
 
 Required scope: `read_agents`
 
+Add the `read_clusters` scope to include cluster credential details (`cluster_token` or `trust_policy`) in the `registration` field, subject to your cluster and token permissions.
+
 Success response: `200 OK`
 
 ## Get an agent
@@ -226,6 +239,13 @@ curl -H "Authorization: Bearer $TOKEN" \
     "email": "me@keithpitt.com",
     "avatar_url": "https://www.gravatar.com/avatar/e14f55d3f939977cecbf51b64ff6f861",
     "created_at": "2015-05-09T21:05:59.874Z"
+  },
+  "registration": {
+    "type": "cluster_token",
+    "id": "c275fec5-32f0-45ae-93b7-cb3d09a7e257",
+    "name": "Linux builders",
+    "url": "https://api.buildkite.com/v2/organizations/my-great-org/clusters/78088c9a-6e72-4896-848d-e6f479f50c24/tokens/c275fec5-32f0-45ae-93b7-cb3d09a7e257",
+    "web_url": "https://buildkite.com/organizations/my-great-org/clusters/78088c9a-6e72-4896-848d-e6f479f50c24/tokens?id=c275fec5-32f0-45ae-93b7-cb3d09a7e257"
   },
   "created_at": "2015-05-09T21:05:59.874Z",
   "connected_at": "2015-05-09T21:05:59.874Z",
@@ -262,6 +282,8 @@ curl -H "Authorization: Bearer $TOKEN" \
 ```
 
 Required scope: `read_agents`
+
+Add the `read_clusters` scope to include cluster credential details (`cluster_token` or `trust_policy`) in the `registration` field, subject to your cluster and token permissions.
 
 Success response: `200 OK`
 
