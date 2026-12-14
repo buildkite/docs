@@ -1104,7 +1104,6 @@
     - name: "API usage"
       path: "apis/api-usage"
     - name: "Request log exports"
-      pill: "preview"
       children:
         - name: "Overview"
           path: "apis/request-log-exports"
@@ -1132,7 +1131,6 @@
               path: "apis/rest-api/organizations/banner"
             - name: "API request log exports"
               path: "apis/rest-api/organizations/api-request-log-exports"
-              pill: "preview"
             - name: "Audit log"
               path: "apis/rest-api/organizations/audit-events"
             - name: "Invitations"

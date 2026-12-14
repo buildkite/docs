@@ -1,11 +1,8 @@
-# API request log exports (private preview)
+# API request log exports
 
 Download your organization's REST and GraphQL API request logs to investigate API usage and rate limiting.
 
 ## Using request log exports
-
-> 📘 Private preview feature
-> API request log exports are currently in private preview. To have them enabled for your Buildkite organization, contact the Buildkite Support team at [support@buildkite.com](mailto:support@buildkite.com).
 
 An organization administrator with an API access token that has the `read_api_request_logs` [scope](/docs/apis/managing-api-tokens#token-scopes) can request an export, poll for completion, and download the file. Follow the [REST API instructions](/docs/apis/rest-api/organizations/api-request-log-exports) to get started.
 
