@@ -1,5 +1,5 @@
 ---
-description: "Organize Buildkite Pipelines logs, find failures, save complete command output, reduce noisy logs, and configure redaction and private log archives."
+description: "Find failures in Buildkite Pipelines logs and save the full output before filtering it. Read raw logs, report program status, redact secrets, archive logs privately, and export logs with OpenTelemetry."
 ---
 
 # Managing log output
@@ -8,7 +8,10 @@ Organize Buildkite Pipelines logs to find failures faster. Save complete command
 
 - [Organize output](#grouping-log-output) into collapsible groups.
 - [Manage large logs](#log-output-limits) without losing the original command output.
-- [Protect sensitive values](#redacted-environment-variables) with log redaction.
+- [Read raw job logs](#pseudo-terminal-output) and understand why they differ from the build page.
+- [Report program status](#program-status-reports) from your own scripts and tools.
+- [Protect sensitive values](#log-redaction) with log redaction.
+- [Export job logs](#exporting-job-logs-with-opentelemetry) to an OpenTelemetry backend.
 - [Summarize failures with a build annotation](/docs/pipelines/configure/annotations#create-a-build-annotation-from-within-a-builds-job) so readers don't need to search the full log.
 
 ## Grouping log output
@@ -22,6 +25,10 @@ Marker | Behavior
 `~~~` | Starts a collapsed, de-emphasized group
 `^^^ +++` | Expands the previous group, optionally updating its title
 {: class="two-column"}
+
+> 🚧 Diff output can start groups
+> Indent each line of a unified diff by at least one space so Buildkite Pipelines doesn't treat file headers as group markers. For example, use `diff -u expected.txt actual.txt | sed 's/^/ /'`.
+> Without indentation, `--- expected` starts a collapsed group and `+++ actual` starts an expanded group. A later `^^^ +++` then targets `+++ actual` instead of the group you meant to expand.
 
 ### Collapsed groups
 
@@ -160,10 +167,6 @@ Search includes text inside folded de-emphasized groups. Matching groups appear 
 
 If the same tests fail intermittently, [collect their results in Test Engine](/docs/pipelines/configure/tests/test-collection) to track failures across builds instead of comparing individual logs.
 
-## ANSI timestamps
-
-Buildkite agent v4 always emits ANSI timestamp codes in job logs. The v3 options to disable them or use plain-text timestamps were removed. See [Changes to job logs](/docs/agent/v3-v4-upgrade-guide#breaking-changes-in-v4-changes-to-job-logs). To change timestamp visibility on the build page, use **Configure view**.
-
 ## Log output limits
 
 Buildkite Pipelines renders only the last two MB of output on the build page. This display limit is separate from the default 1,024 MiB per-job log size limit. Pipelines cancels jobs whose logs exceed the per-job limit. See [Pipelines limits](/docs/platform/limits#pipelines-limits) for quotas and how to request an increase.
@@ -184,6 +187,8 @@ your_build_command 2>&1 | tee build.log
 {: codeblock-file="build.sh"}
 
 The `pipefail` option makes the Bash pipeline fail if any command fails, including the build command or `tee`. The `-e` option then stops the script on that failure. Without `pipefail`, a successful final command can hide an earlier failure.
+
+Many tools turn off colors and progress indicators when they write to a pipe instead of the agent's [pseudo-terminal](#pseudo-terminal-output). This applies to the `tee`, `grep`, `tail`, and xcpretty examples on this page. To keep colors, use an option such as `--color=always` if your tool supports it.
 
 To upload `build.log` as a [build artifact](/docs/pipelines/configure/artifacts#upload-artifacts-with-a-command-step), add `artifact_paths` to the [command step](/docs/pipelines/configure/step-types/command-step) that runs the script:
 
@@ -238,7 +243,7 @@ This retains the end of the output, not a live rolling view. `tail` waits for th
 
 ## Improving Xcode logs with xcpretty
 
-[xcpretty](https://github.com/supermarin/xcpretty) reduces, formats, and color-codes [Xcode](https://developer.apple.com/xcode) build output. After installing it, pipe `xcodebuild` output through it. Replace `MyApp` with your scheme name:
+[xcpretty](https://github.com/xcpretty/xcpretty) reduces, formats, and color-codes [Xcode](https://developer.apple.com/xcode) build output. After installing it, pipe `xcodebuild` output through it. Replace `MyApp` with your scheme name:
 
 ```bash
 #!/bin/bash
@@ -252,15 +257,173 @@ Keep `pipefail` enabled so an `xcodebuild` failure fails the script even when xc
 
 <%= image "xcpretty.png", width: 1640/2, height: 790/2, alt: "Screenshot of xcpretty output" %>
 
+[xcbeautify](https://github.com/cpisciotta/xcbeautify) is an actively maintained alternative that works the same way. Replace `xcpretty -c` with `xcbeautify` in the previous example.
+
+## Pseudo-terminal output
+
+On Linux and macOS, the Buildkite agent runs commands in a pseudo-terminal (PTY) by default. Tools can display colors and redraw progress bars just as they would in a local terminal. The PTY is 160 columns wide and 100 rows high, and the agent sets `TERM=xterm-256color`. On Windows, the agent always runs jobs without a PTY.
+
+The Buildkite Pipelines build page shows the result of each redraw. If you [download the raw log using the REST API](/docs/apis/rest-api/jobs#get-a-jobs-log-output), you'll see the instructions that produced that output:
+
+- ANSI escape codes for colors and text styles
+- Every frame of a progress bar or spinner, separated by carriage returns or cursor movement codes
+- [ANSI timestamps](#ansi-timestamps) at the start of each line
+
+You may also notice two different line endings. Each PTY adds a carriage return (`\r`) before a newline (`\n`):
+
+- Commands and hooks run in a PTY inside the job's PTY. Their output passes through both, so lines usually end in `\r\r\n`.
+- The agent writes headings such as **Running commands** directly to the job's PTY. These lines end in `\r\n`.
+
+The [PTY raw experiment](/docs/agent/self-hosted/configure/experiments#available-experiments-pty-raw) turns off this conversion.
+
+Before searching with `grep`, [convert the raw log to plain text](#ansi-timestamps-reading-raw-logs). Otherwise, control sequences can split a word that appears unbroken on the build page.
+
+### Running jobs without a PTY
+
+To run commands with pipes instead of a PTY, start the agent with [`--no-pty`](/docs/agent/self-hosted/configure#no-pty) or set `BUILDKITE_NO_PTY=true` in the agent's environment. Tools then detect that their output isn't a terminal, and many turn off colors, progress bars, and cursor redraws.
+
+## ANSI timestamps
+
+To show or hide the time each line was written, select **Configure view** on the build page. This setting doesn't change the raw log.
+
+Buildkite agent v4 always adds ANSI timestamps to job output. You can no longer disable them or switch to plain-text timestamps as you could in v3. See [Changes to job logs](/docs/agent/v3-v4-upgrade-guide#breaking-changes-in-v4-changes-to-job-logs).
+
+Each timestamp is an ANSI application program command (APC) sequence that holds the Unix time in milliseconds:
+
+```text
+ESC_bk;t=<unix-ms>BEL
+```
+
+`ESC` is the escape character (`0x1B`) and `BEL` is the bell character (`0x07`). For example, the raw bytes `\x1b_bk;t=1796774400000\x07` mark output written at 00:00 UTC on December 9, 2026.
+
+The agent writes a timestamp at the start of every line. It also writes one within a line when:
+
+- More than one second has passed since the previous timestamp, for example, while a command prints a line piece by piece.
+- Output follows an erase-in-line sequence (`ESC[K`, `ESC[1K`, or `ESC[2K`), which tools use to redraw progress lines.
+
+### Reading raw logs
+
+Use [terminal-to-html](https://github.com/buildkite/terminal-to-html), the same renderer the build page uses, to convert a raw log to searchable text.
+
+1. Install terminal-to-html using Go:
+
+    ```bash
+    go install github.com/buildkite/terminal-to-html/v3/cmd/terminal-to-html@latest
+    ```
+
+1. Save the raw log as `job.log` and run:
+
+    ```bash
+    terminal-to-html --format plain --no-timestamps job.log > job.txt
+    ```
+
+The renderer applies cursor movements and redraws, then writes the text to `job.txt` without colors or timestamps.
+
+## Program status reports
+
+Use program status reports to mark milestones in a long command. For example, a script can record when tests start and whether they pass or fail. With [OpenTelemetry tracing](/docs/agent/self-hosted/monitoring-and-observability/tracing) enabled, you can [see these events in the job's trace](#program-status-reports-program-status-in-traces) without adding an OpenTelemetry SDK to your script.
+
+Programs write [OSC 7501 escape sequences](https://www.superlogical.com/rex/docs/build/program-status) to report whether they're working, blocked, done, or failed. Tools can read these reports directly from the raw log without parsing human-readable messages. The build page doesn't display the reports. See [A Terminal Protocol for Program Status (OSC 7501)](https://mitchellh.com/writing/program-status-osc7501) for an introduction to the protocol.
+
+### Configuring program status
+
+In Buildkite agent [v4.18.0](https://github.com/buildkite/agent/releases/tag/v4.18.0) and later, program status is on by default for the `exec` executor and off for `kubernetes` and `docker`. If you used the `program-status` [experiment](/docs/agent/self-hosted/configure/experiments) in v4.8.0 through v4.17, upgrade to v4.18.0 or later for the stable version.
+
+The agent controls whether it processes reports. Each job can control whether tools send them.
+
+Setting | Effect
+------- | ------
+`BUILDKITE_NO_PROGRAM_STATUS` on the agent | Set to `true` to stop processing reports or `false` to enable processing on any executor. You can also use `no-program-status` in the [agent configuration](/docs/agent/self-hosted/configure) or the `--no-program-status` flag.
+`BUILDKITE_PROGRAM_STATUS` in the job | Set to `true` to send reports or `false` to stop sending them. When program status is on, the agent sets this variable to `true` unless the job already sets it.
+{: class="two-column"}
+
+The Buildkite CLI (`bk`), `buildkite-agent pipeline upload`, and `buildkite-agent artifact upload` send reports in CI only when `BUILDKITE_PROGRAM_STATUS` is `true`. This setting also controls the agent's own progress reports. A job can't turn report processing back on if the agent has disabled it.
+
+The agent uses a separate `id` for each phase or hook so you can follow its progress:
+
+- Job phases use `checkout`, `command`, or `artifacts`.
+- Agent and repository hooks use `hook/<scope>/<hook>`, for example, `hook/agent/pre-command`.
+- Plugin hooks use `hook/plugin/<plugin>/<hook>`, for example, `hook/plugin/docker/pre-command`.
+
+### Sending reports from a script
+
+Write an OSC 7501 escape sequence to standard output and encode the message (`msg`) in base64. This script uses the same `id` (`tests`) for both reports so tools can match the result to the start of the test run:
+
+```bash
+#!/bin/bash
+
+set -euo pipefail
+
+report() {
+  printf '\033]7501;state=%s:id=%s:msg=%s\033\\' \
+    "$1" "$2" "$(printf '%s' "$3" | base64 | tr -d '\n')"
+}
+
+report working tests "Running unit tests"
+if ./scripts/unit-tests.sh; then
+  report done tests "Unit tests passed"
+else
+  status=$?
+  report error tests "Unit tests failed"
+  exit "$status"
+fi
+```
+{: codeblock-file="test.sh"}
+
+With tracing and program status enabled, look for two `buildkite.program_status` events on the `default command hook` span. The first marks the start of the tests. The second records the result. If the tests fail, the script exits with the test command's exit status.
+
+The script writes reports directly, so the agent still processes them even if the job sets `BUILDKITE_PROGRAM_STATUS=false`.
+
+### Program status in job logs
+
+The raw job log keeps reports as escape sequences. Starting with [v3.18.0](https://github.com/buildkite/terminal-to-html/releases/tag/v3.18.0), terminal-to-html renders each report as a `<program-status>` marker in its HTML output.
+
+When program status is on, the agent decodes `title` and `msg`, redacts secrets, then encodes the values again before writing them to the log. The agent applies [log redaction](#log-redaction) directly to plain-text fields such as `id` and `app`. It discards reports it can't parse.
+
+> 🚧 Encoded secrets can appear in logs
+> When program status is off, the agent passes reports through without decoding them. Log redaction can't detect secrets in the base64-encoded `title` and `msg` fields.
+
+### Program status in traces
+
+With tracing and program status enabled, the agent adds a `buildkite.program_status` event to the active hook or phase span for each valid report. This includes repeated reports and progress updates. You don't need to enable [job log export](#exporting-job-logs-with-opentelemetry).
+
+Event attribute | Value
+--------------- | -----
+`buildkite.program_status.id` | The record ID, or an empty string for the root record
+`buildkite.program_status.state` | `idle`, `working`, `done`, `blocked`, `error`, or `clear`
+`buildkite.program_status.message` | The decoded `msg`, or an empty string if omitted
+{: class="two-column"}
+
+The agent redacts secrets in the ID and message. It timestamps each event when it processes the report and exports events when the span ends, subject to the OpenTelemetry SDK's event limit. An `error` report doesn't change the span's status. The command can still exit successfully.
+
 ## Encryption and security
 
 Buildkite-managed artifacts are stored in Amazon S3 with encryption at rest. See [Artifact storage, encryption, and retention](/docs/pipelines/configure/artifacts#storage-providers-encryption-and-retention) for key management and self-managed storage options.
 
 Your organization controls the credentials and systems builds can access. Agent infrastructure responsibilities depend on whether agents are hosted or self-hosted. Review the [shared responsibility model](/docs/platform/security#shared-responsibility) for your setup.
 
-## Redacted environment variables
+<a id="redacted-environment-variables"></a>
 
-The Buildkite agent redacts matching [environment variable](/docs/pipelines/configure/environment-variables) values before uploading job logs. Variable names must match a configured pattern.
+## Log redaction
+
+As the job runs, the Buildkite agent replaces secret values with `[REDACTED]` before sending output to the Buildkite Pipelines job log or [exporting it with OpenTelemetry](#exporting-job-logs-with-opentelemetry).
+
+The agent doesn't redact files your commands write. For example, if you use `tee` to [save the original log](#storing-the-original-log), the file can still contain secrets.
+
+The agent redacts:
+
+- Values of [environment variables](/docs/pipelines/configure/environment-variables) whose names match the [redacted variable patterns](#log-redaction-redacted-environment-variables).
+- Text that looks like a [Buildkite-issued token](#log-redaction-buildkite-tokens).
+- [Secrets that the job fetches or registers](#log-redaction-secrets-fetched-during-a-job) while it runs.
+
+<a id="setting-environment-variables"></a>
+
+> 🚧 Secrets in pipeline definitions
+> Log redaction does not hide secret values in uploaded pipeline definitions. Do not store secrets directly in `pipeline.yml` or substitute their values during upload. Follow the [guidance for referencing secrets in pipeline YAML](/docs/pipelines/security/secrets/risk-considerations#referencing-secrets-in-your-pipeline-yaml) to avoid exposing them outside the job log.
+
+### Redacted environment variables
+
+The agent redacts the values of environment variables whose names match a configured pattern.
 
 Values shorter than six bytes are not redacted.
 
@@ -278,10 +441,23 @@ redacted-vars="*_PASSWORD, *_SECRET, *_TOKEN, *_PRIVATE_KEY, *_SSH_KEY, *_ACCESS
 
 Defaults differ between agent versions. Listing your patterns explicitly keeps the configuration consistent across your fleet.
 
-<a id="setting-environment-variables"></a>
+### Buildkite tokens
 
-> 🚧 Secrets in pipeline definitions
-> Log redaction does not hide secret values in uploaded pipeline definitions. Do not store secrets directly in `pipeline.yml` or substitute their values during upload. Follow the [guidance for referencing secrets in pipeline YAML](/docs/pipelines/security/secrets/risk-considerations#referencing-secrets-in-your-pipeline-yaml) to avoid exposing them outside the job log.
+Buildkite agent [v4.0.9](https://github.com/buildkite/agent/releases/tag/v4.0.9) and later redacts text that looks like a [token issued by Buildkite](/docs/platform/security/tokens#token-reference), even if no environment variable contains it. For example, a job acquisition token can appear in `ps` output.
+
+The agent looks for a known prefix followed by at least 24 token characters. Examples include `bkua_` for API access tokens, `bkaa_` for agent access tokens, and `bkjat_` for job acquisition tokens. Shorter placeholders such as `bkua_xxxxx` stay readable.
+
+### Secrets fetched during a job
+
+When you retrieve a [Buildkite secret](/docs/pipelines/security/secrets/buildkite-secrets) with [`buildkite-agent secret get`](/docs/agent/cli/reference/secret), the agent automatically redacts its value unless you specify `--skip-redaction`.
+
+For secrets from other sources, such as HashiCorp Vault or AWS Secrets Manager, pass the value to [`buildkite-agent redactor add`](/docs/agent/cli/reference/redactor) before anything can print it:
+
+```bash
+printf '%s' "$DEPLOY_KEY" | buildkite-agent redactor add
+```
+
+The agent redacts the value from output written after the command runs.
 
 <a id="private-build-log-archive-storage"></a>
 
@@ -290,6 +466,21 @@ Defaults differ between agent versions. Listing your patterns explicitly keeps t
 By default, job logs are stored in encrypted form in Buildkite-managed Amazon S3 buckets. Customers on the [Enterprise](https://buildkite.com/pricing) plan can instead store archived job logs in their own private Amazon S3 bucket.
 
 For setup instructions, including bucket requirements and the required bucket policy, see [Job log archiving](/docs/pipelines/governance/job-log-archiving).
+
+## Exporting job logs with OpenTelemetry
+
+To send job logs to an OpenTelemetry backend, start Buildkite agent [v3.135.0](https://github.com/buildkite/agent/releases/tag/v3.135.0) or later with [`--job-logs-otlp`](/docs/agent/self-hosted/configure#job-logs-otlp) or set `BUILDKITE_JOB_LOGS_OTLP=true` in the agent's environment. Exporting logs doesn't require tracing or change the Buildkite Pipelines job log.
+
+See [Exporting job logs as OpenTelemetry logs](/docs/agent/self-hosted/monitoring-and-observability/tracing#exporting-job-logs-as-opentelemetry-logs) for endpoint configuration and the full list of record attributes.
+
+The agent exports one record per line and splits lines longer than 64 KiB across records. The records contain the same `[REDACTED]` markers as the [job log](#log-redaction). Here's how the agent handles formatting during export:
+
+- Each record has an OpenTelemetry timestamp instead of an [ANSI timestamp](#ansi-timestamps).
+- The agent removes the trailing carriage return (`\r`) that the inner PTY adds. It exports the line before the outer PTY adds another one.
+- Records keep ANSI codes for colors and cursor movement. Remove these codes in your collector or backend if you need plain text.
+
+> 📘 Job ID attribute names
+> To find a job, filter trace spans by `buildkite.job_id` and log records by `buildkite.job.id`. With tracing enabled, use the trace and span IDs on each record to find the corresponding hook or phase, or the job itself if no hook or phase is active.
 
 ## Next steps
 

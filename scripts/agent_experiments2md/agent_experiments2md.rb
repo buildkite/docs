@@ -36,6 +36,9 @@ PROMOTED_EXPERIMENT_LINKS = {
   'Polyglot hooks' => [
     ['Polyglot hooks', '/docs/agent/hooks#polyglot-hooks']
   ],
+  'Program status' => [
+    ['Program status reports', '/docs/pipelines/configure/managing-log-output#program-status-reports']
+  ],
   'Use zzglob' => [
     ['Glob pattern syntax', '/docs/pipelines/configure/glob-pattern-syntax']
   ]

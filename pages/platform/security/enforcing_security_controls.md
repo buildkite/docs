@@ -56,7 +56,7 @@ buildkite-agent pipeline upload --reject-secrets .buildkite/pipeline.yml
 
 The check detects values from the agent process environment whose variable names match the default secret-name patterns: `*_PASSWORD`, `*_SECRET`, `*_TOKEN`, `*_PRIVATE_KEY`, `*_SSH_KEY`, `*_ACCESS_KEY`, `*_SECRET_KEY`, `*_CONNECTION_STRING`, and `*_API_KEY`. The check also covers values assigned to matching variables in pipeline-level, step-level, and trigger-step `build` environment maps. Pure runtime substitutions and values shorter than six bytes are not treated as secrets.
 
-Don't use `--allow-secrets` or `BUILDKITE_AGENT_PIPELINE_UPLOAD_ALLOW_SECRETS` unless the upload intentionally contains a secret and you understand the exposure risk. This check is not a replacement for a [secrets store](/docs/pipelines/security/secrets/managing) or [log redaction](/docs/pipelines/configure/managing-log-output#redacted-environment-variables).
+Don't use `--allow-secrets` or `BUILDKITE_AGENT_PIPELINE_UPLOAD_ALLOW_SECRETS` unless the upload intentionally contains a secret and you understand the exposure risk. This check is not a replacement for a [secrets store](/docs/pipelines/security/secrets/managing) or [log redaction](/docs/pipelines/configure/managing-log-output#log-redaction).
 
 In a test pipeline, use a non-sensitive test value longer than six bytes in a matching variable and confirm that an upload containing the value is rejected. If a repository can change the upload command, it can also remove the flag. Enforce the upload process outside that repository when the check must be mandatory.
 

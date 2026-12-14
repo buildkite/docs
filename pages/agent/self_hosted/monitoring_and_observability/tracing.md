@@ -143,9 +143,11 @@ Use the [Datadog OTLP Logs Intake Endpoint documentation](https://docs.datadoghq
 
 ### What each record contains
 
-Each record carries a line of job output as its body, with the same `[REDACTED]` markers as the Buildkite job log. Records are built from the already-redacted job log stream, so they inherit the [job log redaction](/docs/pipelines/configure/managing-log-output#redacted-environment-variables) automatically, including secrets split across separate writes and secrets added mid-job through the [Job API](/docs/agent/self-hosted/configure/experiments#promoted-experiments-job-api). Lines longer than the maximum record size of 64 KiB are split across multiple records. Both child-process output and the bootstrap control output, such as section headers, prompts, comments, and warnings, are exported, so the records match the downloadable Buildkite job log.
+The agent exports output from commands and hooks, along with its own section headings, prompts, comments, and warnings. Each record contains one line of output. The agent splits lines longer than 64 KiB across multiple records.
 
-Each record is emitted at `INFO` severity and is timestamped with the arrival of the line's first byte, matching the start-of-line semantics of the Buildkite job log. The following resource attributes are set on every record:
+The agent [redacts secrets before export](/docs/pipelines/configure/managing-log-output#log-redaction), so records contain the same `[REDACTED]` markers as the Buildkite Pipelines job log. This includes secrets split across separate writes and secrets registered through the [Job API](/docs/agent/self-hosted/configure/experiments#promoted-experiments-job-api) while the job runs.
+
+Each record has `INFO` severity and a timestamp for when the agent received the first byte of the line. The agent sets the following resource attributes on every record:
 
 | Attribute | Description |
 |-----------|-------------|
@@ -175,6 +177,8 @@ The following attributes identify the source job on every record:
 
 ### Correlating logs with traces
 
-When the agent also runs with OpenTelemetry tracing enabled, each log record is correlated with the trace of the job that produced it. Every record carries the trace ID and the span ID of the nearest enclosing phase or hook span at the time the line is emitted, falling back to the root job span. This lets you pivot from a trace span to the log lines it produced in a backend that supports log-to-trace correlation.
+To find a job in your OpenTelemetry backend, filter trace spans by `buildkite.job_id` and log records by `buildkite.job.id`.
 
-Records carry the enclosing phase or hook span rather than a more specific child operation span. When tracing is disabled, records are still exported, but without trace correlation.
+With tracing enabled, each record includes the job's trace ID and the span ID of the active hook or phase when the agent emits the line. The agent uses the enclosing hook or phase even if a child operation has its own span. If no hook or phase is active, the agent uses the root job span.
+
+If your backend supports log-to-trace correlation, use these IDs to find the log lines for a span. Without tracing, the agent still exports logs but omits the trace and span IDs.

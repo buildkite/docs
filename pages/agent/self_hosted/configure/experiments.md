@@ -74,6 +74,123 @@ in a separate queue; other executors do not consume the Agent API image field.
 > 🛠
 > To use this feature, set <code>experiment="docker-executor"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
 
+### Git accelerator clonekit
+
+Builds a fresh checkout from the Git accelerator's CloneKit seed, a prebuilt
+pack of the repository's default branch, instead of cloning. Requires the
+`git-accelerator-mirror` experiment, and an accelerator with CloneKit enabled
+whose `GIT_ACCELERATOR_CLONEKIT_PUBLIC_BASE_URL` has the same host and port as
+`--git-accelerator-url`.
+
+It applies where `git-accelerator-mirror` would clone the checkout from the
+accelerator: a fresh checkout that doesn't use an on-host mirror, on the first
+attempt of a build pinned to a commit. The agent downloads and verifies the
+seed next to the checkout, moves its packs into a new repository with the
+canonical repository as `origin`, and fetches only the build commit from the
+accelerator if the seed doesn't have it. If the accelerator doesn't have the
+commit either, the job's normal fetch gets it from the canonical repository.
+When the seed can't be used, the checkout is cloned from the accelerator as
+before. Sparse checkouts, `BUILDKITE_GIT_CLONE_FLAGS` other than `-v`, an
+on-host mirror and a checkout directory that isn't empty don't use a seed.
+
+A seeded checkout trusts the accelerator for the contents of its objects. A
+clone hashes every object it receives, so it can't hold contents that don't
+match their IDs. The seed's packs and indexes are used as the accelerator
+supplies them, checked only against the SHA-256 values in its manifest and for
+connectivity, and Git doesn't hash objects when it reads them from a pack.
+Commit verification confirms that the build commit is on the canonical
+repository's branch, but not that the seed's objects match their IDs, so a
+compromised or faulty accelerator could change the files checked out for a
+verified commit. Only use this experiment with an accelerator you trust as
+much as the canonical repository.
+
+A seeded checkout holds the build commit's full history, but not the
+repository's other branches, or tags outside the build's branch. When commit
+verification runs, its fetch of the build's branch also brings
+`origin/<branch>` and the tags in that branch's history. Pull request builds
+skip verification and get neither. Commands such as `git describe --tags` or
+`git diff origin/main...` can therefore behave differently than after a clone.
+To get them back:
+
+- set `BUILDKITE_GIT_FETCH_BASE_BRANCH=optimistic` to fetch the pull request's
+  base branch, or the pipeline's default branch, during checkout
+- run `git fetch origin +refs/heads/main:refs/remotes/origin/main` in the job
+  to get `origin/main` and the tags in its history
+- set `BUILDKITE_GIT_CLONE_FLAGS` to anything other than `-v` to clone instead
+
+The checkout also keeps `refs/buildkite-agent/clonekit/seed` at the seed's tip.
+Git only tells the server what a repository already has through refs, so
+without it, later fetches download the seed's history again. Deleting it is
+safe but makes those fetches larger.
+
+The seed's manifest request sends the same credential as the accelerator's Git
+requests, and its file downloads use the token in their URLs. These HTTP
+requests trust the CA file Git uses for the accelerator (`GIT_SSL_CAINFO`, or
+else `http.sslCAInfo`) in addition to the system roots, and use Git's proxy
+(`http.proxy`, or else the `https_proxy` and `no_proxy` environment variables).
+They don't follow redirects or turn off TLS verification. Building the seed
+has a 2-minute limit, and the seed is staged in a hidden directory next to the
+checkout, which the next seeded checkout removes if a job is killed.
+
+Each checkout logs and traces `git.remote_mirror.seed`: `hit` when the seed
+had the build commit, `behind` when the commit was fetched on top of it,
+`miss` when the accelerator has no seed, `error`, `timeout`, or `skipped`.
+
+> 🛠
+> To use this feature, set <code>experiment="git-accelerator-clonekit"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
+### Git accelerator mirror
+
+Uses a Buildkite Git accelerator as an optional pull-through source for the
+build repository:
+
+```bash
+buildkite-agent start --experiment git-accelerator-mirror \
+  --git-accelerator-url https://cache.example.com \
+  --git-accelerator-hosts github.com,git.example.com
+```
+
+`--git-accelerator-url` is the accelerator's HTTPS origin, with an optional
+port and no path. `--git-accelerator-hosts` is required and lists the exact
+upstream hostnames the accelerator serves, without ports or wildcards. Jobs
+can't change either setting. Without the experiment, the agent ignores both
+and warns at startup.
+
+A repository such as `https://github.com/acme/project.git` on a listed host is
+fetched through `https://cache.example.com/github.com/acme/project.git`. When
+Buildkite-managed Git credentials are on, `git@github.com:acme/project.git`
+maps the same way, because those credentials fetch it over HTTPS. Other
+repository URLs, including those without `.git`, use normal checkout. A
+permitted `BUILDKITE_GIT_REMOTE_MIRROR_URL` takes precedence over the
+accelerator. `--allowed-repositories` applies to the canonical repository; the
+accelerator URL isn't matched against it.
+
+The accelerator is used wherever a remote mirror would be: fresh clones,
+creating and updating mirrors under `--git-mirrors-path`, and fetches into an
+existing checkout, on the first checkout attempt of builds pinned to a commit.
+The checkout keeps the canonical repository as `origin` and falls back to it
+when the accelerator fails or lacks the commit. Clones that use `--filter`,
+including the one sparse checkout adds, need an accelerator release newer than
+v0.1.0; older releases ignore the filter and send every object. Objects a
+partial clone fetches later come from the canonical repository.
+
+The agent asks Git for the canonical repository's credential, as the job's own
+fetch would, and sends it to the accelerator, which forwards it upstream. This
+is the Buildkite-managed credential when those are on, and otherwise whatever
+credential helper the job configured. Use only an accelerator you trust with
+those credentials. Without a credential the request is anonymous. Accelerator
+requests don't use the job's credential helpers or extra HTTP headers, don't
+follow redirects and never prompt, so a rejected request falls back straight
+away. They require Git 2.31 or later.
+
+Each checkout logs and traces `git.remote_mirror.source=git-accelerator`,
+`git.remote_mirror.credentials` (`sent`, `none` or `timeout`) and, when a
+remote mirror refused the request, `git.remote_mirror.error` (`auth` or
+`forbidden`).
+
+> 🛠
+> To use this feature, set <code>experiment="git-accelerator-mirror"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
 ### Interpolation prefers runtime env
 
 When interpolating the pipeline level environment block, a pipeline level environment variable could take precedence over environment variables depending on the ordering. This may contravene Buildkite's [documentation](https://buildkite.com/docs/pipelines/environment-variables#environment-variable-precedence) that suggests the Job runtime environment takes precedence over that defined by combining environment variables defined in a pipeline.
@@ -200,43 +317,6 @@ for configuration and reporting.
 > 🛠
 > To use this feature, set <code>experiment="pre-bootstrap-hook-timeout"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
 
-### Program status
-
-Shows [OSC 7501 program status](https://www.superlogical.com/rex/docs/build/program-status) reports in the job log. Programs send these escape sequences to say whether they're working, blocked, done or failed. The Buildkite log viewer hides escape sequences it doesn't recognise, so with this experiment the agent writes a line after each report, such as:
-
-```
-# Program status: state=working id=build progress=40 app=cargo msg="Compiling"
-```
-
-The report itself stays in the log without its message and title, which only appear in the description line. Messages and titles are decoded before secret redaction, so redacted values are removed from them. Reports that repeat the previous report for the same `id`, or only change its `progress`, don't add a line.
-
-The experiment also sets `BUILDKITE_PROGRAM_STATUS=true` in the job environment, unless the job already sets it. Tools such as the Buildkite CLI (`bk`) only send reports in a Buildkite job when it's `true`. Set it to `false` in the job to turn them off.
-
-`buildkite-agent pipeline upload` and `buildkite-agent artifact upload` send their own reports, with `app=buildkite-agent`, following the same `BUILDKITE_PROGRAM_STATUS` rules as `bk`. `artifact upload` reports its progress as the percentage of files uploaded.
-
-The agent also reports the job's own progress, on records with these ids, so they don't overwrite reports from programs the job runs:
-
-- `checkout`, `command` and `artifacts` for those parts of the job.
-- `hook/agent/<hook>` and `hook/repository/<hook>` for agent and repository hooks, such as `hook/agent/pre-command`.
-- `hook/plugin/<plugin>/<hook>` for plugin hooks, such as `hook/plugin/docker/pre-command`.
-
-These reports don't add a line to the log, because the log already has a header for each of them. The agent attaches its reports to the end of a log line, so they never come before a section header. When the job ends, the agent clears the records that finished successfully, except `command`.
-
-With OpenTelemetry tracing enabled, reports also become `buildkite.program_status` events on the active hook or phase span. This includes the agent's own reports, program output, repeated reports and progress updates. Events have these attributes:
-
-| Attribute | OSC key | Meaning |
-| --- | --- | --- |
-| `buildkite.program_status.id` | `id` | Record path. An empty string means the root record. |
-| `buildkite.program_status.state` | `state` | `idle`, `working`, `done`, `blocked`, `error` or `clear`. |
-| `buildkite.program_status.message` | `msg` | Decoded message, or an empty string when absent. |
-
-Record IDs and messages are secret-redacted before export. Event timestamps record when the agent processes each report. Events do not change the span's error status: an OSC `error` report can appear on a command span that exits successfully. Events export when their span ends, are subject to the OpenTelemetry SDK's event limit, and do not require OTLP job log export.
-
-The [protocol's available keys](https://www.superlogical.com/rex/docs/build/program-status#keys) also include `kind` (`permission`, `question` or `auth`, for `blocked`), `progress` (0–100, for `working` or `blocked`), `app` (program identifier), and `title` (base64-encoded label). These four keys are not exported as event attributes yet. Both `msg` and `title` are base64-encoded on the wire; log descriptions decode them.
-
-> 🛠
-> To use this feature, set <code>experiment="program-status"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
-
 ### PTY raw
 
 Set PTY to raw mode, to avoid mapping LF (\n) to CR,LF (\r\n) in job command output.
@@ -305,6 +385,11 @@ Promoted in [v4.0.0-beta.1](https://github.com/buildkite/agent/releases/tag/v4.0
 
 Promoted in [v3.85.0](https://github.com/buildkite/agent/releases/tag/v3.85.0).
 Learn more about this feature in [Polyglot hooks](/docs/agent/hooks#polyglot-hooks).
+
+### Program status
+
+Promoted in [v4.18.0](https://github.com/buildkite/agent/releases/tag/v4.18.0).
+Learn more about this feature in [Program status reports](/docs/pipelines/configure/managing-log-output#program-status-reports).
 
 ### Propagate agent config vars
 

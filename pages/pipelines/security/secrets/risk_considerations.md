@@ -47,7 +47,7 @@ steps:
 
 Referencing secrets in your steps risks them being interpolated, uploaded to Buildkite, and shown in plain text in the "Uploaded Pipelines" list in the job's Timeline tab.
 
-The Buildkite agent [redacts environment variable values from job logs](/docs/pipelines/configure/managing-log-output#redacted-environment-variables) when their names match the following default patterns. Log redaction doesn't hide values stored in uploaded pipeline definitions.
+The Buildkite agent [redacts environment variable values from job logs](/docs/pipelines/configure/managing-log-output#log-redaction-redacted-environment-variables) when their names match the following default patterns. Log redaction doesn't hide values stored in uploaded pipeline definitions.
 
 <%= render_markdown partial: 'pipelines/configure/default_redacted_vars' %>
 
