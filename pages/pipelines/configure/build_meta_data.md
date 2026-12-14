@@ -90,6 +90,8 @@ steps:
 
 The **New Build** dialog will include the `block` or `input` step fields, and will set the meta-data fields on the new build.
 
+When a select field that allows multiple options is displayed as checkboxes, the **New Build** dialog currently stores the selected options separated by commas (for example, `restaurants,sports`). Unblocking the same step later in a build stores them separated by newlines. Learn more in the `multiple` attribute of the [block step](/docs/pipelines/configure/step-types/block-step#select-field-attributes) and [input step](/docs/pipelines/configure/step-types/input-step#select-field-attributes) pages.
+
 Meta-data fields can also be pre-populated using query string parameters.
 
 ```
