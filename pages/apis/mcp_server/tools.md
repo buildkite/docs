@@ -462,6 +462,11 @@ These MCP tools are used to retrieve details about [jobs](/docs/apis/rest-api/jo
         "scope": "read_builds"
       },
       {
+        "tool": "get_job_concurrency",
+        "description": "Uses the [Get job concurrency](/docs/apis/rest-api/jobs#get-job-concurrency) REST API endpoint to get a job's concurrency group, its concurrency limit and state, and the active jobs ahead of it in the group. The list of jobs ahead is bounded and leaves out jobs your token can't access. An empty list does not mean nothing is blocking the job.",
+        "scope": "read_builds"
+      },
+      {
         "tool": "unblock_job",
         "description": "Uses the [Unblock a job](/docs/apis/rest-api/jobs#unblock-a-job) REST API endpoint to unblock a blocked job in a Buildkite build to allow it to continue execution.",
         "scope": "write_builds"
