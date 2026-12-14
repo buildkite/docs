@@ -467,12 +467,12 @@ With `bktest run`, each parallel job gets a fixed share of the tests. With `bkte
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-For most pipelines, use `bktest pool run`. Supported runners are RSpec, pytest, Jest, and Playwright. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
+For most pipelines, use `bktest pool run`. Supported runners are RSpec, pytest, Jest, Playwright, and Vitest. Vitest requires bktest v3.9.0 or later. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
 
 Choose how each worker runs its leases:
 
 - **Persistent runner**: Pass the runner command after `--` to start one process per job and reuse it for every lease. Use `buildkite-rspec` from the [Ruby test collector](/docs/pipelines/configure/tests/test-collection/ruby-collectors#rspec-collector) or `buildkite-pytest` from the [Python test collector](/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector). The collector uploads results, not bktest.
-- **Native runner**: Omit the command after `--` to start a new test command for each lease. Jest, Playwright, and pytest support this mode. Configure the test command, result path, and [result uploads](#using-bktest-configure-result-uploads) as you would for `bktest run`.
+- **Native runner**: Omit the command after `--` to start a new test command for each lease. Jest, Playwright, pytest, and Vitest support this mode. Configure the test command, result path, and [result uploads](#using-bktest-configure-result-uploads) as you would for `bktest run`.
 
 ### Plan the pool and start workers
 
