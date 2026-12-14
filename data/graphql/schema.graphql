@@ -3136,8 +3136,8 @@ type ClusterQueue implements Node {
   stackHealth: String
 
   """
-  Whether jobs on this self-hosted queue check out GitHub repositories with a
-  Buildkite-issued GitHub App token, as on hosted queues
+  Whether jobs on this queue check out GitHub repositories with a
+  Buildkite-issued GitHub App token. Always true on hosted and BYO queues
   """
   useGithubAppToken: Boolean!
 
@@ -3197,7 +3197,8 @@ input ClusterQueueCreateInput {
   retryAgentAffinity: String
 
   """
-  Whether jobs on this self-hosted queue check out GitHub repositories with a Buildkite-issued GitHub App token
+  Whether jobs on this self-hosted queue check out GitHub repositories with a
+  Buildkite-issued GitHub App token. Hosted and BYO queues always do
   """
   useGithubAppToken: Boolean
 }
@@ -3407,7 +3408,8 @@ input ClusterQueueUpdateInput {
   retryAgentAffinity: String
 
   """
-  Whether jobs on this self-hosted queue check out GitHub repositories with a Buildkite-issued GitHub App token
+  Whether jobs on this self-hosted queue check out GitHub repositories with a
+  Buildkite-issued GitHub App token. Hosted and BYO queues always do
   """
   useGithubAppToken: Boolean
 }
