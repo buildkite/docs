@@ -17,8 +17,8 @@ The following table lists the write tools in the [open-source MCP server](https:
 
 Tools | `destructiveHint`
 --- | ---
-`create_build`, `create_pipeline`, `create_pipeline_schedule`, `create_cluster`, `create_cluster_queue`, `create_cluster_secret`, `create_cache_registry` | `false`
-`cancel_build`, `rebuild_build`, `retry_job`, `unblock_job`, `update_pipeline`, `update_pipeline_schedule`, `update_cluster`, `update_cluster_queue`, `pause_cluster_queue_dispatch`, `resume_cluster_queue_dispatch`, `create_annotation`, `update_cache_registry`, `set_default_cache_registry`, `delete_cache_registry` | `true`
+`create_build`, `create_pipeline`, `create_pipeline_schedule`, `create_cluster`, `create_cluster_queue`, `create_cluster_secret`, `create_cluster_token`, `create_cache_registry` | `false`
+`cancel_build`, `cancel_job`, `rebuild_build`, `retry_job`, `retry_failed_jobs`, `unblock_job`, `update_pipeline`, `update_pipeline_schedule`, `update_cluster`, `update_cluster_queue`, `update_cluster_secret`, `update_cluster_token`, `pause_cluster_queue_dispatch`, `resume_cluster_queue_dispatch`, `create_annotation`, `update_cache_registry`, `set_default_cache_registry`, `delete_cache_registry` | `true`
 {: class="two-column"}
 
 All other tools on this page are read-only and set `readOnlyHint: true`. Each tool lists its required API token scopes below.
@@ -85,7 +85,10 @@ These MCP tools are associated with [authentication](/docs/apis#authentication) 
 
 ### Buildkite clusters
 
-These MCP tools are used to retrieve details about the [clusters](/docs/pipelines/security/clusters/manage) and their [queues](/docs/agent/queues/managing) configured in your Buildkite organization, as well as create, update, and pause or resume them. Learn more about clusters in [Clusters overview](/docs/pipelines/security/clusters).
+These MCP tools manage [clusters](/docs/pipelines/security/clusters/manage), [queues](/docs/agent/queues/managing), and [agent tokens](/docs/apis/rest-api/clusters/agent-tokens). Learn more about clusters in [Clusters overview](/docs/pipelines/security/clusters).
+
+> 📘 Agent token availability
+> Only the [local MCP server](/docs/apis/mcp-server/local/installing) provides the four agent token tools. Only `create_cluster_token` returns the token value.
 
 <table>
   <thead>
@@ -114,6 +117,26 @@ These MCP tools are used to retrieve details about the [clusters](/docs/pipeline
       {
         "tool": "update_cluster",
         "description": "Uses the [Update a cluster](/docs/apis/rest-api/clusters#clusters-update-a-cluster) REST API endpoint to update an existing cluster's name, description, emoji, color, or default queue.",
+        "scope": "write_clusters"
+      },
+      {
+        "tool": "list_cluster_tokens",
+        "description": "Lists agent tokens in a cluster, including their permissions and queue access.",
+        "scope": "read_clusters"
+      },
+      {
+        "tool": "get_cluster_token",
+        "description": "Gets an agent token's metadata, permissions, and queue access.",
+        "scope": "read_clusters"
+      },
+      {
+        "tool": "create_cluster_token",
+        "description": "Creates an agent token. You can set an expiration date, permissions, IP restrictions, and queue access.",
+        "scope": "write_clusters"
+      },
+      {
+        "tool": "update_cluster_token",
+        "description": "Updates an agent token's metadata, permissions, IP restrictions, or queue access. You can't change the expiration date.",
         "scope": "write_clusters"
       },
       {
@@ -164,7 +187,7 @@ These MCP tools are used to retrieve details about the [clusters](/docs/pipeline
 
 ### Cluster secrets
 
-These MCP tools are used to list, retrieve, and create [Buildkite secrets](/docs/pipelines/security/secrets/buildkite-secrets) within a cluster. Secret values are write-only and are never returned by the Buildkite API or MCP server.
+These MCP tools list, retrieve, create, and update [Buildkite secrets](/docs/pipelines/security/secrets/buildkite-secrets) within a cluster. Secret values are write-only and are never returned by the Buildkite API or MCP server.
 
 <table>
   <thead>
@@ -188,6 +211,11 @@ These MCP tools are used to list, retrieve, and create [Buildkite secrets](/docs
       {
         "tool": "create_cluster_secret",
         "description": "Uses the [Create a secret](/docs/apis/rest-api/clusters/secrets#create-a-secret) REST API endpoint to create a secret with an optional description and access policy.",
+        "scope": "write_secrets"
+      },
+      {
+        "tool": "update_cluster_secret",
+        "description": "Updates a cluster secret's access policy without changing its key, value, or description.",
         "scope": "write_secrets"
       }
     ].select { |field| field[:tool] }.each do |field| %>
@@ -332,12 +360,12 @@ These MCP tools are used to retrieve details about existing [pipelines](/docs/ap
       },
       {
         "tool": "create_pipeline",
-        "description": "Uses the [Create a YAML pipeline](/docs/apis/rest-api/pipelines#create-a-yaml-pipeline) REST API endpoint to set up a new CI/CD pipeline in Buildkite with YAML configuration, repository connection, and cluster assignment.",
+        "description": "Uses the [Create a YAML pipeline](/docs/apis/rest-api/pipelines#create-a-yaml-pipeline) REST API endpoint to create a pipeline from YAML or an approved template. Supports branch configuration and GitHub provider settings.",
         "scope": "write_pipelines"
       },
       {
         "tool": "update_pipeline",
-        "description": "Uses the [Update a pipeline](/docs/apis/rest-api/pipelines#update-a-pipeline) REST API endpoint to modify an existing Buildkite pipeline's configuration, repository, settings, or metadata.",
+        "description": "Uses the [Update a pipeline](/docs/apis/rest-api/pipelines#update-a-pipeline) REST API endpoint to replace a pipeline's YAML configuration or assign or remove an approved template. You can also update branch filters, GitHub provider settings, repository details, and metadata.",
         "scope": "write_pipelines"
       },
       {
@@ -391,7 +419,7 @@ These MCP tools are used to retrieve details about existing [builds](/docs/apis/
     <% [
       {
         "tool": "list_builds",
-        "description": "Uses the [List builds for an organization](/docs/apis/rest-api/builds#list-builds-for-an-organization) REST API endpoint when `pipeline_slug` is omitted, or the [List builds for a pipeline](/docs/apis/rest-api/builds#list-builds-for-a-pipeline) endpoint when it is provided. Both modes return lightweight summaries with each build's state, branch, commit, message, URL, and creation time. The summaries exclude jobs and expanded pipeline information. Use `list_jobs` when you need job information.",
+        "description": "Lists builds for [a pipeline](/docs/apis/rest-api/builds#list-builds-for-a-pipeline) or, if you omit `pipeline_slug`, [an organization](/docs/apis/rest-api/builds#list-builds-for-an-organization), newest first. Filter by state, branch, commit, creator, creation date, or earliest finish time. Summaries include the pipeline slug, creator, and finish time when available. Use `list_jobs` for job details.",
         "scope": "read_builds"
       },
       {
@@ -402,6 +430,11 @@ These MCP tools are used to retrieve details about existing [builds](/docs/apis/
       {
         "tool": "get_build_test_engine_runs",
         "description": "Gets Test Engine runs data for a specific Buildkite Pipelines build, which can be used to look up test runs.",
+        "scope": "read_builds"
+      },
+      {
+        "tool": "wait_for_build",
+        "description": "Waits up to 45 seconds for a build to finish or reach a block step. If `finished` is `false`, call the tool again to keep waiting.",
         "scope": "read_builds"
       },
       {
@@ -435,9 +468,44 @@ These MCP tools are used to retrieve details about existing [builds](/docs/apis/
   </tbody>
 </table>
 
+### Build investigations
+
+These tools diagnose a failed build or compare it with an earlier build.
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%">Tool</th>
+      <th style="width:80%">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        "tool": "get_build_failure_summary",
+        "description": "Summarizes failures that blocked the build, soft failures, canceled jobs, and jobs that never ran. Includes log excerpts, annotations, and failed Test Engine tests and their labels when available. To list job artifacts, also grant `read_artifacts`.",
+        "scope": ["read_builds", "read_build_logs", "read_suites"]
+      },
+      {
+        "tool": "compare_builds",
+        "description": "Compares step outcomes, retries, and timing with the last successful build on the same branch before the target build. Set `baseline_build_number` to choose another build in the same pipeline. You can include log excerpts for new failures that block the build.",
+        "scope": ["read_builds", "read_build_logs"]
+      }
+    ].each do |field| %>
+      <tr>
+        <td><code><%= field[:tool] %></code></td>
+        <td>
+          <%= render_markdown(text: field[:description]) %>
+          <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scopes</a>: <%= field[:scope].map { |scope| "<code>#{scope}</code>" }.to_sentence %>.</p>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
 ### Jobs
 
-These MCP tools are used to retrieve details about [jobs](/docs/apis/rest-api/jobs) from a pipeline [build](#available-mcp-tools-builds), retry jobs, and unblock jobs in a pipeline build.
+Use these tools to inspect, retry, unblock, or cancel [jobs](/docs/apis/rest-api/jobs) in a [build](#available-mcp-tools-builds). Both retry tools accept `write_builds` instead of `retry_builds` if your token already has broader access.
 
 > 📘 Promise job failure
 > Jobs that use [promise job failure](/docs/pipelines/configure/promise-job-failure) can be `running` while also carrying a promised failure signal. When an AI agent investigates a failing build, it should inspect failed jobs from the [Jobs REST API](/docs/apis/rest-api/jobs) so it can include both terminally failed jobs and running jobs that have declared a promised failure.
@@ -474,6 +542,16 @@ These MCP tools are used to retrieve details about [jobs](/docs/apis/rest-api/jo
       {
         "tool": "retry_job",
         "description": "Uses the [Retry a job](/docs/apis/rest-api/jobs#retry-a-job) REST API endpoint to retry a specific job that failed or timed out in a Buildkite build.",
+        "scope": "retry_builds"
+      },
+      {
+        "tool": "retry_failed_jobs",
+        "description": "Retries only jobs that failed because of infrastructure problems. Reports which jobs it retried or skipped and why. Set `dry_run` to `true` to preview the retries.",
+        "scope": ["read_builds", "retry_builds"]
+      },
+      {
+        "tool": "cancel_job",
+        "description": "Uses the [Cancel a job](/docs/apis/rest-api/jobs#cancel-a-job) REST API endpoint to cancel one command job. This can cause the build to fail. Use `cancel_build` to cancel the whole build.",
         "scope": "write_builds"
       },
       {
@@ -489,7 +567,7 @@ These MCP tools are used to retrieve details about [jobs](/docs/apis/rest-api/jo
         <td>
           <p><%= render_markdown(text: field[:description]) %></p>
           <% if field[:scope] %>
-            <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scope</a>: <code><%= field[:scope] %></code>.</p>
+            <p>Required <a href="/docs/apis/managing-api-tokens#token-scopes">token scopes</a>: <%= Array(field[:scope]).map { |scope| "<code>#{scope}</code>" }.to_sentence %>.</p>
           <% end %>
         </td>
       </tr>
@@ -598,7 +676,7 @@ These MCP tools are used to retrieve details about the annotations resulting fro
     <% [
       {
         "tool": "list_annotations",
-        "description": "Uses the [List annotations for a build](/docs/apis/rest-api/annotations#list-annotations-for-a-build) or [List annotations for a job](/docs/apis/rest-api/annotations#list-annotations-for-a-job) REST API endpoint to list annotations for a build or specific job.",
+        "description": "Lists annotations for [a build](/docs/apis/rest-api/annotations#list-annotations-for-a-build) or [a job](/docs/apis/rest-api/annotations#list-annotations-for-a-job). By default, `body` contains unrendered Markdown or HTML. Set `body_format` to `html` to return rendered HTML in `body_html` instead.",
         "scope": "read_builds"
       },
       {

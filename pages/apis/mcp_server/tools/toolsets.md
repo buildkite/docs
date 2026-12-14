@@ -26,12 +26,12 @@ Also, see [Recommended toolset configurations](#recommended-toolset-configuratio
       {
         "toolset": "clusters",
         "description": "[Buildkite clusters](/docs/apis/mcp-server/tools#available-mcp-tools-buildkite-clusters) management",
-        "tools": "get_cluster, list_clusters, create_cluster, update_cluster, get_cluster_queue, list_cluster_queues, create_cluster_queue, update_cluster_queue, pause_cluster_queue_dispatch, resume_cluster_queue_dispatch"
+        "tools": "get_cluster, list_clusters, create_cluster, update_cluster, list_cluster_tokens, get_cluster_token, create_cluster_token, update_cluster_token, get_cluster_queue, list_cluster_queues, create_cluster_queue, update_cluster_queue, pause_cluster_queue_dispatch, resume_cluster_queue_dispatch"
       },
       {
         "toolset": "cluster_secrets",
         "description": "[Cluster secrets](/docs/apis/mcp-server/tools#available-mcp-tools-cluster-secrets) management",
-        "tools": "get_cluster_secret, list_cluster_secrets, create_cluster_secret"
+        "tools": "get_cluster_secret, list_cluster_secrets, create_cluster_secret, update_cluster_secret"
       },
       {
         "toolset": "cache_registries",
@@ -51,7 +51,12 @@ Also, see [Recommended toolset configurations](#recommended-toolset-configuratio
       {
         "toolset": "builds",
         "description": "[Builds](/docs/apis/mcp-server/tools#available-mcp-tools-builds) operations",
-        "tools": "list_builds, get_build, get_build_test_engine_runs, create_build, cancel_build, rebuild_build, list_jobs, get_job, get_job_concurrency, unblock_job, retry_job, get_job_env"
+        "tools": "list_builds, get_build, get_build_test_engine_runs, wait_for_build, create_build, cancel_build, rebuild_build, list_jobs, get_job, get_job_concurrency, unblock_job, retry_job, retry_failed_jobs, cancel_job, get_job_env"
+      },
+      {
+        "toolset": "retries",
+        "description": "Inspect builds, jobs, and logs and retry jobs without granting other build write permissions.",
+        "tools": "list_builds, get_build, wait_for_build, list_jobs, get_job, get_job_concurrency, search_logs, tail_logs, read_logs, retry_job, retry_failed_jobs"
       },
       {
         "toolset": "investigations",
@@ -93,6 +98,10 @@ Also, see [Recommended toolset configurations](#recommended-toolset-configuratio
     <% end %>
   </tbody>
 </table>
+
+To use all tools in `retries`, grant `read_builds`, `read_build_logs`, and `retry_builds`. The broader `write_builds` scope also allows retries. In read-only mode, the server excludes `retry_job` and `retry_failed_jobs`, so you only need the two read scopes.
+
+Only the [local MCP server](/docs/apis/mcp-server/local/installing) includes the agent token tools in `clusters`.
 
 > 📘 Cache registries toolset availability
 > The `cache_registries` toolset isn't in Buildkite MCP server v1.24.0 or earlier. If you run the [local MCP server](/docs/apis/mcp-server/local/installing) from a release binary or Docker image, update it to the next release to enable this toolset.
