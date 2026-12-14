@@ -697,7 +697,7 @@ The `promised_exit_status_reason` field is included at the top level of the even
       "type": "script",
       "label": "Test",
       "step_key": "test",
-      "command": "bktec run",
+      "command": "bktest run",
       "agent_query_rules": [
         "queue=default"
       ],

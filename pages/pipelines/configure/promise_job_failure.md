@@ -34,9 +34,11 @@ Call the command only once per job, after your script or test runner has confirm
 
 You cannot promise success. Exit status `0` is not valid for a promised failure.
 
-## Use Buildkite Test Engine Client
+<a id="use-buildkite-test-engine-client"></a>
 
-To turn on promised failures in [Buildkite Test Engine Client](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client) v2.9.0 or later, set `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`.
+## Use bktest
+
+To turn on promised failures in [bktest](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest), the CLI for Buildkite Test Engine (v2.9.0 or later), set `BUILDKITE_TEST_ENGINE_PROMISE_FAILURE` to `true`.
 
 The examples on this page use `bktest run` (v3.6.0 or later). If your installation provides only `bktec`, use `bktec run` instead.
 
@@ -54,7 +56,7 @@ steps:
 ```
 {: codeblock-file="pipeline.yml"}
 
-Buildkite Test Engine Client declares a promised failure only after retries are exhausted and hard test failures remain. Muted test failures do not trigger a declaration.
+bktest declares a promised failure only after retries are exhausted and hard test failures remain. Muted test failures do not trigger a declaration.
 
 Declaring failures early is especially valuable for long-running feature, mobile, browser, and UI test suites, because these jobs often know the build will fail well before teardown, artifact upload, or the final result upload finishes.
 

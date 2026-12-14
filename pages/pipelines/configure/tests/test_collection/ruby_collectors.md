@@ -8,7 +8,7 @@ You can also upload test results by importing [JSON](/docs/pipelines/configure/t
 
 ## Tests Buildkite plugin example for RSpec
 
-The following step runs an RSpec suite using the Test Engine Client. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the client, so use `bktest run` as the step command:
+The following step runs an RSpec suite using bktest. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs bktest, so use `bktest run` as the step command:
 
 ```yaml
 steps:

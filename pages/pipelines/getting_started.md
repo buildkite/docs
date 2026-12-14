@@ -281,7 +281,7 @@ From here:
 - Speed up your builds with [Buildkite Cache](/docs/pipelines/configure/cache), which reuses dependencies between builds instead of downloading or rebuilding them every time.
 - Browse the [pipeline templates](https://buildkite.com/platform/pipelines/templates/) for examples across different technology stacks and use cases.
 - Explore the [featured public pipelines](https://buildkite.com/platform/pipelines/public/) to see how projects such as Bazel, Elastic, and Rails use Buildkite Pipelines.
-- Browse the [Test Engine overview](/docs/pipelines/configure/tests) for the full set of test-suite features, including [workflows](/docs/pipelines/configure/tests/workflows) for flaky test detection and [bktest](/docs/pipelines/speed-up-builds-with-bktec) for test splitting.
+- Browse the [Test Engine overview](/docs/pipelines/configure/tests) for the full set of test-suite features, including [workflows](/docs/pipelines/configure/tests/workflows) for flaky test detection and [bktest](/docs/pipelines/speed-up-builds-with-bktest) for test splitting.
 - Review the [CI environment variables](/docs/pipelines/configure/tests/test-collection/ci-environments) that collectors auto-detect.
 - If you've configured self-hosted queues with agents, customize your [agent configuration](/docs/agent/self-hosted/configure).
 - Learn to use [lifecycle hooks](/docs/agent/hooks).

@@ -784,7 +784,7 @@ These MCP tools retrieve the Buildkite Test Engine [workflows](/docs/pipelines/c
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-These MCP tools retrieve [Test Scheduler](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#run-tests-with-test-scheduler) pools and their progress. Unlike the other Buildkite Test Engine tools, they require the `read_test_pool` scope rather than `read_suites`.
+These MCP tools retrieve [Test Scheduler](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#run-tests-with-test-scheduler) pools and their progress. Unlike the other Buildkite Test Engine tools, they require the `read_test_pool` scope rather than `read_suites`.
 
 <table>
   <thead>

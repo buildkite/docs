@@ -4,7 +4,7 @@ toc: false
 
 # .NET collector
 
-To use Buildkite Test Engine with your .NET projects, either use the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) to run your NUnit tests through [bktest](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client), or use the :github: [`test-collector-dotnet`](https://github.com/buildkite/test-collector-dotnet) package with xUnit.
+To use Buildkite Test Engine with your .NET projects, either use the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) to run your NUnit tests through [bktest](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest), or use the :github: [`test-collector-dotnet`](https://github.com/buildkite/test-collector-dotnet) package with xUnit.
 
 <%= render_markdown partial: 'pipelines/configure/tests/test_collection/tests_plugin_recommendation' %>
 
@@ -12,7 +12,7 @@ You can also upload test results by importing [JSON](/docs/pipelines/configure/t
 
 ## Tests Buildkite plugin example for NUnit
 
-The following step runs an NUnit suite using the Test Engine Client. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the client. Build your solution first so that each partition can run with `--no-build`, then invoke `bktest run`:
+The following step runs an NUnit suite using bktest. The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs bktest. Build your solution first so that each partition can run with `--no-build`, then invoke `bktest run`:
 
 ```yaml
 steps:

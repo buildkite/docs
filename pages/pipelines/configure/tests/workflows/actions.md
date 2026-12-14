@@ -10,7 +10,7 @@ The **Add label** or **Remove label** action lets you respectively add a label t
 
 ## Change state
 
-The **Change state** action lets you [change the state](/docs/pipelines/configure/tests/test-suites/test-state-and-quarantine#lifecycle-states) (enabled, muted, skipped) of a test. For example, you can set the alarm action to change the state of a test to "muted", and the recover action to change the state of a test to "enabled", which will allow you to [run builds more reliably](/docs/pipelines/speed-up-builds-with-bktec#increase-build-reliability-with-test-states).
+The **Change state** action lets you [change the state](/docs/pipelines/configure/tests/test-suites/test-state-and-quarantine#lifecycle-states) (enabled, muted, skipped) of a test. For example, you can set the alarm action to change the state of a test to "muted", and the recover action to change the state of a test to "enabled", which will allow you to [run builds more reliably](/docs/pipelines/speed-up-builds-with-bktest#increase-build-reliability-with-test-states).
 
 ## Send webhook notification
 

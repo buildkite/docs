@@ -1,6 +1,6 @@
-# Installing and using the client
+# Installing and using bktest
 
-For new installs and scripts, use the Test Engine Client ([`bktest`](https://github.com/buildkite/bktest#installation)). The `bktest` command was introduced in v3.6.0. Existing `bktec` commands and pinned installations still work.
+[`bktest`](https://github.com/buildkite/bktest#installation) is the CLI for Buildkite Test Engine. CLI v3.6.0 introduced the `bktest` command. Earlier releases shipped only as `bktec`. Existing `bktec` commands and pinned installations still work.
 
 ## Installation
 
@@ -22,7 +22,7 @@ Ensure `GOBIN` (or `$(go env GOPATH)/bin` if `GOBIN` is unset) is on your `PATH`
 
 ### Debian
 
-The Debian registry and package name remain unchanged. Starting with v3.6.0, the `bktec` package installs both commands.
+The Debian registry still uses the `test-engine-client-deb` name. Starting with v3.7.0, you can install the `bktest` package, which depends on the `bktec` package and installs both commands. Existing `bktec` package installations also provide both commands from v3.6.0.
 
 1. Ensure you have curl and gpg installed first:
 
@@ -45,12 +45,12 @@ The Debian registry and package name remain unchanged. Starting with v3.6.0, the
 1. Install the package:
 
     ```shell
-    apt update && apt install bktec
+    apt update && apt install bktest
     ```
 
 ### Red Hat
 
-The RPM registry and package name remain unchanged. Starting with v3.6.0, the `bktec` package installs both commands.
+The RPM registry still uses the `test-engine-client-rpm` name. Starting with v3.7.0, you can install the `bktest` package, which depends on the `bktec` package and installs both commands. Existing `bktec` package installations also provide both commands from v3.6.0.
 
 1. Configure the registry:
 
@@ -58,10 +58,10 @@ The RPM registry and package name remain unchanged. Starting with v3.6.0, the `b
     echo -e "[test-engine-client-rpm]\nname=Test Engine Client - rpm\nbaseurl=https://packages.buildkite.com/buildkite/test-engine-client-rpm/rpm_any/rpm_any/\$basearch\nenabled=1\nrepo_gpgcheck=1\ngpgcheck=0\ngpgkey=https://packages.buildkite.com/buildkite/test-engine-client-rpm/gpgkey\npriority=1" > /etc/yum.repos.d/test-engine-client-rpm.repo
     ```
 
-2. Install the package:
+1. Install the package:
 
     ```shell
-    dnf install -y bktec
+    dnf install -y bktest
     ```
 
 ### macOS
@@ -80,7 +80,7 @@ The alias uses the existing `bktec` formula. It installs both commands and does 
 
 The official [Docker Hub image](https://hub.docker.com/r/buildkite/test-engine-client/tags) still uses the `buildkite/test-engine-client` repository. The v3.6.0 image includes both commands and keeps `bktec` as the entrypoint.
 
-To run a pinned version of the client using Docker:
+To run a pinned version of bktest using Docker:
 
 ```shell
 docker run --rm buildkite/test-engine-client:v3.6.0 --version
@@ -94,7 +94,7 @@ COPY --from=buildkite/test-engine-client:v3.6.0 /usr/local/bin/bktest /usr/local
 
 ### Buildkite plugin
 
-The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs the Test Engine Client automatically. From plugin v1.3.0, a plugin-managed install puts both `bktest` and `bktec` on the `PATH`, so existing pipelines can keep calling `bktec`. Plugin v1.2.0 and earlier install only `bktec`. When you don't set `client-version`, the plugin looks up the latest version in the [legacy GitHub release channel](https://github.com/buildkite/test-engine-client/releases/latest).
+The [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) installs bktest automatically. From plugin v1.3.0, a plugin-managed install puts both `bktest` and `bktec` on the `PATH`, so existing pipelines can keep calling `bktec`. Plugin v1.2.0 and earlier install only `bktec`. When you don't set `client-version`, the plugin looks up the latest version in the [legacy GitHub release channel](https://github.com/buildkite/test-engine-client/releases/latest).
 
 If `bktec` is already on the `PATH` and no `client-version`, `client-os`, or `client-arch` is configured, the plugin uses that binary instead of downloading one, and doesn't add `bktest`. In this case, keep calling `bktec`, or set `client-version` to make the plugin install both commands.
 
@@ -127,23 +127,23 @@ Once you have [installed the bktest binary](#installation) and it is executable 
 
 A [language-specific test collector](/docs/pipelines/configure/tests/test-collection) is not required to use bktest. Configure one of these methods to upload results from each test run:
 
-- **Built-in CLI upload:** With Test Engine Client v2.7.0 or later, set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `true`. Do not configure a language-specific collector to upload the same results.
-- **Language-specific collector:** Install and configure the collector, then set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `false`. The collector uploads the results while bktest continues to run and split the tests.
+- **Built-in CLI upload**: With CLI v2.7.0 or later, set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `true`. Do not configure a language-specific collector to upload the same results.
+- **Language-specific collector**: Install and configure the collector, then set `BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS` to `false`. The collector uploads the results while bktest continues to run and split the tests.
 
 Built-in uploads require either a suite token in `BUILDKITE_ANALYTICS_TOKEN` or an [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) that grants the `write_uploads` scope.
 
 > 🚧 Avoid duplicate test executions
 > Do not activate both result upload methods for the same test run. If bktest and a language-specific collector both upload the results, Test Engine records duplicate test executions.
 
-When you invoke the client directly, built-in uploads are disabled by default. The Tests Buildkite plugin enables built-in uploads by default. Set `upload-results: false` when a language-specific collector uploads the results.
+When you invoke bktest directly, built-in uploads are disabled by default. The Tests Buildkite plugin enables built-in uploads by default. Set `upload-results: false` when a language-specific collector uploads the results.
 
 <a id="using-bktec-selector-based-test-splitting"></a>
 
 ### Selector-based test splitting
 
-Test Engine Client v3 uses [selector-based test splitting](https://github.com/buildkite/bktest#selector-based-test-splitting) by default for every supported test runner. A selector identifies a unit of work that a test runner can execute. Buildkite Test Engine matches each selector to historical test executions and uses their durations to balance work across parallel jobs. The Test Engine Client documentation explains how bktest discovers the selector for each runner.
+bktest v3 uses [selector-based test splitting](https://github.com/buildkite/bktest#selector-based-test-splitting) by default for every supported test runner. A selector identifies a unit of work that a test runner can execute. Buildkite Test Engine matches each selector to historical test executions and uses their durations to balance work across parallel jobs. The [bktest documentation](https://github.com/buildkite/bktest#runner-guides) explains how bktest discovers the selector for each runner.
 
-bktec v2 continues to use file-based test splitting. Before upgrading, see [Migrating from bktec v2 to v3](https://github.com/buildkite/bktest/blob/main/docs/migrating-to-v3.md) for collector version recommendations, location-prefix implications, Go and custom runner requirements, and behavior when selector history is unavailable.
+bktest v2 (released as `bktec`) continues to use file-based test splitting. Before upgrading, see [Migrating from v2 to v3](https://github.com/buildkite/bktest/blob/main/docs/migrating-to-v3.md) for collector version recommendations, location-prefix implications, Go and custom runner requirements, and behavior when selector history is unavailable.
 
 <a id="using-bktec-configure-environment-variables"></a>
 
@@ -366,13 +366,13 @@ steps:
 
 ## API rate limits
 
-There is a limit on the number of API requests that bktest can make to the server. This limit is 10,000 requests per minute per Buildkite organization. When this limit is reached, bktest will pause and wait until the next minute is reached before retrying the request. This rate limit is independent of the [REST API rate limits](/docs/apis/rest-api/limits), and only applies to the Test Engine Client's interactions with the Test Splitting API.
+There is a limit on the number of API requests that bktest can make to the server. This limit is 10,000 requests per minute per Buildkite organization. When this limit is reached, bktest will pause and wait until the next minute is reached before retrying the request. This rate limit is independent of the [REST API rate limits](/docs/apis/rest-api/limits), and only applies to interactions between bktest and the Test Splitting API.
 
 ## Dynamic parallelism
 
-Usually the `parallelism` value is hard coded in the pipeline step. Test Engine Client v2.0.0 or later can choose a dynamic `parallelism` value based on a target time for the test run. A common use case for this is test selection, where feature branch builds only run a subset of tests relevant to the changes being made.
+Instead of setting a fixed `parallelism` value in the pipeline step, you can let the CLI (v2.0.0 or later) choose a value based on a target time for the test run. This is useful when feature branch builds run only the tests relevant to the changes.
 
-Dynamic parallelism is supported using the `bktest plan` command. When used with the `--max-parallelism` and `--target-time` flags (see list of [bktest plan flags](#dynamic-parallelism-bktest-plan-flags) for more information), bktest generates a test plan and estimates the `parallelism` required to achieve the specified target build time. bktest then [uploads a dynamic pipeline](/docs/agent/cli/reference/pipeline) using the specified pipeline template.
+Run `bktest plan` (`bktec plan` before v3.6.0) with the [`--max-parallelism` and `--target-time` flags](#dynamic-parallelism-bktest-plan-flags). The CLI generates a test plan and estimates the `parallelism` needed to meet the target time. The CLI then [uploads a dynamic pipeline](/docs/agent/cli/reference/pipeline) using the specified pipeline template.
 
 In the following example, the `test-selection.sh` script is assumed to generate a list of test files, one per line, relevant to the changes in a feature branch.
 
@@ -462,23 +462,23 @@ The `bktest plan` command generates the following additional environment variabl
 
 ## Run tests with Test Scheduler
 
-With `bktec run`, each parallel job gets a fixed share of the tests. With `bktec pool run`, all jobs in the step draw work from a shared Test Scheduler pool. Each job takes a batch of tests, called a _lease_, and requests more work as it finishes. This lets faster jobs pick up more tests instead of waiting for slower jobs to finish their share.
+With `bktest run`, each parallel job gets a fixed share of the tests. With `bktest pool run`, all jobs in the step draw work from a shared Test Scheduler pool. Each job takes a batch of tests, called a _lease_, and requests more work as it finishes. This lets faster jobs pick up more tests instead of waiting for slower jobs to finish their share.
 
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-For most pipelines, use `bktec pool run`. Supported runners are RSpec, pytest, Jest, and Playwright. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
+For most pipelines, use `bktest pool run`. Supported runners are RSpec, pytest, Jest, and Playwright. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
 
 Choose how each worker runs its leases:
 
-- **Persistent runner**: Pass the runner command after `--` to start one process per job and reuse it for every lease. Use `buildkite-rspec` from the [Ruby test collector](/docs/pipelines/configure/tests/test-collection/ruby-collectors#rspec-collector) or `buildkite-pytest` from the [Python test collector](/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector). The collector uploads results, not bktec.
-- **Native runner**: Omit the command after `--` to start a new test command for each lease. Jest, Playwright, and pytest support this mode. Configure the test command, result path, and [result uploads](#using-bktec-configure-result-uploads) as you would for `bktec run`.
+- **Persistent runner**: Pass the runner command after `--` to start one process per job and reuse it for every lease. Use `buildkite-rspec` from the [Ruby test collector](/docs/pipelines/configure/tests/test-collection/ruby-collectors#rspec-collector) or `buildkite-pytest` from the [Python test collector](/docs/pipelines/configure/tests/test-collection/python-collectors#pytest-collector). The collector uploads results, not bktest.
+- **Native runner**: Omit the command after `--` to start a new test command for each lease. Jest, Playwright, and pytest support this mode. Configure the test command, result path, and [result uploads](#using-bktest-configure-result-uploads) as you would for `bktest run`.
 
 ### Plan the pool and start workers
 
-Run `bktec pool plan` in a separate step to discover tests and create the pool once. Pass the resulting pool ID to each `bktec pool run` worker using `BUILDKITE_TEST_ENGINE_POOL_ID` (or `--pool-id`). Without a pool ID, the worker fails unless `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Use the same test discovery settings in the planner and workers so fallback discovers the same tests.
+Run `bktest pool plan` in a separate step to discover tests and create the pool once. Pass the resulting pool ID to each `bktest pool run` worker using `BUILDKITE_TEST_ENGINE_POOL_ID` (or `--pool-id`). Without a pool ID, the worker fails unless `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Use the same test discovery settings in the planner and workers so fallback discovers the same tests.
 
-You need bktec v3.7.0 or later on the agent's `PATH`. bktec uses [OIDC through the Buildkite agent](/docs/agent/cli/reference/oidc) by default. Configure the suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) to allow `read_test_pool` and `write_test_pool` for the planning and worker jobs. The planning job also needs `read_test_plan`, and uploads need `write_uploads`. The following example policy grants these scopes along with `read_suites`:
+You need bktest v3.7.0 or later on the agent's `PATH`. bktest uses [OIDC through the Buildkite agent](/docs/agent/cli/reference/oidc) by default. Configure the suite's [OIDC policy](/docs/pipelines/configure/tests/test-collection/oidc) to allow `read_test_pool` and `write_test_pool` for the planning and worker jobs. The planning job also needs `read_test_plan`, and uploads need `write_uploads`. The following example policy grants these scopes along with `read_suites`:
 
 ```yaml
 - iss: "https://agent.buildkite.com"
@@ -499,7 +499,7 @@ For this example, install the [persistent RSpec runner and configure its test co
 steps:
   - label: "Plan the RSpec pool"
     command: >
-      bktec pool plan --suite-slug my-suite --test-runner rspec
+      bktest pool plan --suite-slug my-suite --test-runner rspec
       --pipeline-upload .buildkite/pool-workers.yml
 ```
 {: codeblock-file="pipeline.yml"}
@@ -509,7 +509,7 @@ The planning command uploads the worker step using [environment variable substit
 ```yaml
 steps:
   - label: "RSpec with Test Scheduler"
-    command: bktec pool run --suite-slug my-suite --test-runner rspec -- bundle exec buildkite-rspec
+    command: bktest pool run --suite-slug my-suite --test-runner rspec -- bundle exec buildkite-rspec
     parallelism: 10
     env:
       BUILDKITE_TEST_ENGINE_POOL_ID: "${BUILDKITE_TEST_ENGINE_POOL_ID}"
@@ -517,11 +517,11 @@ steps:
 ```
 {: codeblock-file=".buildkite/pool-workers.yml"}
 
-For complete pipelines that use the [Tests Buildkite plugin](#installation-buildkite-plugin) to install the Test Engine Client, see the [Test Scheduler pool examples](https://github.com/buildkite/bktest-examples#choose-an-example) for each supported runner. When you use the plugin, unset `BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planning and worker jobs. Test Scheduler requests need a token with job identity claims. bktec requests this token through OIDC, but the token that the plugin sets lacks these claims.
+For complete pipelines that use the [Tests Buildkite plugin](#installation-buildkite-plugin) to install bktest, see the [Test Scheduler pool examples](https://github.com/buildkite/bktest-examples#choose-an-example) for each supported runner. When you use the plugin, unset `BUILDKITE_TEST_ENGINE_API_ACCESS_TOKEN` in the planning and worker jobs. Test Scheduler requests need a token with job identity claims. bktest requests this token through OIDC, but the token that the plugin sets lacks these claims.
 
 ### Let Test Scheduler recommend the number of jobs
 
-To use recommended parallelism instead of a fixed job count, add `--max-parallelism 10 --target-time 2m` to `bktec pool plan` and set `parallelism: ${BUILDKITE_TEST_ENGINE_PARALLELISM}` in the worker template. `--max-parallelism` caps the recommendation. `--target-time` is optional and sets a target duration. An empty plan recommends zero jobs.
+To use recommended parallelism instead of a fixed job count, add `--max-parallelism 10 --target-time 2m` to `bktest pool plan` and set `parallelism: ${BUILDKITE_TEST_ENGINE_PARALLELISM}` in the worker template. `--max-parallelism` caps the recommendation. `--target-time` is optional and sets a target duration. An empty plan recommends zero jobs.
 
 With a fixed job count, a worker can finish without running any tests when the other workers have already leased every test in the pool. The log for that worker reports zero attempts. Recommended parallelism usually avoids this by starting only as many jobs as the pool needs.
 
@@ -531,8 +531,8 @@ Set `--local-retry-count` on `pool run` to retry failed tests on the same worker
 
 If planning falls back, `pool plan` passes an empty pool ID and sets `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Workers then split locally discovered tests across the parallel jobs without contacting Test Scheduler. Before leasing starts, a worker can also fall back to a local split if Test Scheduler is unavailable. Not all pool errors trigger fallback. It can't switch to a local split after leasing starts. Local fallback applies neither test selection nor muting.
 
-For runner setup and the full set of options, see the [bktec pool run guide](https://github.com/buildkite/bktest/blob/v3.7.0/docs/pool-run.md).
+For runner setup and the full set of options, see the [bktest pool run guide](https://github.com/buildkite/bktest/blob/v3.7.0/docs/pool-run.md).
 
 ## Manual test selection
 
-To run only a list of tests that you choose, instead of the full suite, use manual test selection. bktest passes the list to Test Engine, which splits only the selected tests across your parallel jobs. Learn more in [Manual test selection](/docs/pipelines/configure/tests/bktec/manual-test-selection).
+To run only a list of tests that you choose, instead of the full suite, use manual test selection. bktest passes the list to Test Engine, which splits only the selected tests across your parallel jobs. Learn more in [Manual test selection](/docs/pipelines/configure/tests/bktest/manual-test-selection).

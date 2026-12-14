@@ -1,20 +1,20 @@
 # Manual test selection
 
-Manual test selection runs only the tests you list, instead of the full test suite. You decide which tests a build needs, for example, the specs related to the files changed on a feature branch, and the Test Engine Client ([bktest](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client)) passes that list to Test Engine with the test plan request.
+Manual test selection runs only the tests you list, instead of the full test suite. You decide which tests a build needs, for example, the specs related to the files changed on a feature branch, and [bktest](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest), the CLI for Buildkite Test Engine, passes that list to Test Engine with the test plan request.
 
 bktest still discovers the full suite and sends it to Test Engine as the set of _candidates_. Test Engine keeps the candidates that match your list, then splits the selected tests across your parallel jobs using historical timing data. You can [review the selection on the build's Orchestration page](#review-selection-in-orchestration).
 
-Manual test selection works with every runner that bktest supports. The `manual-selection-command` option requires [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) v1.1.0 or later and Test Engine Client v3.3.0 or later.
+Manual test selection works with every runner that bktest supports. The `manual-selection-command` option requires the [Tests Buildkite plugin](https://buildkite.com/resources/plugins/buildkite-plugins/tests-buildkite-plugin/) v1.1.0 or later and CLI v3.3.0 or later. Before v3.6.0, the CLI shipped as `bktec` only.
 
-The examples use plugin v1.3.0, which installs the client as both `bktest` and `bktec`.
+The examples use plugin v1.3.0, which installs both `bktest` and `bktec`.
 
 <%= render_markdown partial: 'pipelines/configure/tests/test_collection/tests_plugin_bktec_on_path' %>
 
 ## Set up manual test selection
 
-The Tests Buildkite plugin runs your selection command before the step's command and passes the printed selectors to the Test Engine Client.
+The Tests Buildkite plugin runs your selection command before the step's command and passes the printed selectors to bktest.
 
-1. Create a `.buildkite/select-tests.sh` script that prints the tests to run, one [selector](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#using-bktest-selector-based-test-splitting) per line. For most test runners, a selector is the test file path. The following example prints the RSpec spec files changed on the current branch. Replace the `git diff` command with your own selection logic:
+1. Create a `.buildkite/select-tests.sh` script that prints the tests to run, one [selector](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#using-bktest-selector-based-test-splitting) per line. For most test runners, a selector is the test file path. The following example prints the RSpec spec files changed on the current branch. Replace the `git diff` command with your own selection logic:
 
     ```bash
     #!/usr/bin/env bash
@@ -54,7 +54,7 @@ If none of the listed selectors match a test that bktest discovers, `bktest run`
 
 ## Use manual selection with dynamic parallelism
 
-To size the test step to the selected tests, run the selection command on a planning step that runs `bktest plan`, and set a maximum parallelism and target time. bktest creates the test plan, then uploads the test step with the parallelism needed to reach the target time. The selection command only runs once, on the planning step. Learn more in [Dynamic parallelism](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#dynamic-parallelism).
+To size the test step to the selected tests, run the selection command on a planning step that runs `bktest plan`, and set a maximum parallelism and target time. bktest creates the test plan, then uploads the test step with the parallelism needed to reach the target time. The selection command only runs once, on the planning step. Learn more in [Dynamic parallelism](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#dynamic-parallelism).
 
 ```yaml
 steps:

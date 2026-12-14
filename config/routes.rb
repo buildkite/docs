@@ -512,10 +512,10 @@ Rails.application.routes.draw do
       get "#{prefix}/#{page}", to: redirect("/docs/pipelines/reduce-flaky-tests")
     end
     %w[test-splitting speed-up-builds-with-bktec].each do |page|
-      get "#{prefix}/#{page}", to: redirect("/docs/pipelines/speed-up-builds-with-bktec")
+      get "#{prefix}/#{page}", to: redirect("/docs/pipelines/speed-up-builds-with-bktest")
     end
     %w[bktec/configuring bktec/installing-the-client bktec/installing-and-using-the-client test-splitting/client-installation test-splitting/configuring].each do |page|
-      get "#{prefix}/#{page}", to: redirect("#{tests_path}/bktec/installing-and-using-the-client")
+      get "#{prefix}/#{page}", to: redirect("#{tests_path}/bktest/installing-and-using-bktest")
     end
     %w[test-collection test-suites workflows workflows/monitors workflows/actions].each do |page|
       get "#{prefix}/#{page}", to: redirect("#{tests_path}/#{page}")
@@ -542,6 +542,9 @@ Rails.application.routes.draw do
   moved_page.call("/docs/pipelines/create-your-own", "/docs/pipelines/getting-started#create-your-own-pipeline")
   get "/docs/platform/integrations/slack-workspace",                                               to: redirect("/docs/pipelines/integrations/notifications/slack-workspace")
   moved_page.call("/docs/pipelines/configure/tests/tutorials/setting-up-a-ruby-project", "/docs/pipelines/getting-started#add-a-test-suite")
+  moved_page.call("/docs/pipelines/speed-up-builds-with-bktec", "/docs/pipelines/speed-up-builds-with-bktest")
+  moved_page.call("/docs/pipelines/configure/tests/bktec/installing-and-using-the-client", "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest")
+  moved_page.call("/docs/pipelines/configure/tests/bktec/manual-test-selection", "/docs/pipelines/configure/tests/bktest/manual-test-selection")
 
   # Quick Reference JSON
   get "/docs/quick-reference/pipelines", to: "quick_reference#pipelines", as: :pipelines_quick_reference

@@ -127,7 +127,7 @@ You can use these two environment variables to divide your application's tests b
 
 ## Libraries
 
-For best results, Buildkite recommends using the Test Engine Client ([bktest](https://github.com/buildkite/bktest)) tool, which supports parallel jobs. bktest uses your Test Engine test suite data to provide intelligent test splitting and automatic management of flaky tests. For more information, see [Speed up builds with the Test Engine Client](/docs/pipelines/speed-up-builds-with-bktec) and its [configuration options](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client#using-bktest-configure-environment-variables).
+For best results, Buildkite recommends using [bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, which supports parallel jobs. bktest uses your Test Engine test suite data to provide intelligent test splitting and automatic management of flaky tests. For more information, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktest) and its [configuration options](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#using-bktest-configure-environment-variables).
 
 Other libraries that have built-in support for the `BUILDKITE_PARALLEL_JOB` and `BUILDKITE_PARALLEL_JOB_COUNT` environment variables are:
 

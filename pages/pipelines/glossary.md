@@ -42,6 +42,15 @@ An artifact is a file generated during a build. You can keep artifacts in a Buil
 
 To learn more, see [Build artifacts](/docs/pipelines/configure/artifacts).
 
+<a id="test-engine-client-bktec"></a>
+<a id="test-engine-client-bktest"></a>
+
+## bktest
+
+`bktest` (formerly `bktec`) is the command-line tool for Buildkite Test Engine. It splits a [test suite](#test-suite) across parallel [jobs](#job) using historical timing data so that each job runs a similar share of the total test time. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
+
+To learn more, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktest).
+
 ## Block step
 
 A block step pauses a [build](#build) until it is manually unblocked, either in the Buildkite interface or through the API. Block steps are often used as a manual approval gate before a sensitive step, such as a production deployment.
@@ -342,14 +351,6 @@ While a development project's [test runners](#test-runner) (such as RSpec or Jes
 A test collector is a dedicated open source library (developed by Buildkite) that can be implemented into your development project, to collect test data from a [test runner](#test-runner) within your project.
 
 Buildkite offers [a number of test collectors](/docs/pipelines/configure/tests/test-collection) for a range of languages and their test runners.
-
-<a id="test-engine-client-bktec"></a>
-
-## Test Engine Client (bktest)
-
-The Test Engine Client (`bktest`, also available as `bktec` for compatibility) is a command-line tool that splits a [test suite](#test-suite) across parallel [jobs](#job) using historical timing data so that each job runs a similar share of the total test time. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
-
-To learn more, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktec).
 
 ## Test runner
 

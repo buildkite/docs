@@ -80,4 +80,21 @@ RSpec.describe "Legacy documentation redirects" do
     get "/docs/test-analytics/non-existent-page"
     expect(response).to have_http_status(:not_found)
   end
+
+  it "redirects old bktec documentation paths straight to the bktest pages" do
+    {
+      "/docs/pipelines/speed-up-builds-with-bktec" => "/docs/pipelines/speed-up-builds-with-bktest",
+      "/docs/pipelines/configure/tests/bktec/installing-and-using-the-client" => "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest",
+      "/docs/pipelines/configure/tests/bktec/manual-test-selection" => "/docs/pipelines/configure/tests/bktest/manual-test-selection",
+      "/docs/test-engine/speed-up-builds-with-bktec" => "/docs/pipelines/speed-up-builds-with-bktest",
+      "/docs/test-engine/bktec/installing-and-using-the-client" => "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest"
+    }.each do |old_path, current_path|
+      get old_path
+
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to(current_path)
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

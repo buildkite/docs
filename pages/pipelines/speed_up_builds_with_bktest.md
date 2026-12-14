@@ -1,6 +1,6 @@
-# Speed up builds with the Test Engine Client
+# Speed up builds with bktest
 
-The Buildkite Test Engine Client ([bktest](https://github.com/buildkite/bktest)) uses your Test Engine [test suite](/docs/pipelines/configure/tests/test-suites) data to make your Buildkite pipelines run faster and be more reliable.
+[bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, uses your Test Engine [test suite](/docs/pipelines/configure/tests/test-suites) data to make your Buildkite pipelines run faster and be more reliable.
 
 ## Faster build times with test splitting
 
@@ -41,4 +41,4 @@ Buildkite recommends muting tests rather than skipping them, as a muted test wil
 
 bktest and its test splitting feature are available to all customers on the [Free, Pro, and Enterprise](https://buildkite.com/pricing/) plans. Test state management is available to customers on the Pro and Enterprise plans. If you are on a legacy plan, contact sales@buildkite.com to request access to these features.
 
-Learn more about how to [install and use bktest](/docs/pipelines/configure/tests/bktec/installing-and-using-the-client).
+Learn more about how to [install and use bktest](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest).

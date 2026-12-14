@@ -4,7 +4,7 @@ Test Engine's **Test state** management feature provides the [test state](/docs/
 
 [_Quarantine_](/docs/pipelines/glossary#quarantine) refers to the action of moving a test from a trusted state (**enabled**) to one of the untrusted states (**muted** or **skipped**). Tests can be quarantined [automatically](#automatic-quarantine) or [manually](#manual-quarantine).
 
-Quarantining [flaky tests](/docs/pipelines/configure/tests/flaky-tests) and then using [bktest](/docs/pipelines/speed-up-builds-with-bktec#increase-build-reliability-with-test-states) on pipeline's builds allows the pipeline to be built more rapidly, and run with a higher success rate.
+Quarantine [flaky tests](/docs/pipelines/configure/tests/flaky-tests) and use [bktest](/docs/pipelines/speed-up-builds-with-bktest#increase-build-reliability-with-test-states) to make your builds faster and more reliable.
 
 > 📘 Pro and Enterprise plan features
 > Test state management is available on the [Pro and Enterprise](https://buildkite.com/pricing) plans. Configuring automatic quarantine using a **Change state** workflow action requires an Enterprise plan. See [Plan availability and limits](/docs/pipelines/configure/tests/workflows#plan-availability-and-limits) for details.
@@ -50,11 +50,11 @@ Manually quarantining a test either mutes or skips that test when the pipeline i
 
 ### bktest
 
-The easiest way to apply test states in your builds is to run the [Buildkite Test Engine Client (bktest)](https://github.com/buildkite/bktest) command in your pipelines. Depending on the state, bktest prevents a quarantined test failure from failing the build or excludes the test from the run.
+The easiest way to apply test states in your builds is to run [bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, in your pipelines. Depending on the state, bktest prevents a quarantined test failure from failing the build or excludes the test from the run.
 
 Support for muting and skipping varies by test framework. Check the [CLI runner features](https://github.com/buildkite/bktest#cli-runner-features) table for your framework's current support.
 
-When using a supported test framework, bktest automatically handles quarantined tests, along with providing the benefits of efficient [test splitting](/docs/pipelines/speed-up-builds-with-bktec) and retry support.
+When using a supported test framework, bktest automatically handles quarantined tests, along with providing the benefits of efficient [test splitting](/docs/pipelines/speed-up-builds-with-bktest) and retry support.
 
 ```yaml
 - name: "Run tests, excluding quarantined ones, with bktest"
@@ -66,4 +66,4 @@ When using a supported test framework, bktest automatically handles quarantined 
 
 ### REST API
 
-If you don't use the Test Engine Client, you can [query the REST API's `tests` endpoint](/docs/apis/rest-api/test-engine/quarantine) for your test suite to retrieve a list of tests that are currently skipped or muted and configure your build scripts accordingly.
+If you don't use bktest, you can [query the REST API's `tests` endpoint](/docs/apis/rest-api/test-engine/quarantine) for your test suite to retrieve a list of tests that are currently skipped or muted and configure your build scripts accordingly.
