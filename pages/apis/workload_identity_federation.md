@@ -3,7 +3,7 @@
 _Workload identity federation_ lets a workload call Buildkite APIs without a stored API access token. The workload exchanges an [OpenID Connect (OIDC)](https://openid.net/developers/how-connect-works/) token from your identity provider for a short-lived [Buildkite API access token](/docs/apis/managing-api-tokens). There's no secret to create, store, rotate, or leak.
 
 > 📘 Private preview feature
-> Workload identity federation is currently in private preview and is only available to Buildkite customers on the [Enterprise](https://buildkite.com/pricing) plan. To have it enabled for your Buildkite organization, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
+> Workload identity federation is currently in private preview and is only available to Buildkite customers on [Pro or Enterprise](https://buildkite.com/pricing) plans. To have it enabled for your Buildkite organization, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
 Access is denied by default. An administrator creates a _workload identity_, which defines which OIDC tokens Buildkite trusts and which resources and scopes minted tokens can reach.
 
