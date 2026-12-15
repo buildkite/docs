@@ -6,8 +6,7 @@ Windows hosted agents are:
 
 - Configured as part of a _Buildkite hosted queue_, where the machine type is Windows, with a particular [size](#sizes) to efficiently manage jobs with varying requirements.
 
-> 📘 Public preview feature
-> Windows hosted agents are currently in public preview and available on [Trial, Pro, and Enterprise](https://buildkite.com/pricing/) plans. To provide feedback, contact the Buildkite Support team at [support@buildkite.com](mailto:support@buildkite.com).
+Windows hosted agents are available on [Trial, Pro, and Enterprise](https://buildkite.com/pricing/) plans.
 
 Learn more about:
 
