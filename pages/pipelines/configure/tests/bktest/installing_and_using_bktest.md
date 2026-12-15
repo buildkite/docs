@@ -467,7 +467,7 @@ With `bktest run`, each parallel job gets a fixed share of the tests. With `bkte
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-For most pipelines, use `bktest pool run`. Supported runners are RSpec, pytest, Jest, Playwright, and Vitest. Vitest requires bktest v3.9.0 or later. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
+For most pipelines, use `bktest pool run`. Supported runners are RSpec, pytest, Jest, Playwright, and Vitest. Vitest requires `bktest` v3.9.0 or later. If you use another runner or need to manage your own test orchestration, use the [Test Scheduler REST API](/docs/apis/rest-api/test-engine/test-scheduler) directly.
 
 Choose how each worker runs its leases:
 
