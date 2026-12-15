@@ -225,6 +225,125 @@ Required scope: `read_suites`
 
 Success response: `200 OK`
 
+## Get a test's failed executions
+
+Returns a test's failed executions across runs, newest first. By default, Test Engine searches the past day.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  -X GET "https://api.buildkite.com/v2/analytics/organizations/{org.slug}/suites/{suite.slug}/tests/{test.id}/failed_executions"
+```
+
+```json
+{
+  "items": [
+    {
+      "execution_id": "60f0e64c-ae4b-870e-b41f-5431205caf06",
+      "run_id": "075bbcd9-662c-86f5-9d40-adfa6549eff1",
+      "test_id": "f6cb6c43-df94-8b60-81ed-14f9db7bbfd8",
+      "run_name": "075bbcd9-662c-86f5-9d40-adfa6549eff1",
+      "commit_sha": "1c3214fcceb2c14579a2c3c50cd78f1442fd8936",
+      "created_at": "2025-02-03T05:32:53.228Z",
+      "branch": "main",
+      "failure_reason": "it didn't work",
+      "duration": 3.79073,
+      "location": "./spec/models/user.rb:23",
+      "test_name": "Deploy should be available",
+      "run_url": "https://buildkite.com/organizations/acme-inc/analytics/suites/example-suite/runs/075bbcd9-662c-86f5-9d40-adfa6549eff1",
+      "test_url": "https://buildkite.com/organizations/acme-inc/analytics/suites/example-suite/tests/f6cb6c43-df94-8b60-81ed-14f9db7bbfd8",
+      "test_execution_url": "https://buildkite.com/organizations/acme-inc/analytics/suites/example-suite/tests/f6cb6c43-df94-8b60-81ed-14f9db7bbfd8?execution_id=60f0e64c-ae4b-870e-b41f-5431205caf06",
+      "tags": {
+        "language.name": "ruby",
+        "language.version": "3.3.6",
+        "custom.env": "staging"
+      }
+    }
+  ],
+  "links": {
+    "next": "https://api.buildkite.com/v2/analytics/organizations/acme-inc/suites/example-suite/tests/f6cb6c43-df94-8b60-81ed-14f9db7bbfd8/failed_executions?after={cursor}"
+  }
+}
+```
+
+An empty `items` array means no failed executions matched your filters within the requested time window. You can't infer whether the test passed recently or failed outside that window. To search further back, extend the time window within your organization's quota.
+
+The `tags` field contains execution metadata as a flat map with dot-separated keys. Test Engine excludes `result`, `scm.branch`, and `scm.commit_sha` because they duplicate information in the response. If no tags remain, `tags` is an empty object (`{}`).
+
+Set `include_failure_expanded=true` to include `failure_expanded` in each execution. The field contains an array of [failure expanded objects](/docs/pipelines/configure/tests/test-collection/importing-json#json-test-results-data-reference-failure-expanded-objects) or `null` if the execution has no additional failure details. For example:
+
+```json
+{
+  "failure_expanded": [
+    {
+      "backtrace": [
+        "./spec/models/user_spec.rb:23:in 'block (2 levels)'"
+      ],
+      "expanded": [
+        "expected: true",
+        "     got: false"
+      ]
+    }
+  ]
+}
+```
+
+### Pagination
+
+To get the next page, follow the `links.next` URL in the response body. The `Link` response header also includes this URL as `rel="next"`. Stop when the response omits `links.next`.
+
+This endpoint supports forward pagination only. It doesn't return a total count or accept the `page` or `before` parameters.
+
+### Query string parameters
+
+Use `period` for a relative time window or specify `min_timestamp`, `max_timestamp`, or both. You can't combine `period` with either timestamp.
+
+Your organization's API quota limits both the length of the window and how far back it can start. The maximum is normally 28 days, or one day for organizations that use only Test Engine Personal. Custom quotas allow up to 90 days. Test Engine returns `422 Unprocessable Entity` if the window exceeds either limit, even if you request only an hour of data from before the cutoff.
+
+For example, to search the past hour, set `min_timestamp` to one hour ago in ISO 8601 format and omit `max_timestamp`.
+
+All query string parameters are optional:
+
+<table class="responsive-table">
+<tbody>
+  <tr>
+    <th><code>branch</code></th>
+    <td>Returns only failed executions on the specified branch.<p class="Docs__api-param-eg"><em>Example:</em> <code>?branch=main</code></p><p><em>Supported operators:</em> <code>! *</code></p></td>
+  </tr>
+  <tr>
+    <th><code>tags</code></th>
+    <td>Filters the results by a comma-separated list of execution tags, using <code>key:value</code> syntax. The <code>result</code> tag's <code>~</code> and <code>^</code> group operators aren't supported here, because every execution returned has already failed.<p class="Docs__api-param-eg"><em>Example:</em> <code>?tags=framework:rspec,custom.env:!staging</code></p><p><em>Supported operators:</em> <code>! *</code></p></td>
+  </tr>
+  <tr>
+    <th><code>period</code></th>
+    <td>Searches the specified period ending at the current time, for example <code>7days</code> or <code>28days</code>.<p class="Docs__api-param-eg"><em>Example:</em> <code>?period=7days</code></p></td>
+  </tr>
+  <tr>
+    <th><code>min_timestamp</code></th>
+    <td>The start of the time window as an ISO 8601 timestamp. Defaults to one day before the current time, even if you specify <code>max_timestamp</code>.</td>
+  </tr>
+  <tr>
+    <th><code>max_timestamp</code></th>
+    <td>The end of the time window as an ISO 8601 timestamp. Defaults to the current time.</td>
+  </tr>
+  <tr>
+    <th><code>include_failure_expanded</code></th>
+    <td>Set to <code>true</code> to add a <code>failure_expanded</code> field to each execution.<p class="Docs__api-param-eg"><em>Default:</em> <code>false</code></p><p class="Docs__api-param-eg"><em>Example:</em> <code>?include_failure_expanded=true</code></p></td>
+  </tr>
+  <tr>
+    <th><code>after</code></th>
+    <td>The cursor from the previous response's <code>links.next</code> URL. Use the cursor as returned to get the next page.</td>
+  </tr>
+  <tr>
+    <th><code>per_page</code></th>
+    <td>The number of results to return per page.<p class="Docs__api-param-eg"><em>Default:</em> <code>30</code></p><p class="Docs__api-param-eg"><em>Maximum:</em> <code>100</code></p></td>
+  </tr>
+</tbody>
+</table>
+
+Required scope: `read_suites`
+
+Success response: `200 OK`
+
 ## Find a test with scope and name
 
 In some situations, you may not have access to UUID to make a call to Test Engine API.
