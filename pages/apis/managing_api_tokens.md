@@ -54,7 +54,7 @@ To limit a personal API access token to specific pipelines:
 
 If [**Restrict User API Token Creation**](/docs/apis/rest-api/organizations/api-settings) is enabled, only organization administrators can create personal API access tokens for that organization. This prevents the dedicated user from creating a token.
 
-Organizations on the Enterprise plan can request access to [workload identity federation](/docs/apis/workload-identity-federation), currently in private preview, to grant workloads access to selected pipelines without a dedicated user account.
+Organizations on Pro or Enterprise plans can request access to [workload identity federation](/docs/apis/workload-identity-federation), currently in private preview, to grant workloads access to selected pipelines without a dedicated user account.
 
 ## Token scopes
 
