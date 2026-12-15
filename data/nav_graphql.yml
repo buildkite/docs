@@ -154,6 +154,12 @@
     path: apis/graphql/schemas/mutation/organizationmemberupdate
   - name: organizationRevokeInactiveTokensAfterUpdate
     path: apis/graphql/schemas/mutation/organizationrevokeinactivetokensafterupdate
+  - name: organizationSpendAlertCreate
+    path: apis/graphql/schemas/mutation/organizationspendalertcreate
+  - name: organizationSpendAlertDelete
+    path: apis/graphql/schemas/mutation/organizationspendalertdelete
+  - name: organizationSpendAlertUpdate
+    path: apis/graphql/schemas/mutation/organizationspendalertupdate
   - name: pipelineArchive
     path: apis/graphql/schemas/mutation/pipelinearchive
   - name: pipelineCreate
@@ -368,6 +374,8 @@
     path: apis/graphql/schemas/object/authorizationsaml
   - name: Avatar
     path: apis/graphql/schemas/object/avatar
+  - name: BillingPeriod
+    path: apis/graphql/schemas/object/billingperiod
   - name: Build
     path: apis/graphql/schemas/object/build
   - name: BuildAnnotatePayload
@@ -584,6 +592,8 @@
     path: apis/graphql/schemas/object/jobtypetrigger
   - name: JobTypeWait
     path: apis/graphql/schemas/object/jobtypewait
+  - name: Money
+    path: apis/graphql/schemas/object/money
   - name: Mutation
     path: apis/graphql/schemas/object/mutation
   - name: Notice
@@ -690,6 +700,14 @@
     path: apis/graphql/schemas/object/organizationsso
   - name: OrganizationSSOProvider
     path: apis/graphql/schemas/object/organizationssoprovider
+  - name: OrganizationSpendAlert
+    path: apis/graphql/schemas/object/organizationspendalert
+  - name: OrganizationSpendAlertCreatePayload
+    path: apis/graphql/schemas/object/organizationspendalertcreatepayload
+  - name: OrganizationSpendAlertDeletePayload
+    path: apis/graphql/schemas/object/organizationspendalertdeletepayload
+  - name: OrganizationSpendAlertUpdatePayload
+    path: apis/graphql/schemas/object/organizationspendalertupdatepayload
   - name: PageInfo
     path: apis/graphql/schemas/object/pageinfo
   - name: Permission
@@ -1416,6 +1434,12 @@
     path: apis/graphql/schemas/input-object/organizationmemberupdateinput
   - name: OrganizationRevokeInactiveTokensAfterUpdateMutationInput
     path: apis/graphql/schemas/input-object/organizationrevokeinactivetokensafterupdatemutationinput
+  - name: OrganizationSpendAlertCreateInput
+    path: apis/graphql/schemas/input-object/organizationspendalertcreateinput
+  - name: OrganizationSpendAlertDeleteInput
+    path: apis/graphql/schemas/input-object/organizationspendalertdeleteinput
+  - name: OrganizationSpendAlertUpdateInput
+    path: apis/graphql/schemas/input-object/organizationspendalertupdateinput
   - name: PipelineArchiveInput
     path: apis/graphql/schemas/input-object/pipelinearchiveinput
   - name: PipelineCreateInput
