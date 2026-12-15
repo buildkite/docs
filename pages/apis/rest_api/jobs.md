@@ -206,7 +206,7 @@ Error responses:
 
 ## Get job concurrency
 
-Returns a job's [concurrency group](/docs/pipelines/configure/workflows/controlling-concurrency#concurrency-groups), its own concurrency limit, and the active jobs ahead of it in that group's queue.
+Returns a job's [concurrency group](/docs/pipelines/configure/workflows/controlling-concurrency#concurrency-groups), concurrency limit, scheduling method, and priority. The response also lists active jobs ahead of it in that group's queue when the job is concurrency-limited.
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
@@ -229,6 +229,8 @@ curl -H "Authorization: Bearer $TOKEN" \
     "cluster_id": "018f1e2a-7c3d-7000-9b2a-6c7d8e9f0a1b"
   },
   "concurrency_limit": 3,
+  "concurrency_method": "ordered",
+  "priority": { "number": 0 },
   "state": "limited",
   "jobs_ahead": {
     "items": [
@@ -263,6 +265,14 @@ curl -H "Authorization: Bearer $TOKEN" \
   <tr>
     <th><code>concurrency_limit</code></th>
     <td>The job's own concurrency limit, read from its step configuration at the time the job was created. <code>null</code> when the job has no concurrency group.</td>
+  </tr>
+  <tr>
+    <th><code>concurrency_method</code></th>
+    <td>The job's <a href="/docs/pipelines/configure/step-types/command-step#concurrency-attributes">scheduling method</a>, <code>ordered</code> or <code>eager</code>. If the job has a concurrency group and its step configuration is available but doesn't specify a method, the response returns <code>ordered</code>. If the job has no concurrency group or its step configuration isn't available, the response returns <code>null</code>.</td>
+  </tr>
+  <tr>
+    <th><code>priority</code></th>
+    <td>The command job's <a href="/docs/pipelines/configure/workflows/job-priority">priority</a>, even if the job has no concurrency group. <code>priority.number</code> can be positive, zero, or negative. <code>priority</code> is <code>null</code> for other job types.</td>
   </tr>
   <tr>
     <th><code>state</code></th>
