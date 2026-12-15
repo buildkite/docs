@@ -19,6 +19,38 @@ The following lists of Buildkite agent versions are of stable version 3.x and la
 
 Agent versions with known issues are indicated in these tables.
 
+## Agent versions 4.20 to 4.29
+
+<table style="width: 100%">
+  <thead>
+    <tr>
+      <th style="width: 25%">Release changelog</th>
+      <th style="text-align: center; width: 20%">Date of release</th>
+      <th style="text-align: center; width: 55%">Known issues</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% [
+      {
+        version: "v4.21.0",
+        date: "2026-12-14",
+        known_issues: false
+      },
+      {
+        version: "v4.20.0",
+        date: "2026-12-14",
+        known_issues: false
+      }
+    ].each do |release| %>
+      <tr>
+        <td><a href="https://github.com/buildkite/agent/releases/tag/<%= release[:version] %>"><code><%= release[:version] %></code></a></td>
+        <td style="text-align: center"><%= release[:date] %></td>
+        <td style="text-align: center"><%= release[:known_issues] ? release[:known_issue_details] || "Known issues, see <a href=\"https://github.com/buildkite/agent/releases/tag/#{release[:version]}\">changelog</a> for details." : "-" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
 ## Agent versions 4.10 to 4.19
 
 <table style="width: 100%">
