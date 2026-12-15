@@ -105,14 +105,18 @@ You can edit your pipeline configuration at any time in your pipeline's **Settin
 
 <%= render_markdown partial: 'pipelines/source_control/branch_config_settings' %>
 
-> 📘 Build branches vs build pull requests
-> If **Build branches** is enabled, Buildkite Pipelines runs builds on branch pushes, and those builds don't include pull request details. That's why pull request variables like `BUILDKITE_PULL_REQUEST_BASE_BRANCH` can be empty, even when the branch has an open pull request. If your pipeline needs pull request information, make sure **Build when pull request is opened or updated** is enabled. Consider turning off **Build branches** or limiting it to just your default branch (like `main`) so you don't end up with branch builds when you expect pull request builds.
+> 📘 Branch builds and pull request builds
+> A GitHub `push` event can create either a branch build or a pull request build. When Buildkite Pipelines associates the pushed branch with an open pull request, the build uses pull request settings rather than ordinary branch settings. See [Running builds on pull requests](/docs/pipelines/source-control/github#running-builds-on-pull-requests) for how this affects build creation and filtering.
 
 ## Running builds on pull requests
 
 To run builds for GitHub pull requests, edit the GitHub settings for your Buildkite pipeline and select **Build when pull request is opened or updated**.
 
 Buildkite Pipelines creates a build directly from the `opened` action. When you push more commits to a pull request branch in your own repository, those commits create builds from the `push` event instead. Buildkite Pipelines adds the pull request details to those builds. The matching `synchronize` webhook delivery therefore doesn't create a build of its own, but it does refresh the pull request details (such as the base branch, labels, and draft state) that Buildkite Pipelines attaches to the push build.
+
+Buildkite Pipelines records pull request information from GitHub webhooks and uses it to associate later pushes with an open pull request. This association uses the pull request's source branch, not its target branch. For example, a pull request from `feature/login` into `main` makes pushes to `feature/login` eligible for pull request builds. Merging that pull request into `main` doesn't, by itself, make the resulting push to `main` a pull request build.
+
+For pushes associated with a pull request, **Build when pull request is opened or updated** and **Limit pull request branches** apply instead of **Build branches** and the pipeline-level **Branch Filter Pattern**. Other build conditions, such as duplicate-build checks and conditional filters, still apply. On non-default branches, disabling **Build when pull request is opened or updated** prevents these pushes from creating builds, even if **Build branches** is enabled and the pipeline-level branch filter matches. The default branch has an exception described below.
 
 Pull requests opened from third-party forks work differently because GitHub doesn't send your repository a `push` event for commits on a fork. For these pull requests, the `synchronize` action creates the build. Fork builds also require the **Allow builds from third-party forked repositories** option described below.
 
@@ -135,7 +139,9 @@ You can also configure these **Pull request webhook options** (these options may
 - **Skip when pull request source is default branch**: skip pull request builds when the source branch is the default branch. This option is disabled by default.
 - **Cancel deleted branch builds**: cancel running builds for a branch when the branch is deleted from GitHub
 
-Even when **Skip when pull request source is default branch** is disabled, Buildkite Pipelines skips pull request builds whose source branch is the default branch if **Build when pull request is opened or updated** is also disabled.
+> 📘 Pull requests from the default branch
+> When **Skip when pull request source is default branch** is enabled, or **Build when pull request is opened or updated** is disabled, Buildkite Pipelines skips pull request builds whose source branch is the pipeline's default branch. For pushes to that branch, Pipelines ignores cached pull request associations and evaluates the pushes as ordinary branch builds, subject to **Build branches** and the pipeline-level **Branch Filter Pattern**.
+> For example, if the pipeline's default branch is `main` and pull request builds are disabled, opening a pull request from `main` into `release` doesn't stop builds for subsequent pushes to `main`. This includes pushes resulting from merging other pull requests into `main`.
 
 To distinguish fork branches from branches in your repository, go to the GitHub settings for the pipeline and select **Prefix third-party fork branch names**. For example, the `main` branch from `some-user` becomes `some-user:main`. Prefixing prevents that fork branch from matching a secret access policy condition such as `build_branch: main`. Other policy rules can still grant access. Review the entire policy.
 
@@ -143,7 +149,7 @@ If you enforce fork restrictions with hooks, use [agent hooks](/docs/agent/hooks
 
 If you want to run builds only on pull requests, set the **Branch Filter Pattern** in the pipeline to a branch name that will never occur (such as "this-branch-will-never-occur"). Pull request builds ignore the **Branch Filter Pattern**, and all pushes to other branches that don't match the pattern are ignored.
 
-When you create a pull request, two builds are triggered: one for the pull request and one for the most recent commit. However, any commit made after the pull request is created only triggers one build.
+If both branch and pull request builds are enabled, pushing a new branch and then opening a pull request can create a branch build followed by a pull request build for the same commit. **Skip when pull request has existing build for commit and branch** prevents the second build when enabled. Subsequent pushes to the open pull request branch use the pull request association rather than creating separate branch and pull request builds.
 
 > 📘 Rebuilding pull request builds
 > Rebuilding a pull request build replays the pull request data captured when the original build was created, including labels, draft state, base branch, and repository. A rebuild doesn't fetch the current pull request state from GitHub. If a label has been added or removed, or the pull request has been moved out of draft since the original build, the rebuild won't reflect those changes.
