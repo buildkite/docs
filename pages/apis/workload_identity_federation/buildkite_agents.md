@@ -48,27 +48,6 @@ The command exits with status `77` when Buildkite refuses the exchange, such as 
 
 On older agents, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc) and [exchange it](/docs/apis/workload-identity-federation#exchange-an-oidc-token) yourself.
 
-## Request the token in a hook
-
-To give every command in a job a workload token, request it in an agent `environment` hook or a repository `pre-command` hook. See [Job lifecycle hooks](/docs/agent/hooks#job-lifecycle-hooks) for where each hook runs.
-
-> 🚧 Request the token only in jobs that need it
-> Each workload identity allows 50 token exchanges per minute by default, and every job that runs the hook makes one. An agent `environment` hook runs for every job on the agent, and a repository `pre-command` hook runs for every job that builds the repository. Check the pipeline or step before requesting the token, so jobs that don't call Buildkite APIs don't use up the [rate limit](/docs/apis/workload-identity-federation#token-lifetime-renewal-and-rate-limits) or fail when the trust policy rejects them.
-
-Assign the token first, then export it in a separate command. In `export BUILDKITE_API_TOKEN="$(...)"`, a failed command doesn't stop the hook because the line returns the exit status of `export`, so the job runs on with an empty token:
-
-```bash
-#!/bin/bash
-set -euo pipefail
-
-if [[ "$BUILDKITE_PIPELINE_SLUG" == "deploy-tools" ]]; then
-  BUILDKITE_API_TOKEN="$(buildkite-agent api request-token \
-    --client-id "YOUR_CLIENT_ID")"
-  export BUILDKITE_API_TOKEN
-fi
-```
-{: codeblock-file="hooks/environment"}
-
 <a id="limit-which-jobs-can-exchange-tokens"></a>
 
 ## Narrow which jobs can exchange tokens
