@@ -83,18 +83,15 @@ function render() {
     transformItems: searchTrackingItems,
     navigator: searchTrackingNavigator,
   });
-  // DocSearch names the button "Search (Meta+k)", which doesn't contain its
-  // visible text "Search ⌘ K" (WCAG 2.5.3). Its content is a better name, and
-  // aria-keyshortcuts still announces the shortcut.
-  // Removing the label once isn't enough: DocSearch renders the button with
-  // React, and when it detects a non-Mac keyboard after the first render, it
-  // re-renders the button and sets the label again. The MutationObserver
-  // removes the label each time DocSearch sets it.
-  // Checked against @docsearch/js 4.7.1. When upgrading DocSearch, check
-  // whether the button's aria-label still differs from its visible text, and
-  // delete this block if it doesn't.
+  // Keep the button name "Search" for voice commands. DocSearch includes the
+  // shortcut in both the label and the keycaps. aria-keyshortcuts exposes it
+  // separately, so only the visible Search text should supply the name.
   const searchButton = document.querySelector("#search .DocSearch-Button");
   if (searchButton) {
+    searchButton
+      .querySelector(".DocSearch-Button-Keys")
+      ?.setAttribute("aria-hidden", "true");
+    // DocSearch restores the label when it detects a non-Mac keyboard.
     const removeLabel = () => searchButton.removeAttribute("aria-label");
     removeLabel();
     new MutationObserver(removeLabel).observe(searchButton, {
