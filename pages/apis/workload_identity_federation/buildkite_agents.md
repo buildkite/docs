@@ -6,12 +6,11 @@ A job running on a Buildkite agent in Buildkite Pipelines can use [workload iden
 
 [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. The preset fills in these default values, which match the OIDC token that `buildkite-agent api request-token` requests. Keep them when you save, apart from replacing `<pipeline-slug>`. To create the workload identity with the [Workload identities API](/docs/apis/rest-api/organizations/workload-identities#create-a-workload-identity), set the same values:
 
-Field | API property | Default value
------ | ------------ | -------------
-**OIDC issuer** | `oidc_issuer` | `https://agent.buildkite.com`
-**OIDC audience** | `oidc_audience` | `https://api.buildkite.com/v2/organizations/YOUR_ORGANIZATION_UUID`
-**OIDC subject** | `oidc_subject` | `organization:YOUR_ORGANIZATION_SLUG:pipeline:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*`
-**Claims** | `oidc_claims` | `organization_id` set to `YOUR_ORGANIZATION_UUID`
+Field | Default value
+----- | -------------
+**OIDC issuer** | `https://agent.buildkite.com`
+**OIDC audience** | `https://api.buildkite.com/v2/organizations/YOUR_ORGANIZATION_UUID`
+**OIDC subject** | `organization:YOUR_ORGANIZATION_SLUG\:pipeline\:<pipeline-slug>:ref:refs/heads/main:commit:*:step:*`
 
 To change any of these values, see [Change the default values](#change-the-default-values).
 
