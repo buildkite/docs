@@ -204,6 +204,35 @@ Error responses:
 </tbody>
 </table>
 
+## Get job diagnostics
+
+Returns diagnostic information about a job. To see what happened while the job was starting, set `include=events` and use the organization slug and job UUID:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  -X GET "https://api.buildkite.com/v2/organizations/{org.slug}/jobs/{job.id}/diagnostics?include=events"
+```
+
+Required scope: `read_builds`
+
+You must have permission to view the pipeline.
+
+Success response: `200 OK`
+
+For jobs that run on [Buildkite-hosted agents](/docs/agent/buildkite-hosted), `events.items` lists virtual machine and container events alongside recorded job events, newest first. The following example shows one item from `events.items`:
+
+```json
+{
+  "uuid": null,
+  "type": "hosted_agent",
+  "occurred_at": "2026-12-10T00:52:01.123456Z",
+  "actor": { "type": "hosted_agents", "uuid": null },
+  "details": { "message": "Container started" }
+}
+```
+
+Identify hosted agent events by `type: "hosted_agent"`. These events have no event UUID (`uuid` is `null`). Read `details.message` to find out what happened at `occurred_at`.
+
 ## Get job concurrency
 
 Returns a job's [concurrency group](/docs/pipelines/configure/workflows/controlling-concurrency#concurrency-groups), concurrency limit, scheduling method, and priority. The response also lists active jobs ahead of it in that group's queue when the job is concurrency-limited.
