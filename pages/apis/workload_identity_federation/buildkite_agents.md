@@ -16,7 +16,43 @@ Select the resources the job needs in **Resource access**, choose its scopes in 
 
 ## Exchange the token in a job
 
-Inside a step, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` workload token to Buildkite APIs (`$$` escapes `$` during pipeline upload so variables evaluate on the agent):
+Buildkite agent v4.23.0 or later can request and exchange the token in one command. On older agents, request an OIDC token and exchange it yourself.
+
+### Request a token with the agent
+
+On Buildkite agent v4.23.0 or later, [`buildkite-agent api request-token`](/docs/agent/cli/reference/api) requests an OIDC token for the current job, exchanges it at `https://buildkite.com/oauth/token`, and prints the `bkwi_` workload token (`$$` escapes `$` during pipeline upload so variables evaluate on the agent):
+
+```yaml
+steps:
+  - label: "Call Buildkite APIs"
+    env:
+      BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
+    command: |
+      BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token --client-id "$$BUILDKITE_CLIENT_ID")"
+
+      curl -sSf -H "Authorization: Bearer $$BUILDKITE_API_TOKEN" \
+        https://api.buildkite.com/v2/access-token
+```
+{: codeblock-file="pipeline.yml"}
+
+Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
+
+The command requests the OIDC token with the default **OIDC audience** that the **Buildkite Agents** provider fills in, and redacts both tokens from the job log. Each run mints a new OIDC token, so run the command again whenever you need a fresh workload token. Add `--scope` to request fewer scopes than the workload identity grants, or `--lifetime` to request a shorter lifetime than its **Maximum token lifetime (seconds)**.
+
+If you changed the **OIDC audience**, or your trust policy relies on a custom subject or optional claims, request the OIDC token yourself and pass it on standard input with `--oidc-token -`:
+
+```bash
+buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_id \
+  | buildkite-agent api request-token --client-id "$BUILDKITE_CLIENT_ID" --oidc-token -
+```
+
+`--oidc-token` also accepts an OIDC token from another provider, read from a file (`file://PATH`) or an inherited file descriptor (`fd://N`).
+
+The command exits with status `77` when Buildkite refuses the exchange, such as when the job doesn't match the trust policy or requests a scope that the workload identity doesn't grant. Retrying won't help until you fix the workload identity or the request. See the [`api request-token` reference](/docs/agent/cli/reference/api) for every option.
+
+### Exchange the token manually
+
+On agents earlier than v4.23.0, request an OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), exchange it at `https://buildkite.com/oauth/token`, and pass the `bkwi_` workload token to Buildkite APIs:
 
 ```yaml
 steps:
@@ -38,12 +74,31 @@ steps:
 ```
 {: codeblock-file="pipeline.yml"}
 
-Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
+Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**.
 
 Account for two token behaviors in job scripts:
 
 - **Single-use OIDC tokens:** Run `buildkite-agent oidc request-token` again before any retry or renewal, because each agent OIDC token carries a unique JWT ID (`jti`) that the workload identity accepts only once.
 - **Five-minute default lifetime:** Agent OIDC tokens expire after five minutes by default, and a `bkwi_` token never outlives its OIDC token. For longer steps, either pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token` or mint a fresh token pair before expiry. Learn more in [Token lifetime, renewal, and rate limits](/docs/apis/workload-identity-federation#exchange-an-oidc-token-token-lifetime).
+
+## Request the token in a hook
+
+To give every command in a job a workload token, request it in an agent `environment` hook or a repository `pre-command` hook. See [Job lifecycle hooks](/docs/agent/hooks#job-lifecycle-hooks) for where each hook runs.
+
+Assign the token on one line and export it on the next. In `export BUILDKITE_API_TOKEN="$(...)"`, a failed command doesn't stop the hook because the line returns the exit status of `export`, so the job runs on with an empty token:
+
+```bash
+#!/bin/bash
+set -euo pipefail
+
+if [[ "$BUILDKITE_PIPELINE_SLUG" == "deploy-tools" ]]; then
+  BUILDKITE_API_TOKEN="$(buildkite-agent api request-token --client-id "YOUR_CLIENT_ID")"
+  export BUILDKITE_API_TOKEN
+fi
+```
+{: codeblock-file="hooks/environment"}
+
+An agent `environment` hook runs for every job on the agent, so limit it to the pipelines or steps that the workload identity trusts. Otherwise, the exchange fails and the hook fails every other job on the agent. A repository `pre-command` hook runs only for pipelines that build that repository.
 
 <a id="limit-which-jobs-can-exchange-tokens"></a>
 
