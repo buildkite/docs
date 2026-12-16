@@ -31,7 +31,7 @@ steps:
 
 Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID**.
 
-The command requests the OIDC token with the default **OIDC audience** that the **Buildkite Agents** provider fills in, and redacts both tokens from the job log. Each run mints a new OIDC token, so run the command again whenever you need a fresh workload token. Add `--scope` to request fewer scopes than the workload identity grants, or `--lifetime` to request a shorter lifetime than its **Maximum token lifetime (seconds)**.
+The command requests the OIDC token with the default **OIDC audience** that the **Buildkite Agents** provider fills in, and redacts both tokens from the job log. Each run mints a new OIDC token. Run the command again whenever you need a fresh workload token. Add `--scope` to request fewer scopes than the workload identity grants, or `--lifetime` to request a shorter lifetime than its **Maximum token lifetime (seconds)**.
 
 If you changed the **OIDC audience**, or your trust policy relies on a custom subject or optional claims, request the OIDC token yourself and pass it on standard input with `--oidc-token -`:
 
