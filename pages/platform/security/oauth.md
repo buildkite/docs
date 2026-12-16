@@ -56,9 +56,25 @@ For configuration options, see [Buildkite CLI configuration](/docs/platform/cli/
 
 OAuth uses a short-lived _access token_ to authorize requests and a _refresh token_ to obtain replacement credentials without another interactive login.
 
-Remote MCP access tokens last up to one hour, and refresh tokens last up to 30 days. These are the MCP-facing token lifetimes, not the lifetimes for every Buildkite OAuth application or the CLI. The underlying Buildkite authorization can shorten their validity.
+Remote MCP access tokens last up to one hour, and refresh tokens last up to 30 days. These are the token lifetimes for the MCP connection, not for every Buildkite OAuth application or the CLI. The underlying Buildkite authorization can shorten their validity.
 
-An access token expiring does not mean you must log in again. An MCP client that supports refresh can renew its credentials automatically. The CLI also supports automatic refresh. Refresh replaces credentials, so the client must save the replacements in a credential store it can write to.
+An expired access token does not always require another login. An MCP client that supports refresh can renew its credentials automatically. Refresh tokens rotate, so the client must save each replacement refresh token and use it for the next refresh. The CLI also supports automatic refresh.
+
+### How refresh works
+
+The Buildkite CLI refreshes credentials only after an authenticated request to a configured Buildkite API endpoint returns `401 Unauthorized`. It does not refresh credentials on a timer.
+
+Before refreshing, the CLI coordinates with other CLI processes that use the same stored credentials. After a successful refresh, it saves the replacement credentials and retries the original request once.
+
+Remote MCP clients should avoid sharing refresh tokens between processes. The remote MCP server can return the same replacement credentials during the 30-second grace period. The connection and client must remain valid. If the request includes a scope, it must match the original scope. This grace period lets a client recover from a lost response without creating another set of credentials.
+
+### Handle remote MCP refresh errors
+
+Handle errors from the remote MCP token endpoint as follows:
+
+- HTTP `400` with `invalid_grant`: Stop using the refresh token and authorize the connection again.
+- HTTP `503` with `temporarily_unavailable`: Keep the refresh token and retry it after the delay in the `Retry-After` response header.
+- HTTP `500` with `server_error`: Keep the refresh token and retry later. Authorizing again does not resolve a server error.
 
 You may need to authorize access again if a refresh token expires, access is revoked, organization membership changes, or the client cannot refresh or save replacement credentials. Refresh does not guarantee an unlimited session.
 

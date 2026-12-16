@@ -4,6 +4,21 @@ _MCP tools_ form the fundamental components of an _MCP server_, and provide the 
 
 Learn more about MCP tools in the [Core Server Features](https://modelcontextprotocol.io/docs/learn/server-concepts#core-server-features) and [Tools](https://modelcontextprotocol.io/docs/learn/server-concepts#tools) sections of the [Understanding MCP servers](https://modelcontextprotocol.io/docs/learn/server-concepts) page in the [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) docs.
 
+## Caching tool definitions
+
+Disable `tools/list` caching in your MCP client or gateway if you can. If you need to cache tool definitions, refresh them at least every 30 seconds while the connection is in use. This is a recommended maximum cache age, not a server-enforced setting. The Buildkite MCP server serves tool definitions from memory. Refreshing them frequently adds little load and does not require calls to the Buildkite REST API.
+
+The [remote MCP server](/docs/apis/mcp-server#types-of-mcp-servers-remote-mcp-server) updates automatically and cannot be pinned to a version. If a deployment makes a tool argument required, an AI agent using an older definition can omit that argument and keep failing. Retrying with the same definition does not resolve the mismatch. If you need a fixed tool version, [run a pinned local MCP server](/docs/apis/mcp-server#types-of-mcp-servers).
+
+Configure each layer that stores tool definitions, including any gateway catalog and downstream client cache:
+
+- Limit the age of definitions from the upstream server to 30 seconds across all layers. A client that caches a nearly expired gateway response for another 30 seconds can serve stale definitions for longer. If the client cannot account for the upstream age, disable caching at one layer.
+- Keep definitions separate for each upstream endpoint, toolset selection, read-only setting, and identity or access policy that changes the visible tools. Do not reuse an unrestricted catalog for a restricted connection.
+- Refresh definitions after reconnecting or changing routing or access settings. Where supported, handle `notifications/tools/list_changed` by fetching the updated list and making it available to connected clients. Do not rely on notifications alone to detect deployments.
+- If a tool disappears or a call fails because its arguments no longer match the schema, invalidate the cached definitions and fetch `tools/list` again before asking the agent to construct a new call. Do not automatically replay write calls.
+
+If tools still appear stale after refreshing the gateway, refresh or reconnect the downstream MCP client so the AI agent receives the current definitions. This cache policy applies to tool definitions, not tool results or authentication tokens, which need separate policies.
+
 ## Tool annotations and access control
 
 The Buildkite MCP server labels each tool with the standard [MCP tool annotations](https://modelcontextprotocol.io/specification/2025-06-18/schema#toolannotations). AI clients and MCP gateways can use these labels to decide which calls to allow or send for approval:

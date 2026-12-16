@@ -296,7 +296,7 @@ The [Go token exchange library](https://github.com/buildkite/tokenexchange) hand
 - [Mint a token and make authenticated REST requests](https://github.com/buildkite/tokenexchange/tree/main/examples/mint).
 - [Run a single-user MCP gateway](https://github.com/buildkite/tokenexchange/tree/main/examples/mcp_gateway) that keeps short-lived Buildkite tokens in the gateway rather than distributing them to clients.
 
-See [Using token exchange with an MCP gateway](/docs/apis/mcp-server/remote/configuring-ai-tools#api-token-pass-through-for-headless-agents-using-token-exchange-with-an-mcp-gateway) for the authentication flow and production considerations. The gateway example is a local demonstration, not a production authentication service.
+The gateway example is a local demonstration. For workplace authentication and identity mapping, see [Implementing a multi-user gateway](/docs/apis/mcp-server/remote/gateways#implementing-a-multi-user-gateway).
 
 ## Troubleshooting
 

@@ -1311,6 +1311,8 @@
           children:
             - name: "Configuring AI tools"
               path: "apis/mcp-server/remote/configuring-ai-tools"
+            - name: "Using an MCP gateway"
+              path: "apis/mcp-server/remote/gateways"
             - name: "Rate limits"
               path: "apis/mcp-server/remote/rate-limits"
         - name: "Local MCP server"

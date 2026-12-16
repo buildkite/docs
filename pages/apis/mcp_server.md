@@ -13,7 +13,7 @@ To start using Buildkite's MCP server, first determine which [type of Buildkite 
 Once you have established which Buildkite MCP server to use (remote or local) and if local, have [installed the MCP server](/docs/apis/mcp-server/local/installing#install-and-run-the-server-locally) and [configured its API access token](/docs/apis/mcp-server/local/installing#configure-an-api-access-token), you can then proceed to configure your AI tools to work with the [remote](/docs/apis/mcp-server/remote/configuring-ai-tools) (recommended) or [local](/docs/apis/mcp-server/local/configuring-ai-tools) MCP server.
 
 > 📘 Remote MCP server rate limits
-> Requests made through the OAuth-based remote Buildkite MCP server count against a separate rate limit from your Buildkite organization's REST API rate limit. See [Platform and organization-level limits](/docs/platform/limits#platform-and-organization-level-limits) for specific values.
+> Interactive OAuth uses a [separate MCP rate limit](/docs/platform/limits#platform-and-organization-level-limits). Requests through `/direct` with a personal API token or a token issued by your token exchange application count toward standard REST API limits.
 
 ## What you can do with the MCP server
 
@@ -114,7 +114,7 @@ The OAuth-based remote MCP server is suitable for personal usage with an AI tool
 
 - There is no need to install or upgrade any software. Since the remote MCP server undergoes frequent updates, you get access to new features and fixes automatically.
 
-- The remote MCP server has a separate rate limit usage quota to your [Buildkite organization's REST API](/docs/apis/rest-api/rate-limits). See [Remote MCP server rate limits](/docs/apis/mcp-server/remote/rate-limits).
+- Requests authenticated through interactive OAuth use a separate [MCP rate limit](/docs/apis/mcp-server/remote/rate-limits).
 
 #### What it's not suitable for
 

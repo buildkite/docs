@@ -534,6 +534,7 @@
   apis/mcp-server/tools: "List of available MCP tools organized by category. The list_builds and get_build tools return build metadata without jobs or expanded pipeline information; use list_jobs and get_job for job details. Covers pipelines, builds, jobs, agents, Test Engine, and more."
   apis/mcp-server/tools/toolsets: "Configuring MCP server toolsets to selectively enable categories of tools for AI agents."
   apis/mcp-server/remote/configuring-ai-tools: "Configuring Amp, Claude, Codex, Cursor, VS Code, Windsurf, and other AI tools with the remote MCP server."
+  apis/mcp-server/remote/gateways: "Connecting AI clients to the remote Buildkite MCP server through a gateway, including authentication, multi-user token exchange, tool-definition caching, and rate limits."
   apis/mcp-server/remote/rate-limits: "Rate limits for the remote Buildkite MCP server: 50 REST API requests per minute per user with interactive OAuth, and standard REST API limits for API token pass-through with personal or customer-issued token exchange credentials. Covers rate limit headers and handling exceeded limits."
   apis/mcp-server/local/installing: "Installing the local Buildkite MCP server using Docker, Homebrew, npm, or binary download."
   apis/mcp-server/local/configuring-ai-tools: "Configuring AI tools (Amp, Claude, Cursor, VS Code, and more) with the local MCP server."
