@@ -22,10 +22,10 @@ On Buildkite agent v4.23.0 or later, [`buildkite-agent api request-token`](/docs
 steps:
   - label: "Call Buildkite APIs"
     env:
-      BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
+      CLIENT_ID: "YOUR_CLIENT_ID"
     command: |
       BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token \
-        --client-id "$$BUILDKITE_CLIENT_ID")"
+        --client-id "$$CLIENT_ID")"
 ```
 {: codeblock-file="pipeline.yml"}
 
@@ -39,7 +39,7 @@ If you changed the **OIDC audience**, or your trust policy relies on a custom su
 buildkite-agent oidc request-token \
   --audience "$BUILDKITE_AUDIENCE" --claim queue_id \
   | buildkite-agent api request-token \
-    --client-id "$BUILDKITE_CLIENT_ID" --oidc-token -
+    --client-id "$CLIENT_ID" --oidc-token -
 ```
 
 `--oidc-token` also accepts an OIDC token from another provider, read from a file (`file://PATH`) or an inherited file descriptor (`fd://N`).
