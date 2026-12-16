@@ -2289,7 +2289,8 @@ type BuildSourceSchedule implements BuildSource {
   name: String!
 
   """
-  The associated schedule that created this build. Will be `null` if the associated schedule has been deleted.
+  The associated schedule that created this build. Will be `null` if the
+  associated schedule has been deleted or the viewer does not have access to it.
   """
   pipelineSchedule: PipelineSchedule
 }
@@ -3973,6 +3974,12 @@ type DeployableVersionYankPayload {
   """
   clientMutationId: String
   version: DeployableVersion!
+}
+
+type DisabledPipelineTrigger {
+  label: String!
+  pipelineSlug: String!
+  uuid: ID!
 }
 
 """
@@ -9528,6 +9535,11 @@ input OrganizationMemberDeleteInput {
   A unique identifier for the client performing the mutation.
   """
   clientMutationId: String
+
+  """
+  Whether to disable enabled pipeline triggers created by this member.
+  """
+  disableTriggers: Boolean!
   id: ID!
 }
 
@@ -9540,6 +9552,16 @@ type OrganizationMemberDeletePayload {
   """
   clientMutationId: String
   deletedOrganizationMemberID: ID!
+
+  """
+  Pipeline triggers disabled when removing this member.
+  """
+  disabledTriggers: [DisabledPipelineTrigger!]!
+
+  """
+  Notice about any pipeline triggers disabled when removing this member.
+  """
+  message: String
   organization: Organization
   user: User
 }

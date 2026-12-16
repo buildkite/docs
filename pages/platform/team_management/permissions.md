@@ -178,11 +178,11 @@ query FindOrganizationMember {
 }
 ```
 
-Copy the user ID you've received into the following mutation and run it to remove the user from your Buildkite organization:
+Replace `organization-member-id` with the member's `id` from the query above. This example sets `disableTriggers` to `false` so the member's pipeline triggers continue to run. Set it to `true` to disable all enabled pipeline triggers the member created.
 
 ```graphql
 mutation RemoveOrganizationMember {
-  organizationMemberDelete(input: { id: "user-ID-you-copied-goes-here" }) {
+  organizationMemberDelete(input: { id: "organization-member-id", disableTriggers: false }) {
     deletedOrganizationMemberID
   }
 }
@@ -220,11 +220,11 @@ A Buildkite organization administrator can also delete organization members usin
     }
     ```
 
-1. Use the `id` from the previous query in a mutation:
+1. Use the organization member's `id` from the previous query to remove them. Set `disableTriggers` to `true` to disable any active pipeline triggers they created:
 
     ```graphql
     mutation deleteOrgMember {
-      organizationMemberDelete(input: { id: "abc123" }) {
+      organizationMemberDelete(input: { id: "abc123", disableTriggers: true }) {
         organization {
           name
         }

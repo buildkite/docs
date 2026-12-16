@@ -364,16 +364,16 @@ query getOrgMemberID{
 }
 ```
 
-Then, use this `organization-member-id` value (retrieved from the query above) to delete the user from the organization.
+Use the organization member's ID from the query above to remove them from the organization. Set `disableTriggers` to `false` to leave the pipeline triggers they created unchanged, or `true` to disable any that are still enabled.
 
 ```graphql
 mutation deleteOrgMember {
-  organizationMemberDelete(input: { id: "organization-member-id" }){
-    organization{
+  organizationMemberDelete(input: { id: "organization-member-id", disableTriggers: false }) {
+    organization {
       name
     }
     deletedOrganizationMemberID
-    user{
+    user {
       name
     }
   }

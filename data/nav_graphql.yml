@@ -504,6 +504,8 @@
     path: apis/graphql/schemas/object/deployableversionpublishpayload
   - name: DeployableVersionYankPayload
     path: apis/graphql/schemas/object/deployableversionyankpayload
+  - name: DisabledPipelineTrigger
+    path: apis/graphql/schemas/object/disabledpipelinetrigger
   - name: Email
     path: apis/graphql/schemas/object/email
   - name: EmailConnection
