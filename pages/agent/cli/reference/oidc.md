@@ -235,6 +235,12 @@ The following optional claims can be added, whose values are automatically gener
   </thead>
   <tbody>
   <tr>
+    <td><code>pipeline_visibility</code></td>
+    <td>
+      <p>The visibility of the Buildkite pipeline (<code>public</code> or <code>private</code>), which can differ from the visibility of its source repository.</p>
+    </td>
+  </tr>
+  <tr>
     <td><code>cluster_id</code></td>
     <td>
       <p>The cluster UUID if using clusters.</p>
@@ -271,6 +277,10 @@ The following optional claims can be added, whose values are automatically gener
   </tr>
   </tbody>
 </table>
+
+To restrict access to private pipelines, request `--claim pipeline_visibility`. In addition to checking the expected `organization_id` and `pipeline_id`, configure the service to require `pipeline_visibility` to be `private`. Deny access if any required claim is missing.
+
+Pipeline visibility doesn't tell you whether the code running in a job is trusted. After you change a pipeline's visibility, new tokens can still contain the previous value until the change propagates. Changing visibility doesn't revoke existing tokens or change their claims.
 
 To use the `agent.buildkite.com:cluster_id` or `agent.buildkite.com:cluster_name` condition keys in an [AWS IAM role trust policy](/docs/pipelines/security/oidc/aws#restricting-access-with-buildkite-oidc-claims), request these claims with `--claim`. Requesting them only with [`--aws-session-tag`](#aws-session-tags) adds them as session tags, not as claims, so these conditions won't match.
 
