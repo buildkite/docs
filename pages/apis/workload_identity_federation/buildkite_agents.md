@@ -4,15 +4,16 @@ A job running on a Buildkite agent in Buildkite Pipelines can use [workload iden
 
 ## Create the workload identity
 
-Follow [Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**. Selecting **Buildkite Agents** fills in the issuer, audience, a subject template, and your `organization_id` claim.
+[Create a workload identity](/docs/apis/workload-identity-federation#create-a-workload-identity) and select **Buildkite Agents** as the **Provider**, which fills in the trust policy for your Buildkite organization. Replace `<pipeline-slug>` in the **OIDC subject**, then [narrow which jobs can exchange tokens](#narrow-which-jobs-can-exchange-tokens).
 
-Before saving, narrow the trust policy as much as possible:
+To create it with the [Workload identities API](/docs/apis/rest-api/organizations/workload-identities#create-a-workload-identity) instead, use these trust policy values:
 
-- **OIDC subject:** Replace `<pipeline-slug>` in the default pattern and keep the branch and step segments as specific as your workflow allows.
-- **Claims:** Be as specific on the owner claims as possible. By default, Buildkite adds `organization_id`, and where possible you should lock it down further to a specific `pipeline_id` or `cluster_id`.
-- **Claim conditions:** For dynamic checks, such as matching branch prefixes, multiple pipelines, build sources, or specific step keys, use [claim conditions](/docs/apis/workload-identity-federation#write-claim-conditions).
-
-Select the resources the job needs in **Resource access**, choose its scopes in **Scopes**, and save the workload identity. Copy the **Client ID** and **OIDC audience** from the **Details** tab.
+Property | Value
+-------- | -----
+`oidc_issuer` | `https://agent.buildkite.com`
+`oidc_audience` | `https://api.buildkite.com/v2/organizations/YOUR_ORGANIZATION_UUID`
+`oidc_subject` | `organization:YOUR_ORGANIZATION_SLUG:pipeline:YOUR_PIPELINE_SLUG:ref:refs/heads/main:commit:*:step:*`
+`oidc_claims` | `{"organization_id": "YOUR_ORGANIZATION_UUID"}`
 
 ## Exchange the token in a job
 
@@ -20,16 +21,14 @@ On Buildkite agent v4.23.0 or later, [`buildkite-agent api request-token`](/docs
 
 ```yaml
 steps:
-  - label: "Call Buildkite APIs"
-    env:
-      CLIENT_ID: "YOUR_CLIENT_ID"
+  - label: "Fetch Buildkite API token"
     command: |
       BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token \
-        --client-id "$$CLIENT_ID")"
+        --client-id "YOUR_CLIENT_ID")"
 ```
 {: codeblock-file="pipeline.yml"}
 
-Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID**.
+Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID** from its **Details** tab, or the `client_id` that the API returns.
 
 The command requests the OIDC token with the default **OIDC audience** that the **Buildkite Agents** provider fills in, and redacts both tokens from the job log. Each run mints a new OIDC token. Run the command again whenever you need a fresh workload token. Add `--scope` to request fewer scopes than the workload identity grants, or `--lifetime` to request a shorter lifetime than its **Maximum token lifetime (seconds)**.
 
@@ -37,9 +36,9 @@ If you changed the **OIDC audience**, or your trust policy relies on a custom su
 
 ```bash
 buildkite-agent oidc request-token \
-  --audience "$BUILDKITE_AUDIENCE" --claim queue_id \
+  --audience "YOUR_OIDC_AUDIENCE" --claim queue_id \
   | buildkite-agent api request-token \
-    --client-id "$CLIENT_ID" --oidc-token -
+    --client-id "YOUR_CLIENT_ID" --oidc-token -
 ```
 
 `--oidc-token` also accepts an OIDC token from another provider, read from a file (`file://PATH`) or an inherited file descriptor (`fd://N`).
