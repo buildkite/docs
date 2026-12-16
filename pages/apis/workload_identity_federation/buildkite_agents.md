@@ -28,7 +28,8 @@ steps:
     env:
       BUILDKITE_CLIENT_ID: "YOUR_CLIENT_ID"
     command: |
-      BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token --client-id "$$BUILDKITE_CLIENT_ID")"
+      BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token \
+        --client-id "$$BUILDKITE_CLIENT_ID")"
 
       curl -sSf -H "Authorization: Bearer $$BUILDKITE_API_TOKEN" \
         https://api.buildkite.com/v2/access-token
@@ -42,8 +43,10 @@ The command requests the OIDC token with the default **OIDC audience** that the 
 If you changed the **OIDC audience**, or your trust policy relies on a custom subject or optional claims, request the OIDC token yourself and pass it on standard input with `--oidc-token -`:
 
 ```bash
-buildkite-agent oidc request-token --audience "$BUILDKITE_AUDIENCE" --claim queue_id \
-  | buildkite-agent api request-token --client-id "$BUILDKITE_CLIENT_ID" --oidc-token -
+buildkite-agent oidc request-token \
+  --audience "$BUILDKITE_AUDIENCE" --claim queue_id \
+  | buildkite-agent api request-token \
+    --client-id "$BUILDKITE_CLIENT_ID" --oidc-token -
 ```
 
 `--oidc-token` also accepts an OIDC token from another provider, read from a file (`file://PATH`) or an inherited file descriptor (`fd://N`).
@@ -85,14 +88,15 @@ Account for two token behaviors in job scripts:
 
 To give every command in a job a workload token, request it in an agent `environment` hook or a repository `pre-command` hook. See [Job lifecycle hooks](/docs/agent/hooks#job-lifecycle-hooks) for where each hook runs.
 
-Assign the token on one line and export it on the next. In `export BUILDKITE_API_TOKEN="$(...)"`, a failed command doesn't stop the hook because the line returns the exit status of `export`, so the job runs on with an empty token:
+Assign the token first, then export it in a separate command. In `export BUILDKITE_API_TOKEN="$(...)"`, a failed command doesn't stop the hook because the line returns the exit status of `export`, so the job runs on with an empty token:
 
 ```bash
 #!/bin/bash
 set -euo pipefail
 
 if [[ "$BUILDKITE_PIPELINE_SLUG" == "deploy-tools" ]]; then
-  BUILDKITE_API_TOKEN="$(buildkite-agent api request-token --client-id "YOUR_CLIENT_ID")"
+  BUILDKITE_API_TOKEN="$(buildkite-agent api request-token \
+    --client-id "YOUR_CLIENT_ID")"
   export BUILDKITE_API_TOKEN
 fi
 ```
