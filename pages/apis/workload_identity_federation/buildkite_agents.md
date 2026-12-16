@@ -31,7 +31,7 @@ On older agents, request an OIDC token with [`buildkite-agent oidc request-token
 
 ## Change the default values
 
-If you change the **OIDC audience** or **OIDC subject**, or check optional claims, the OIDC token that `api request-token` requests by default no longer matches the workload identity. Request the OIDC token yourself with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), using `--audience`, [`--subject-claim`](/docs/agent/cli/reference/oidc#custom-subject-claims), or [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims) to match your values, and pass it on standard input with `--oidc-token -`:
+Request an OIDC token separately if your workload identity requires a different audience, a subject other than the default composite subject, or optional claims. Changing the **OIDC subject** pattern alone, such as replacing a branch wildcard with `main`, doesn't need this, because the default token's `sub` claim still matches. Request the OIDC token with [`buildkite-agent oidc request-token`](/docs/agent/cli/reference/oidc), using `--audience`, [`--subject-claim`](/docs/agent/cli/reference/oidc#custom-subject-claims), or [`--claim`](/docs/agent/cli/reference/oidc#claims-optional-claims) to match your values, and pass it on standard input with `--oidc-token -`:
 
 ```bash
 buildkite-agent oidc request-token \
@@ -39,6 +39,8 @@ buildkite-agent oidc request-token \
   | buildkite-agent api request-token \
     --client-id "YOUR_CLIENT_ID" --oidc-token -
 ```
+
+The OIDC token in this example expires after five minutes by default, and the workload token can't outlive it. If you need a longer lifetime, pass `--lifetime` (up to `3600` seconds) to `buildkite-agent oidc request-token`.
 
 `--oidc-token` also accepts an OIDC token from another provider, read from a file (`file://PATH`) or an inherited file descriptor (`fd://N`).
 
