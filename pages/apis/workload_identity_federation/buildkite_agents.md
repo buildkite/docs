@@ -30,13 +30,10 @@ steps:
     command: |
       BUILDKITE_API_TOKEN="$$(buildkite-agent api request-token \
         --client-id "$$BUILDKITE_CLIENT_ID")"
-
-      curl -sSf -H "Authorization: Bearer $$BUILDKITE_API_TOKEN" \
-        https://api.buildkite.com/v2/access-token
 ```
 {: codeblock-file="pipeline.yml"}
 
-Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
+Replace `YOUR_CLIENT_ID` with the workload identity's **Client ID**.
 
 The command requests the OIDC token with the default **OIDC audience** that the **Buildkite Agents** provider fills in, and redacts both tokens from the job log. Each run mints a new OIDC token, so run the command again whenever you need a fresh workload token. Add `--scope` to request fewer scopes than the workload identity grants, or `--lifetime` to request a shorter lifetime than its **Maximum token lifetime (seconds)**.
 
@@ -77,7 +74,7 @@ steps:
 ```
 {: codeblock-file="pipeline.yml"}
 
-Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**.
+Replace `YOUR_CLIENT_ID` and `YOUR_OIDC_AUDIENCE` with the workload identity's **Client ID** and **OIDC audience**. The final command calls the [current token endpoint](/docs/apis/rest-api/access-token#get-the-current-token), which works with any valid `bkwi_` token regardless of scopes.
 
 Account for two token behaviors in job scripts:
 
