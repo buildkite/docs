@@ -135,7 +135,7 @@
   pipelines/insights/queue-metrics: "Queue details for current agent capacity, job demand, dispatch wait times, active job samples, and queue-level activity."
   pipelines/integrations: "Landing page for Buildkite Pipelines integrations with third-party tools and services."
   pipelines/integrations/plugins: "How plugins extend build steps using job lifecycle hooks, including open source, private, and vendored plugin types."
-  pipelines/integrations/plugins/directory: "Searchable directory of all Buildkite-maintained and third-party plugins."
+  pipelines/integrations/plugins/directory: "Search official plugins maintained by Buildkite and find the full catalog of official and community plugins."
   pipelines/integrations/plugins/using: "Adding plugins to command steps, configuring plugin parameters, pinning versions, and plugin source types."
   pipelines/integrations/plugins/writing: "Tutorial and reference for creating custom Buildkite plugins with hooks, plugin.yml schema, and testing tools."
   pipelines/integrations/notifications/pagerduty: "Sending PagerDuty change events when builds finish, with integration setup and pipeline YAML configuration."

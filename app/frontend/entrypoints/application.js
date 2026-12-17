@@ -7,6 +7,7 @@ import { themeToggle } from "../components/themeToggle";
 import { initPageCopyDropdown } from "../components/pageCopyDropdown";
 import { initPlainChat } from "../components/plainChat";
 import { initSecurityChecklist } from "../components/securityChecklist";
+import { initPluginFilters } from "../components/pluginFilters";
 import { initAnimations } from "../components/animations";
 import { initPageRating } from "../components/pageRating";
 import docsearch from "@docsearch/js";
@@ -113,6 +114,8 @@ function render() {
 
   bindToggles();
   preserveScroll();
+  const pluginCleanup = initPluginFilters();
+  if (pluginCleanup) cleanupFunctions.push(pluginCleanup);
   const checklistCleanup = initSecurityChecklist();
   if (checklistCleanup) cleanupFunctions.push(checklistCleanup);
   const animationsCleanup = initAnimations();
