@@ -449,3 +449,5 @@ ENV OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer <token>"
 # For Grafana Cloud, use Basic Authentication instead:
 ENV OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <base64(instance_id:token)>"
 ```
+
+After pushing the updated image to your cluster's internal container registry, you can run [`buildkite-agent image optimize`](/docs/agent/cli/reference/image) on a Linux hosted agent to reduce job startup time.

@@ -121,7 +121,7 @@ func main() {
 			state = statePlain
 
 		case statePlain:
-			// just escape the line
+			line = strings.ReplaceAll(line, "step's timeout_in_minutes", "step's `timeout_in_minutes`")
 			fmt.Println(html.EscapeString(strings.TrimSpace(line)))
 
 		default:

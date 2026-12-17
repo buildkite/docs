@@ -64,7 +64,7 @@ The image is based on Ubuntu 22.04 and includes the following tools:
 - node
 - aws-cli
 
-You can customize the image that your hosted agents use by creating a [custom agent image](/docs/agent/buildkite-hosted/linux/custom-base-images). This approach is recommended for production workloads, as a custom agent image would give you full control over installed packages, security updates, and dependencies.
+For production workloads, [create a custom agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images#create-an-agent-image) to control installed packages, security updates, and dependencies. After pushing it to your cluster's internal container registry, you can run [`buildkite-agent image optimize`](/docs/agent/cli/reference/image) to reduce job startup time.
 
 ## Running commands as a non-root user
 

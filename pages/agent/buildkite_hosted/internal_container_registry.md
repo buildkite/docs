@@ -16,7 +16,7 @@ You can use built-in tools in your Buildkite hosted agents, such as [Docker Engi
 
 Build and push images from your pipeline with Docker, using `BUILDKITE_HOSTED_REGISTRY_URL` as the registry URL. Jobs on Buildkite hosted agents can access their cluster's internal container registry without logging in.
 
-For a complete Dockerfile and pipeline example that builds, pushes, and runs jobs with a custom image, see [Create an agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images#create-an-agent-image).
+For Linux hosted agents, you can run [`buildkite-agent image optimize`](/docs/agent/cli/reference/image) after pushing a custom agent image to this registry. See [Create an agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images#create-an-agent-image) for a Dockerfile and a pipeline that waits for optimization before running jobs with the image.
 
 ## Using your internal container registry as a Docker layer cache
 

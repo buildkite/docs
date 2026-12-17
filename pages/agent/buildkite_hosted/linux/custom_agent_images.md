@@ -6,7 +6,7 @@ In Buildkite Pipelines, you can build and push custom images to your cluster's [
 
 ## Create an agent image
 
-Define a Dockerfile with the tools your jobs need, then add a pipeline step to build and push the image. A later step can use that image by setting its `image` attribute.
+Define a Dockerfile with the tools your jobs need, then build and push the image. To reduce job startup time, you can run [`buildkite-agent image optimize`](/docs/agent/cli/reference/image) after the push. A later step can use the same image reference.
 
 1. Create a `.buildkite/Dockerfile.build` file in your repository. The following example installs the [required tools](#requirements-within-the-image) and `make`:
 
@@ -21,7 +21,7 @@ Define a Dockerfile with the tools your jobs need, then add a pipeline step to b
         && rm -rf /var/lib/apt/lists/*
     ```
 
-1. Add the following steps to your pipeline. Replace `linux-small` with your Linux AMD64 hosted queue's key. Buildkite hosted agents set `BUILDKITE_HOSTED_REGISTRY_URL` to the URL of the current cluster's internal container registry.
+1. Add the following steps to `.buildkite/pipeline.yml`. Replace `linux-small` with your Linux AMD64 hosted queue's key. Run [`buildkite-agent pipeline upload`](/docs/agent/cli/reference/pipeline) on a hosted agent in the same cluster. The agent expands `BUILDKITE_HOSTED_REGISTRY_URL` to the cluster's internal registry URL during upload. The web steps editor can't expand this variable.
 
     ```yaml
     agents:
@@ -29,25 +29,25 @@ Define a Dockerfile with the tools your jobs need, then add a pipeline step to b
 
     steps:
       - key: create_custom_base_image
-        label: "Build custom agent image"
+        label: "Build and optimize custom agent image"
         command: |
           docker buildx build \
             --file .buildkite/Dockerfile.build \
             --platform linux/amd64 \
-            --tag "${BUILDKITE_HOSTED_REGISTRY_URL}/base:latest" \
+            --tag "${BUILDKITE_HOSTED_REGISTRY_URL}/base:${BUILDKITE_BUILD_ID}" \
             --progress plain \
             --push .
+          buildkite-agent image optimize "${BUILDKITE_HOSTED_REGISTRY_URL}/base:${BUILDKITE_BUILD_ID}"
 
       - key: use_custom_base_image
         label: "Use custom agent image"
-        image: "${BUILDKITE_HOSTED_REGISTRY_URL}/base:latest"
+        image: "${BUILDKITE_HOSTED_REGISTRY_URL}/base:${BUILDKITE_BUILD_ID}"
         parallelism: 3
         depends_on: create_custom_base_image
-        command: |
-          echo "Using ${BUILDKITE_HOSTED_REGISTRY_URL}/base:latest"
+        command: "make --version"
     ```
 
-    The first step builds and pushes the image using the queue's default agent image. The second step waits for the image to be pushed, then uses it to run three [parallel jobs](/docs/pipelines/best-practices/parallel-builds#parallel-jobs).
+    The first step tags the image with the build ID. This gives concurrent builds different tags. Optimization can take several minutes. Allow time for it in the step's `timeout_in_minutes`. The `depends_on` attribute makes the three [parallel jobs](/docs/pipelines/best-practices/parallel-builds#parallel-jobs) wait until optimization succeeds.
 
 Build the image for the architecture of the queue that will run it. For a Linux ARM64 hosted queue, change `--platform linux/amd64` to `--platform linux/arm64` and set `queue` to that queue's key. Keep the build and consuming steps in the same [cluster](/docs/pipelines/security/clusters). Each internal container registry belongs to a single cluster.
 
@@ -62,7 +62,7 @@ ENV BUILDKITE_ADDITIONAL_HOOKS_PATHS=/custom/hooks
 COPY ./hooks/*.sh /custom/hooks/
 ```
 
-This example copies `.sh` files from your repository's `hooks` directory into `/custom/hooks` in the image. Build and push the updated image, then use it in your pipeline.
+This example copies `.sh` files from your repository's `hooks` directory into `/custom/hooks` in the image. [Rebuild and push the image](#create-an-agent-image), then run `buildkite-agent image optimize` on the updated image before using it in your pipeline.
 
 > 📘 Hook directory
 > Buildkite hosted agents use `/buildkite/agent/hooks` as the global hooks location. This path is fixed and read-only when a job starts. Do not set `BUILDKITE_ADDITIONAL_HOOKS_PATHS` to this path, because files copied there are overwritten when the job starts.

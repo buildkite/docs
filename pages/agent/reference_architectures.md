@@ -79,7 +79,7 @@ The Growth pattern suits multiple teams that need more capacity or clearer workl
 - Do not rely on queues alone to protect production credentials. A queue routes jobs, but any pipeline in the same [Buildkite cluster](/docs/pipelines/security/clusters) can target it. Jobs in the same cluster can also, by default, use their [job tokens](/docs/agent/self-hosted/tokens#additional-agent-tokens-job-tokens) to read and write each other's metadata, annotations, and artifacts. Run deploy agents in a separate cluster that contains only trusted deployment pipelines, or use [OIDC](/docs/pipelines/security/oidc) with a trust policy that only accepts tokens from your deployment pipelines.
 - For self-hosted agents, scale on queue depth using the [buildkite-agent-metrics](/docs/agent/self-hosted/monitoring-and-observability#buildkite-agent-metrics-cli) tool to drive your scaler. Target a p95 queue wait time under 60 seconds.
 - Cache dependencies with [Buildkite Cache](/docs/pipelines/configure/cache), which requires Buildkite agent v4.0.3 or later and stores entries in an Amazon S3 or S3-compatible bucket that you provide for self-hosted agents. Use [build artifacts](/docs/pipelines/configure/artifacts) for build outputs that later jobs need. See [Choosing a caching approach](/docs/pipelines/best-practices/caching#choosing-a-caching-approach) to compare the options.
-- Standardize on a base agent image with shared tooling, so agents do not install dependencies on every boot. On Linux hosted agents, build this as a [custom agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images).
+- Standardize on a base agent image with shared tooling so agents do not install dependencies on every boot. For Linux hosted agents, [build a custom agent image](/docs/agent/buildkite-hosted/linux/custom-agent-images#create-an-agent-image) and push it to your cluster's internal container registry. You can then run [`buildkite-agent image optimize`](/docs/agent/cli/reference/image) to reduce job startup time.
 - Use [agent hooks](/docs/agent/hooks) to inject secrets, configure the environment, and enforce policy.
 
 The following example queue layout separates workloads by compute profile and credential access:
@@ -118,7 +118,7 @@ The Scale pattern suits organizations with diverse workloads, stronger complianc
 - Introduce [pipeline templates](/docs/pipelines/governance/templates) or step libraries to prevent a proliferation of per-team agent configurations.
 - Export structured build metrics. At this scale, identifying systemic slowdowns requires data you cannot eyeball. See [Monitoring and observability best practices](/docs/pipelines/best-practices/monitoring-and-observability).
 
-A layered image hierarchy can reduce the maintenance work for these toolchain images. Define a base image with shared security and monitoring tooling, then build job-class images from it.
+A layered image hierarchy can reduce the maintenance work for these toolchain images. Define a base image with shared security and monitoring tooling, then build job-class images from it. For Linux hosted agents, run `buildkite-agent image optimize` on each final image after pushing it to your cluster's internal container registry.
 
 | Image layer | Contents | Rebuild cadence |
 | ----------- | -------- | --------------- |

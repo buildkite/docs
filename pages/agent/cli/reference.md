@@ -26,6 +26,7 @@ Commands that can be run within a Buildkite job:
   <a href="/docs/agent/cli/reference/api">api</a>         Interact with the Buildkite API
   <a href="/docs/agent/cli/reference/artifact">artifact</a>    Upload/download artifacts from Buildkite jobs
   <a href="/docs/agent/cli/reference/build">build</a>       Interact with a Buildkite build
+  <a href="/docs/agent/cli/reference/image">image</a>       Optimize custom agent images for Linux Buildkite hosted agents
   <a href="/docs/agent/cli/reference/job">job</a>         Interact with a Buildkite job
   <a href="/docs/agent/cli/reference/cache">cache</a>       Manage build caches
   <a href="/docs/agent/cli/reference/env">env</a>         Interact with the environment of the currently running build

@@ -467,6 +467,8 @@
               path: "agent/cli/reference/cache"
             - name: "env"
               path: "agent/cli/reference/env"
+            - name: "image"
+              path: "agent/cli/reference/image"
             - name: "job"
               path: "agent/cli/reference/job"
             - name: "lock"
