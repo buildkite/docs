@@ -11033,7 +11033,7 @@ type PipelineSchedule implements Node {
   enabled: Boolean
 
   """
-  Environment variables passed to any triggered builds
+  Environment variables passed to triggered builds. Only available with pipeline edit permission and write access.
   """
   env: [String!]
 
