@@ -2,6 +2,9 @@
 
 An _input_ step is used to collect information from a user.
 
+> 🚧 Don't store sensitive data in input steps
+> You shouldn't use input steps to store sensitive data. Input step data is not encrypted, and it is stored on the Buildkite platform for the lifetime of your build record. Buildkite does not currently offer a way for users to directly input sensitive data to a build. Users also cannot retroactively erase input data. For sensitive data, consider [Buildkite secrets](/docs/pipelines/security/secrets/buildkite-secrets) or an external secret store which can be read from within your pipeline.
+
 An input step is functionally identical to a [block step](/docs/pipelines/configure/step-types/block-step), however an input step doesn't create any [dependencies](/docs/pipelines/configure/depends-on) to the steps before and after it.
 
 Input steps block your build from completing, but do not automatically block other steps from running unless they specifically depend upon it.
@@ -43,9 +46,6 @@ NAME=$(buildkite-agent meta-data get name)
 For an example pipeline, see the [Input step example pipeline](https://github.com/buildkite/input-step-example) on GitHub:
 
 <a class="Docs__example-repo" href="https://github.com/buildkite/input-step-example"><span class="detail">:pipeline: Input Step Example Pipeline</span> <span class="repo">github.com/buildkite/input-step-example</span></a>
-
-> 🚧 Don't store sensitive data in input steps
-> You shouldn't use input steps to store sensitive information like secrets because the data will be stored in build metadata.
 
 ## Input step attributes
 
