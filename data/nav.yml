@@ -455,6 +455,8 @@
               path: "agent/cli/reference/annotate"
             - name: "annotation"
               path: "agent/cli/reference/annotation"
+            - name: "api"
+              path: "agent/cli/reference/api"
             - name: "artifact"
               path: "agent/cli/reference/artifact"
             - name: "bootstrap"

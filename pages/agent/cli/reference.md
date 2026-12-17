@@ -23,6 +23,7 @@ Available commands are:
 Commands that can be run within a Buildkite job:
   <a href="/docs/agent/cli/reference/annotate">annotate</a>    Annotate the build page in the Buildkite UI with information from within a Buildkite job
   <a href="/docs/agent/cli/reference/annotation">annotation</a>  Make changes to annotations on the currently running build
+  <a href="/docs/agent/cli/reference/api">api</a>         Interact with the Buildkite API
   <a href="/docs/agent/cli/reference/artifact">artifact</a>    Upload/download artifacts from Buildkite jobs
   <a href="/docs/agent/cli/reference/build">build</a>       Interact with a Buildkite build
   <a href="/docs/agent/cli/reference/job">job</a>         Interact with a Buildkite job
