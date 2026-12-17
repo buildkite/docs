@@ -40,7 +40,7 @@ The pipeline schedules API endpoint allows you to manage [scheduled builds](/doc
   </tr>
   <tr>
     <th><code>env</code></th>
-    <td>JSON object of environment variables to set on the builds created by the pipeline schedule.</td>
+    <td>JSON object of environment variables to set on the builds created by the pipeline schedule. Returns an empty object unless the API access token has the <code>write_pipelines</code> scope and its owner has edit access to the schedule.</td>
   </tr>
   <tr>
     <th><code>enabled</code></th>
@@ -122,6 +122,9 @@ _Example response:_
 ]
 ```
 
+> 📘 Environment variables
+> The response only includes a schedule's environment variables in `env` if the API access token has the `write_pipelines` scope and its owner has edit access to the schedule. Otherwise, the field returns an empty object.
+
 Required scope: `read_pipelines`
 
 Success response: `200 OK`
@@ -172,6 +175,9 @@ _Example response:_
   }
 }
 ```
+
+> 📘 Environment variables
+> The response only includes a schedule's environment variables in `env` if the API access token has the `write_pipelines` scope and its owner has edit access to the schedule. Otherwise, the field returns an empty object.
 
 Required scope: `read_pipelines`
 

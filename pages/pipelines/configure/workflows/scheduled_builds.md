@@ -21,6 +21,16 @@ Neither action changes the saved schedule or its next scheduled run. You can als
 
 Use **Run now** to test [conditionals](/docs/pipelines/configure/conditionals#example-expressions) or [secret access policies](/docs/pipelines/security/secrets/buildkite-secrets/access-policies#policy-schema-first-party-claims) that check for source `schedule`. You can check a build's source using [`BUILDKITE_SOURCE`](/docs/pipelines/configure/environment-variables#BUILDKITE_SOURCE).
 
+## Environment variable visibility
+
+A schedule's environment variables are only visible to users with edit access to the pipeline. Users with **Read Only** or **Build & Read** [pipeline permissions](/docs/pipelines/security/permissions#manage-teams-and-permissions-pipeline-level-permissions) can see a schedule's other details, such as its branch and cron interval, but not its **Environment Variables** row.
+
+To read a schedule's environment variables in the `env` field, you need edit access to the schedule. The token requirements depend on the API and token type:
+
+- For the pipeline schedules REST API, the token must have the `write_pipelines` scope.
+- For the GraphQL API, personal API access tokens require full GraphQL access but don't need the `write_pipelines` scope. If the token has read-only GraphQL access or its owner can't edit the schedule, `env` returns `null`.
+- For the GraphQL API, workload identities need the `write_pipelines` scope to query `env`. Without this scope, the query returns a scope error. Omit `env` from the query to read other schedule details.
+
 ## Cron job permission consideration
 
 When setting up a cron job in your parent pipeline, it's important to ensure that the same team has been assigned to the corresponding child pipeline. Failure to match the team between the parent and child pipelines may result in an error with the following message:
