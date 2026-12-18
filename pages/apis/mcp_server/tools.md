@@ -434,7 +434,7 @@ These MCP tools are used to retrieve details about existing [builds](/docs/apis/
     <% [
       {
         "tool": "list_builds",
-        "description": "Lists builds for [a pipeline](/docs/apis/rest-api/builds#list-builds-for-a-pipeline) or, if you omit `pipeline_slug`, [an organization](/docs/apis/rest-api/builds#list-builds-for-an-organization), newest first. Filter by state, branch, commit, creator, creation date, or earliest finish time. Summaries include the pipeline slug, creator, and finish time when available. Use `list_jobs` for job details.",
+        "description": "Lists builds for [a pipeline](/docs/apis/rest-api/builds#list-builds-for-a-pipeline) or, if you omit `pipeline_slug`, [an organization](/docs/apis/rest-api/builds#list-builds-for-an-organization), newest first. Filter by state (separate multiple states with commas, for example `running,scheduled`), branch, commit, creator, creation date, or earliest finish time. Summaries include the pipeline slug, creator, and finish time when available. Use `list_jobs` for job details.",
         "scope": "read_builds"
       },
       {
