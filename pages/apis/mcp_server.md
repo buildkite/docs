@@ -1,23 +1,43 @@
-# Buildkite MCP server overview
+---
+description: "Connect your AI tool to the remote Buildkite MCP server at https://mcp.buildkite.com/mcp using OAuth. Check build status, read logs, and investigate failures."
+---
 
-The [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) is an open protocol standard on how to connect artificial intelligence (AI) tools, agents and models to a variety of other systems and data sources.
+# Buildkite MCP server
 
-Buildkite provides its own [open-source MCP server](https://github.com/buildkite/buildkite-mcp-server) to expose Buildkite product data (for example, data from pipelines, builds, and jobs for Pipelines, including test data for Test Engine) for AI tools, editors, agents, and other products to interact with.
+The Buildkite [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server lets your AI tool check build status, read job logs, and investigate test failures. To connect, add this remote MCP server URL to your AI tool:
 
-Buildkite's MCP server is built on and interacts with the [Buildkite REST API](/docs/apis/rest-api). Learn more about what the MCP server is capable of in the [MCP tools overview](/docs/apis/mcp-server/tools).
+```url
+https://mcp.buildkite.com/mcp
+```
 
-When Buildkite Pipelines jobs use [promise job failure](/docs/pipelines/configure/promise-job-failure), the MCP server can help AI agents react before the job finishes. A job can still be `running` while it has declared a promised failure and caused the build to enter `failing`. Agents should treat this as a promised failure signal, start investigating, and then check the final job result later for any additional logs, artifacts, or test results.
+Buildkite hosts the server. You don't need to install it or create an API access token. If your AI tool only needs to inspect builds, use the [read-only URL](#read-only-remote-mcp-server) instead.
 
-To start using Buildkite's MCP server, first determine which [type of Buildkite MCP server](#types-of-mcp-servers) to work with. This next section provides an overview of the differences between these MCP server types and how they need to be configured.
+## Connect your AI tool
 
-Once you have established which Buildkite MCP server to use (remote or local) and if local, have [installed the MCP server](/docs/apis/mcp-server/local/installing#install-and-run-the-server-locally) and [configured its API access token](/docs/apis/mcp-server/local/installing#configure-an-api-access-token), you can then proceed to configure your AI tools to work with the [remote](/docs/apis/mcp-server/remote/configuring-ai-tools) (recommended) or [local](/docs/apis/mcp-server/local/configuring-ai-tools) MCP server.
+For Claude Code, run this command in your project directory:
+
+<%= render_markdown partial: 'apis/mcp_server/remote/claude_code_setup' %>
+
+For Codex, run:
+
+```bash
+codex mcp add buildkite --url https://mcp.buildkite.com/mcp
+```
+
+If Codex doesn't start OAuth automatically, run `codex mcp login buildkite`.
+
+For other tools, follow the setup instructions for [Amp](/docs/apis/mcp-server/remote/configuring-ai-tools#amp), [Claude Desktop](/docs/apis/mcp-server/remote/configuring-ai-tools#claude-desktop), [Cursor](/docs/apis/mcp-server/remote/configuring-ai-tools#cursor), [Visual Studio Code](/docs/apis/mcp-server/remote/configuring-ai-tools#visual-studio-code), or [another MCP client](/docs/apis/mcp-server/remote/configuring-ai-tools).
+
+When your browser opens for [OAuth authorization](#how-remote-oauth-works), log in to Buildkite, select your organization, review the permissions, and select **Authorize**. To check the connection, ask your AI tool to list the pipelines in your organization.
+
+If your agent can't open a browser, use [API token pass-through](#api-token-pass-through-remote-mcp-server). To run the server yourself, [install the local MCP server](/docs/apis/mcp-server/local/installing).
 
 > 📘 Remote MCP server rate limits
 > Interactive OAuth uses a [separate MCP rate limit](/docs/platform/limits#platform-and-organization-level-limits). Requests through `/direct` with a personal API token or a token issued by your token exchange application count toward standard REST API limits.
 
 ## What you can do with the MCP server
 
-The Buildkite MCP server lets an AI tool investigate and manage your CI work from the same conversation where you develop code. After connecting your AI tool, explicitly ask it to use Buildkite. Connecting the server alone does not make the AI tool monitor builds.
+The [open-source Buildkite MCP server](https://github.com/buildkite/buildkite-mcp-server) uses the [Buildkite REST API](/docs/apis/rest-api) to provide [MCP tools](/docs/apis/mcp-server/tools). Ask your AI tool to use Buildkite explicitly. Connecting the server alone does not make the AI tool monitor builds.
 
 The following prompts are starting points. Replace the example organization, pipeline, branch, and build number with your own values, or provide a build URL. These investigation workflows can use [read-only access](#read-only-remote-mcp-server). If you restrict [toolsets](/docs/apis/mcp-server/tools/toolsets), include the ones each workflow needs. If you connect with an [API access token](#use-an-api-access-token-for-durable-authentication) instead of OAuth, grant the corresponding read scopes.
 
@@ -47,6 +67,8 @@ Ask for evidence before deciding whether to change code or retry a job:
 Use the Buildkite MCP server to investigate failed build 123 in example-org/example-pipeline. Tell me the likely cause with links to the evidence, and say if any logs or test results are missing. Use only read-only calls.
 ```
 
+When a Buildkite Pipelines job [promises to fail](/docs/pipelines/configure/promise-job-failure), the build can enter the `failing` state while the job is still `running`. Ask your AI tool to start investigating, then check the final job result for additional logs, artifacts, or test results.
+
 The `get_build_failure_summary` tool gathers problem jobs, log tails, error and warning annotations, and available failed tests in one call. Its results can be partial, so check for missing or truncated evidence before drawing conclusions. The tool uses the `investigations` toolset and requires `read_builds`, `read_build_logs`, and `read_suites`. Include `builds`, `logs`, `annotations`, or `tests` as needed for deeper follow-up calls.
 
 ### Query pipeline state
@@ -74,15 +96,6 @@ Remote [API token pass-through](#api-token-pass-through-remote-mcp-server) | Hea
 {: class="responsive-table"}
 
 For interactive personal use, start with the remote OAuth endpoint. Use the [read-only endpoint](#read-only-remote-mcp-server) unless the client needs to create, update, retry, or cancel resources. For a headless workflow, use API token pass-through or run the local MCP server with a narrowly scoped API access token.
-
-### MCP server or Buildkite CLI
-
-AI agents with shell access can also use the [Buildkite CLI](/docs/platform/cli) (`bk`), and some [Buildkite skills](/docs/platform/ai-agents#build-with-agents-skills), such as those for [preflight builds](/docs/platform/cli/preflight), run CLI commands. Both the CLI and the MCP server respect the Buildkite user's permissions and the credential's API scopes. Both can use OAuth instead of a stored API access token.
-
-- Use the remote MCP server when you want to avoid distributing API access tokens to agent environments, and to restrict a connection with the [read-only endpoint](#read-only-remote-mcp-server) and [toolsets](/docs/apis/mcp-server/tools/toolsets).
-- Use the CLI when a skill or workflow requires it. Authenticate with [`bk auth login`](/docs/platform/cli/configuration#authenticate-using-oauth) and use its `--scopes` option to request only the scopes the workflow needs.
-
-If an agent can use both, each path uses its own credentials, and a read-only MCP connection doesn't restrict the CLI. Restrict every credential available to the agent, as described in [Read-only access boundaries](/docs/apis/mcp-server/remote/configuring-ai-tools#read-only-access-boundaries).
 
 ## Types of MCP servers
 

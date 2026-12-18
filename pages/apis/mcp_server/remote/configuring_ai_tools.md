@@ -1,11 +1,20 @@
+---
+description: "Set up the remote Buildkite MCP server at https://mcp.buildkite.com/mcp with OAuth in Amp, Claude Code, Codex, Cursor, Visual Studio Code, and other AI tools."
+---
+
 # Configuring AI tools with the remote MCP server
 
-This page explains how to configure your AI tool to work with the [_remote_ Buildkite MCP server](/docs/apis/mcp-server#types-of-mcp-servers-remote-mcp-server).
+For interactive AI tools, use the [remote Buildkite MCP server](/docs/apis/mcp-server) URL:
+
+```url
+https://mcp.buildkite.com/mcp
+```
+
+Follow the instructions for [Amp](#amp), [Claude Code](#claude-code), [Codex](#codex), [Claude Desktop](#claude-desktop), [Cursor](#cursor), [Goose](#goose), [Visual Studio Code](#visual-studio-code), or [Windsurf](#windsurf). On your first connection, [authorize access using OAuth](/docs/apis/mcp-server#how-remote-oauth-works) in your browser.
+
+For agents that can't complete OAuth, use [API token pass-through](#api-token-pass-through-for-headless-agents). If you run the server locally, [configure your AI tool for the local MCP server](/docs/apis/mcp-server/local/configuring-ai-tools) instead.
 
 For centrally managed access across engineers and AI clients, see [Using an MCP gateway](/docs/apis/mcp-server/remote/gateways). If your client or gateway caches `tools/list` responses, follow the [tool-definition caching guidance](/docs/apis/mcp-server/tools#caching-tool-definitions) to avoid stale schemas after server updates.
-
-> 📘
-> The Buildkite MCP server is available both [locally and remotely](/docs/apis/mcp-server#types-of-mcp-servers). This page is about configuring AI tools with the remote MCP server. If you are using an AI tool or agent and would prefer it to work with the _local_ MCP server, ensure you have followed the required instructions on [Installing the Buildkite MCP server](/docs/apis/mcp-server/local/installing) locally first before proceeding with the relevant instructions on its [Configuring AI tools](/docs/apis/mcp-server/local/configuring-ai-tools) page.
 
 ## Organization IP allowlist considerations
 
@@ -144,11 +153,9 @@ To enable [toolsets](/docs/apis/mcp-server/tools/toolsets) or [configure read-on
 
 ## Claude Code
 
-You can configure [Claude Code](https://www.anthropic.com/claude-code) with the remote Buildkite MCP server by running the relevant Claude Code command, after [installing Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview).
+After [installing Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview), run this command in your project directory:
 
-```bash
-claude mcp add --transport http buildkite https://mcp.buildkite.com/mcp
-```
+<%= render_markdown partial: 'apis/mcp_server/remote/claude_code_setup' %>
 
 <%= render_markdown partial: 'apis/mcp_server/buildkite_oauth_token' %>
 
