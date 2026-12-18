@@ -1198,6 +1198,8 @@
     path: apis/graphql/schemas/enum/clusterqueueorder
   - name: CommandWordMatchMode
     path: apis/graphql/schemas/enum/commandwordmatchmode
+  - name: DeployableType
+    path: apis/graphql/schemas/enum/deployabletype
   - name: HostedAgentArchitecture
     path: apis/graphql/schemas/enum/hostedagentarchitecture
   - name: HostedAgentInstanceShapeName

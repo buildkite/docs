@@ -3689,6 +3689,11 @@ type Deployable implements Node {
   organization: Organization!
 
   """
+  Decides how versions are identified
+  """
+  type: DeployableType!
+
+  """
   The public UUID of this Releases resource
   """
   uuid: ID!
@@ -3769,6 +3774,11 @@ input DeployableCreateInput {
   clientMutationId: String
   name: String!
   organizationId: ID!
+
+  """
+  Decides how versions are identified; cannot be changed later
+  """
+  type: DeployableType!
 }
 
 """
@@ -3795,6 +3805,19 @@ type DeployableEdge {
   The item at the end of the edge.
   """
   node: Deployable
+}
+
+enum DeployableType {
+  """
+  Software with no type-specific rules, such as a Helm chart or frontend bundle;
+  versions are identified by a publisher-supplied identifier
+  """
+  GENERIC
+
+  """
+  An OCI image; versions are identified by digest
+  """
+  OCI_IMAGE
 }
 
 """
@@ -3853,7 +3876,17 @@ type DeployableVersion implements Node {
   """
   createdBy: User
   deployable: Deployable
+
+  """
+  An OCI image version's digest; null for other types
+  """
+  digest: String
   id: ID!
+
+  """
+  A generic version's content-derived identifier; null for OCI images and for versions published before types existed
+  """
+  identifier: String
   organization: Organization!
   pullRequests: [ReleasePullRequest!]!
 
@@ -3871,6 +3904,11 @@ type DeployableVersion implements Node {
   The published identifier; null for legacy versions without one
   """
   tag: String
+
+  """
+  The deployable's type when this version was published
+  """
+  type: DeployableType!
 
   """
   The public UUID of this Releases resource
@@ -3923,12 +3961,28 @@ input DeployableVersionPublishInput {
   """
   clientMutationId: String
   deployableId: ID!
+
+  """
+  Required for OCI image deployables: the sha256 or sha512 digest of the image index or image manifest
+  """
+  digest: String
+
+  """
+  Required for generic deployables: a deterministic identifier derived from the
+  content, such as a hash of its files; up to 255 printable ASCII characters without spaces
+  """
+  identifier: String
   pullRequests: [ReleasePullRequestInput!]
 
   """
   A readable build; omit or pass null for no source build
   """
   sourceBuildId: ID
+
+  """
+  A job in the source build; needs sourceBuildId
+  """
+  sourceJobId: ID
   sourceUrl: String
 
   """
@@ -3947,6 +4001,11 @@ type DeployableVersionPublishPayload {
   clientMutationId: String
   created: Boolean!
   version: DeployableVersion!
+
+  """
+  Problems with this publish that didn't stop it being recorded, such as the version being yanked
+  """
+  warnings: [String!]!
 }
 
 """
@@ -6684,7 +6743,9 @@ type Mutation {
   ): DeployableUpdatePayload
 
   """
-  Publish a tagged version with provenance. Each call creates a distinct version.
+  Publish a tagged version with provenance. Publishing an identifier or digest
+  the deployable already has returns that version unchanged when the tag
+  matches, and fails when it differs.
   """
   deployableVersionPublish(
     """

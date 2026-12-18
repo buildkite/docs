@@ -163,6 +163,7 @@ deno
 deployableArchive
 deployableCreate
 deployables
+deployable's
 deployableUnarchive
 deployableUpdate
 deprioritize

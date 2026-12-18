@@ -25,7 +25,7 @@ toc: false
 <!-- vale on -->
 
 
-Publish a tagged version with provenance. Each call creates a distinct version.
+Publish a tagged version with provenance. Publishing an identifier or digest the deployable already has returns that version unchanged when the tag matches, and fails when it differs.
 
 <table class="responsive-table responsive-table--single-column-rows">
   <caption>
