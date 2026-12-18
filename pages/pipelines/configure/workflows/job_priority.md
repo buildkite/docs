@@ -60,9 +60,27 @@ For example, a job with priority `1000` depends on a job that is still running. 
 
 Priority does not reserve an agent for dependent jobs or guarantee that a sequence of jobs runs without jobs from other builds in between, even when all jobs target the same agent. Use dependencies to enforce step order within a build, rather than relying on priority alone.
 
+## Promoting a job to the highest priority
+
+You can promote a pending, waiting, blocked, or [scheduled](/docs/pipelines/configure/defining-steps#job-states) command job while its build is scheduled or in progress.
+
+To do so, you need [**Build** access](/docs/pipelines/security/permissions#manage-teams-and-permissions-pipeline-level-permissions) to the job's pipeline. If the job's cluster [restricts job reprioritization](/docs/pipelines/security/clusters/manage#restrict-job-reprioritization-to-cluster-maintainers), you must also be a maintainer of that cluster or an organization administrator.
+
+To promote a job:
+
+1. Open the build, then select the job.
+1. Select the **Timeline** tab.
+1. In the **Job created** event, next to **Priority**, select **Promote to highest priority**.
+
+Buildkite Pipelines uses the highest priority among scheduled command jobs in the same queue as the target priority. If that priority is `0` or no command jobs are scheduled in the queue, the target is `1`. Promotion only changes your job's priority if it's below the target.
+
+Promoted jobs can share the highest priority in the queue. Promotion doesn't guarantee that your job runs next. If another job takes priority over yours, you can promote your job again to regain the highest priority.
+
+To set an exact priority, use the [REST API](/docs/apis/rest-api/jobs#reprioritize-a-job) instead.
+
 ## Restricting job reprioritization
 
-Cluster maintainers can [restrict reprioritizing waiting jobs](/docs/pipelines/security/clusters/manage#restrict-job-reprioritization-to-cluster-maintainers) through the [REST API](/docs/apis/rest-api/jobs#reprioritize-a-job). This setting doesn't affect priority set in pipeline YAML or dynamic pipelines.
+Cluster maintainers can [restrict reprioritizing waiting jobs](/docs/pipelines/security/clusters/manage#restrict-job-reprioritization-to-cluster-maintainers) through the [REST API](/docs/apis/rest-api/jobs#reprioritize-a-job) or the **Promote to highest priority** action. This setting doesn't affect priority set in pipeline YAML or dynamic pipelines.
 
 ## Example
 

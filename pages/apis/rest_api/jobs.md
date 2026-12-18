@@ -660,7 +660,7 @@ Error responses:
 
 ## Reprioritize a job
 
-Reprioritizes a job by changing its [priority value](/docs/pipelines/configure/workflows/job-priority). This affects the order in which jobs are picked up by agents.
+Reprioritizes a job by changing its [priority value](/docs/pipelines/configure/workflows/job-priority). This affects the order in which jobs are picked up by agents. To raise a job to the highest priority in its queue from the Buildkite interface, see [Promoting a job to the highest priority](/docs/pipelines/configure/workflows/job-priority#promoting-a-job-to-the-highest-priority).
 
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
