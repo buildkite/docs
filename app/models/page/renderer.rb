@@ -21,6 +21,7 @@ class Page::Renderer
     doc = add_code_filenames(doc)
     doc = add_callout(doc)
     doc = decorate_external_links(doc)
+    doc = add_row_headers(doc)
     doc = init_responsive_tables(doc)
     doc = wrap_sections(doc)
     doc = make_ids_unique(doc)
@@ -225,6 +226,25 @@ class Page::Renderer
   def decorate_external_links(doc)
     doc.css('a').each do |node|
       Page::Renderers::ExternalLink.new(node).process
+    end
+
+    doc
+  end
+
+  # Key and description tables have no header row, so their first column
+  # names each row.
+  def add_row_headers(doc)
+    doc.css('table').each do |table|
+      next if table.at_css('th')
+
+      rows = table.xpath('./tr | ./tbody/tr')
+      next if rows.empty? || rows.any? { |row| row.xpath('./td').size < 2 }
+
+      rows.each do |row|
+        cell = row.at_xpath('./td')
+        cell.name = 'th'
+        cell['scope'] = 'row'
+      end
     end
 
     doc

@@ -261,6 +261,27 @@ RSpec.describe Page::Renderer do
     end
   end
 
+  describe "#add_row_headers" do
+    it "makes the first cell of each row a row header in tables without headers" do
+      html = Page::Renderer.render(<<~HTML)
+        <table>
+          <tr><td><code>key</code></td><td>The key.</td></tr>
+          <tr><td><code>value</code></td><td>The value.</td></tr>
+        </table>
+
+        <table><tr><td>Only cell</td></tr></table>
+
+        Name | Description
+        ---- | -----------
+        `id` | The ID.
+      HTML
+      doc = Nokogiri::HTML.fragment(html)
+
+      expect(doc.css('th[scope="row"]').map(&:text)).to eq(%w[key value])
+      expect(doc.css("td").map(&:text)).to eq(["The key.", "The value.", "Only cell", "id", "The ID."])
+    end
+  end
+
   describe "Responsive table" do
     it "prepends faux th to each table cell" do
       md = <<~MD
