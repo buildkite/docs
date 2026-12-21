@@ -101,6 +101,10 @@ If you need to set up the webhook again, you can find the instructions linked at
 
 You can edit your pipeline configuration at any time in your pipeline's **Settings**.
 
+> 📘 GitHub webhook limits
+> GitHub allows [up to 20 webhooks per event type](https://docs.github.com/en/webhooks/types-of-webhooks#repository-webhooks) on each repository. Each pipeline you configure to build on `push` events uses one of those 20 webhooks.
+> To avoid this limit, configure a webhook for only one pipeline. In that pipeline, use [trigger steps](/docs/pipelines/configure/step-types/trigger-step) to start builds in the other pipelines. For an example, see the [static approach to working with monorepos](/docs/pipelines/best-practices/working-with-monorepos#static-approach).
+
 ## Branch configuration and settings
 
 <%= render_markdown partial: 'pipelines/source_control/branch_config_settings' %>

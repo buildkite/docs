@@ -43,4 +43,4 @@ A confirmation dialog appears before the change is applied.
 Existing pipelines and their webhooks are not affected by changes to this setting.
 
 > 📘 Webhook limits
-> If your organization creates many pipelines for the same GitHub repository, disabling this setting helps avoid reaching [GitHub's limit for repository webhooks](https://docs.github.com/en/webhooks/types-of-webhooks#repository-webhooks). You can still create a webhook for an individual pipeline by enabling build triggers when you create the pipeline.
+> GitHub allows [up to 20 webhooks per event type](https://docs.github.com/en/webhooks/types-of-webhooks#repository-webhooks) on each repository. If you disable **Auto-create Build Triggers**, you can enable build triggers for just one pipeline when you create it. Then [use that pipeline to trigger the others](/docs/pipelines/source-control/github#set-up-a-new-pipeline-for-a-github-repository).
