@@ -207,6 +207,9 @@ Use **Allowed IP Addresses** to restrict an agent token to specific IPv4 or IPv6
 
 On a dual-stack network, agents can connect to `agent.buildkite.com` over either IPv4 or IPv6. Include both the IPv4 and IPv6 ranges your agents use in the allowlist.
 
+> 🚧 Agent registration fails after enabling IPv6
+> If your agent reports `The request IP is not allowed for this token`, check whether it connects over IPv6. If it does, add the IPv6 address or CIDR range your agent uses to **Allowed IP Addresses**.
+
 An agent token's **Allowed IP Addresses** setting can be set [when the token is created](/docs/agent/self-hosted/tokens#create-a-token), or this setting can be added to or modified on existing agent tokens by a [cluster maintainer](#manage-maintainers-on-a-cluster) or Buildkite organization administrator, using the [**Agent Tokens** page of a cluster](#restrict-an-agent-tokens-access-by-ip-address-using-the-buildkite-interface), as well as Buildkite's [REST API](#restrict-an-agent-tokens-access-by-ip-address-using-the-rest-api) or [GraphQL API](#restrict-an-agent-tokens-access-by-ip-address-using-the-graphql-api).
 
 For these API requests, the _cluster ID_ value submitted in the request is the target cluster the token is associated with.
