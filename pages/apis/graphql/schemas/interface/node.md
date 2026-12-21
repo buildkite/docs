@@ -210,26 +210,14 @@ An object with an ID.
 <a href="/docs/apis/graphql/schemas/object/registrytoken" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT RegistryToken">
   <code>RegistryToken</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/releasecomponent" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponent">
-  <code>ReleaseComponent</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releasecomponentinstance" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentInstance">
-  <code>ReleaseComponentInstance</code>
-</a>
 <a href="/docs/apis/graphql/schemas/object/releaselabel" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseLabel">
   <code>ReleaseLabel</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releaseobservation" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseObservation">
-  <code>ReleaseObservation</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/releaseresource" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResource">
   <code>ReleaseResource</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/releaseresourceobservation" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResourceObservation">
   <code>ReleaseResourceObservation</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releasetarget" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseTarget">
-  <code>ReleaseTarget</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/rule" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT Rule">
   <code>Rule</code>

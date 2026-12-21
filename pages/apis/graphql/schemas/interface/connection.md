@@ -123,29 +123,14 @@ toc: false
 <a href="/docs/apis/graphql/schemas/object/registryconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT RegistryConnection">
   <code>RegistryConnection</code>
 </a>
-<a href="/docs/apis/graphql/schemas/object/releasecomponentconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentConnection">
-  <code>ReleaseComponentConnection</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releasecomponentinstanceconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentInstanceConnection">
-  <code>ReleaseComponentInstanceConnection</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releasecomponentinstancestatusconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseComponentInstanceStatusConnection">
-  <code>ReleaseComponentInstanceStatusConnection</code>
-</a>
 <a href="/docs/apis/graphql/schemas/object/releaselabelconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseLabelConnection">
   <code>ReleaseLabelConnection</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releaseobservationconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseObservationConnection">
-  <code>ReleaseObservationConnection</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/releaseresourceconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResourceConnection">
   <code>ReleaseResourceConnection</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/releaseresourceobservationconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseResourceObservationConnection">
   <code>ReleaseResourceObservationConnection</code>
-</a>
-<a href="/docs/apis/graphql/schemas/object/releasetargetconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT ReleaseTargetConnection">
-  <code>ReleaseTargetConnection</code>
 </a>
 <a href="/docs/apis/graphql/schemas/object/ruleconnection" class="pill pill--object pill--normal-case pill--large" title="Go to OBJECT RuleConnection">
   <code>RuleConnection</code>
