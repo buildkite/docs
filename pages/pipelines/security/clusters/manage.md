@@ -203,7 +203,9 @@ Learn more about this entire process from the detailed [Migrate from unclustered
 
 ## Restrict an agent token's access by IP address
 
-As a security measure, each agent token has an optional **Allowed IP Addresses** setting that can be used to lock down access to the token. When this option is set on an agent token, only agents with an IP address that matches one of this agent token's setting can use this token to connect to your Buildkite organization (through your cluster).
+Use **Allowed IP Addresses** to restrict an agent token to specific IPv4 or IPv6 addresses or ranges. Only agents that connect from an address on the allowlist can use the token.
+
+On a dual-stack network, agents can connect to `agent.buildkite.com` over either IPv4 or IPv6. Include both the IPv4 and IPv6 ranges your agents use in the allowlist.
 
 An agent token's **Allowed IP Addresses** setting can be set [when the token is created](/docs/agent/self-hosted/tokens#create-a-token), or this setting can be added to or modified on existing agent tokens by a [cluster maintainer](#manage-maintainers-on-a-cluster) or Buildkite organization administrator, using the [**Agent Tokens** page of a cluster](#restrict-an-agent-tokens-access-by-ip-address-using-the-buildkite-interface), as well as Buildkite's [REST API](#restrict-an-agent-tokens-access-by-ip-address-using-the-rest-api) or [GraphQL API](#restrict-an-agent-tokens-access-by-ip-address-using-the-graphql-api).
 
@@ -212,13 +214,12 @@ For these API requests, the _cluster ID_ value submitted in the request is the t
 > 🚧 Changing the **Allowed IP Addresses** setting
 > Modifying an agent token's **Allowed IP Addresses** setting forcefully disconnects any existing agents (using this token) with an IP address that no longer matches one of the values of this updated setting. This will prevent the completion of any jobs in progress on those agents.
 
-To remove this IP address restriction from an agent's token, explicitly set its **Allowed IP Addresses** value to its default value of `0.0.0.0/0`.
+To allow connections from any IP address, clear the **Allowed IP Addresses** field. Specifying only `0.0.0.0/0` allows all IPv4 addresses but excludes IPv6 addresses.
 
 Be aware that an agent token's **Allowed IP Addresses** setting also has the following limitations:
 
 - Access to the [Metrics API](/docs/apis/agent-api/metrics) for this agent token is not restricted.
 - There is a maximum of 24 CIDR blocks per agent token.
-- IPv6 is currently not supported.
 
 ### Using the Buildkite interface
 
@@ -228,8 +229,8 @@ To restrict an existing agent token's access by IP address (through the token's 
 1. Select the cluster associated with the agent token.
 1. Select **Agent Tokens** and expand the agent token whose **Allowed IP Addresses** setting is to be added or modified.
 1. Select **Edit**.
-1. Update the **Allowed IP Addresses** setting, using space-separated [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) to the IP addresses which agents must be accessible through.
-1. Select **Save Token**.
+1. In **Allowed IP Addresses**, enter one IP address or [CIDR range](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) per line.
+1. Select **Save Token**. If prompted, select **Yes, Save Token** to confirm the new IP restrictions.
 
 ### Using the REST API
 
@@ -239,7 +240,7 @@ To restrict an existing agent token's access by IP address using the REST API, r
 curl -H "Authorization: Bearer $TOKEN" \
   -X PUT "https://api.buildkite.com/v2/organizations/{org.slug}/clusters/{cluster.id}/tokens/{id}" \
   -H "Content-Type: application/json" \
-  -d '{ "allowed_ip_addresses": "192.0.2.0/24 198.51.100.12" }'
+  -d '{ "allowed_ip_addresses": "192.0.2.0/24 2001:db8::/64" }'
 ```
 
 where:
@@ -252,7 +253,7 @@ where:
 
 <%= render_markdown partial: 'apis/descriptions/rest_agent_token_id' %>
 
-- `allowed_ip_addresses` is/are the IP addresses which agents must be accessible through to access this agent token and be able to connect to Buildkite using your cluster. Use space-separated [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) to enter IP addresses for this field value.
+- `allowed_ip_addresses`: Separate IP addresses or CIDR ranges with spaces.
 
 ### Using the GraphQL API
 
@@ -265,7 +266,7 @@ mutation {
       organizationId: "organization-id"
       id: "token-id"
       description: "A description"
-      allowedIpAddresses: "202.144.0.0/24 198.51.100.12"
+      allowedIpAddresses: "192.0.2.0/24 2001:db8::/64"
     }
   ) {
     clusterAgentToken {
@@ -301,7 +302,7 @@ where:
 
     If you do not need to change the existing `description` value, specify the existing field value in the request.
 
-- `allowedIpAddresses` is/are the IP addresses which agents must be accessible through to access this agent token and be able to connect to Buildkite using your cluster. Use space-separated [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) to enter IP addresses for this field value.
+- `allowedIpAddresses`: Separate IP addresses or CIDR ranges with spaces.
 
 ## Manage maintainers on a cluster
 

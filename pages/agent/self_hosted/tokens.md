@@ -43,7 +43,7 @@ To create an agent token for a cluster using the Buildkite interface:
 
     **Note:** The token description should clearly identify the environment the token is intended to be used for (for example, `Read-only token for static site generator`), as it is listed on the **Agent Tokens** page of your specific cluster the agent connects to. This page can be accessed by selecting **Agents** (in the global navigation) > the specific cluster > **Agent Tokens**.
 
-1. If you need to restrict which network addresses are allowed to use this agent token, enter these addresses (using [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing)) into the **Allowed IP Addresses** field.
+1. To restrict access by IP address, enter one IPv4 or IPv6 address or [CIDR range](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) per line in **Allowed IP Addresses**.
 
     **Note:** Leave this field empty if there is no need to restrict the use of this agent token by network address. Learn more about this feature in [Restrict an agent token's access by IP address](/docs/pipelines/security/clusters/manage#restrict-an-agent-tokens-access-by-ip-address).
 
@@ -67,7 +67,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   -d '{
     "description": "A description",
     "expires_at": "2030-01-01T00:00:00Z",
-    "allowed_ip_addresses": "0.0.0.0/0"
+    "allowed_ip_addresses": "192.0.2.0/24 2001:db8::/64"
   }'
 ```
 
@@ -101,7 +101,7 @@ mutation {
       clusterId: "cluster-id"
       description: "A description"
       expiresAt: "2030-01-01T00:00:00Z"
-      allowedIpAddresses: "0.0.0.0/0"
+      allowedIpAddresses: "192.0.2.0/24 2001:db8::/64"
     }
   ) {
     clusterAgentToken {
@@ -159,14 +159,14 @@ To update a cluster's agent token using the Buildkite interface:
 1. Select **Agent Tokens** and on this page, expand the agent token to update.
 1. Select **Edit** and update the following fields as required:
     * **Description** should clearly identify the environment the token is intended to be used for (for example, `Read-only token for static site generator`), as it is listed on the **Agent tokens** page of your specific cluster the agent connects to. This page can be accessed by selecting **Agents** (in the global navigation) > the specific cluster > **Agent Tokens**.
-    * **Allowed IP Addresses** is/are the IP addresses which agents must be accessible through to access this agent token and be able to connect to Buildkite using your cluster. Use space-separated [CIDR notation](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing) to enter IP addresses for this field value.
+    * **Allowed IP Addresses**: Enter one IPv4 or IPv6 address or CIDR range per line.
 
         Leave this field empty if there is no need to restrict the use of this agent token by network address. Learn more about this feature in [Restrict an agent token's access by IP address](/docs/pipelines/security/clusters/manage#restrict-an-agent-tokens-access-by-ip-address).
 
     * **Queue access** controls which queues the token permits for new agent registrations.
     * **Permissions** controls the Agent API actions agents and jobs can perform. See [Configure a scoped token](/docs/agent/self-hosted/scoped-agent-tokens#configure-a-token).
 
-1. Select **Save Token** to save your changes.
+1. Select **Save Token**. If prompted, select **Yes, Save Token** to confirm the new IP restrictions.
 
     The agent token's updates will appear on the cluster's **Agent Tokens** page.
 

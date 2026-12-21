@@ -150,13 +150,13 @@ resource "buildkite_cluster_agent_token" "default" {
 }
 ```
 
-You can optionally restrict which IP addresses are allowed to use a token by specifying `allowed_ip_addresses` with a list of CIDR-notation IPv4 addresses:
+To restrict which agents can use a token, set `allowed_ip_addresses` to a list of IPv4 or IPv6 addresses or CIDR ranges:
 
 ```hcl
 resource "buildkite_cluster_agent_token" "restricted" {
   description          = "Token restricted to internal network"
   cluster_id           = buildkite_cluster.primary.id
-  allowed_ip_addresses = ["192.0.2.0/24"]
+  allowed_ip_addresses = ["192.0.2.0/24", "2001:db8::/64"]
 }
 ```
 

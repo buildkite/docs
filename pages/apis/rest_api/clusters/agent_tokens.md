@@ -24,7 +24,7 @@ Authenticate these requests with an [API access token](/docs/apis/managing-api-t
   </tr>
   <tr>
     <th><code>allowed_ip_addresses</code></th>
-    <td>A string containing permitted <a href="https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing">CIDR-notation</a> IPv4 addresses from which agents can use this token to connect to the cluster.</td>
+    <td>The IPv4 and IPv6 addresses or <a href="https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing">CIDR ranges</a> from which agents can use this token to connect to the cluster.</td>
   </tr>
   <tr>
     <th><code>permissions</code></th>
@@ -232,7 +232,7 @@ Optional [request body properties](/docs/api#request-body-properties):
   </tr>
   <tr>
     <th><code>allowed_ip_addresses</code></th>
-    <td>A string of permitted CIDR-notation IPv4 addresses.<br><em>Example:</em> <code>"192.0.2.0/24"</code></td>
+    <td>A space-separated string of allowed IPv4 or IPv6 addresses or CIDR ranges.<br><em>Example:</em> <code>"192.0.2.0/24 2001:db8::/64"</code></td>
   </tr>
   <tr>
     <th><code>permissions</code></th>
@@ -317,7 +317,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   </tr>
   <tr>
     <th><code>allowed_ip_addresses</code></th>
-    <td>A string of permitted CIDR-notation IPv4 addresses. Omit to preserve the restriction; set to <code>null</code> to clear it.</td>
+    <td>A space-separated string of allowed IPv4 or IPv6 addresses or CIDR ranges. Omit to preserve the restriction; set to <code>null</code> to clear it.</td>
   </tr>
   <tr>
     <th><code>permissions</code></th>
