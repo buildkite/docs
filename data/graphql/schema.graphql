@@ -2995,6 +2995,11 @@ input ClusterCreateInput {
   emoji: String
 
   """
+  Whether to enable Git mirrors for hosted queues in this cluster; omit to use the server default
+  """
+  hostedGitMirrorEnabled: Boolean
+
+  """
   Name for the cluster
   """
   name: String!
