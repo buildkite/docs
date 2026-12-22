@@ -1,0 +1,11 @@
+{
+  "name": "docs-site-checks",
+  "private": true,
+  "type": "module",
+  "description": "Checks the rendered docs site in CI. See README.md.",
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "html-validate": "11.24.0",
+    "playwright": "1.65.2"
+  }
+}

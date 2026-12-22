@@ -59,6 +59,25 @@ services:
       OTEL_EXPORTER_OTLP_TRACES_PROTOCOL:
       OTEL_EXPORTER_OTLP_TRACES_HEADERS:
 
+  site-checks:
+    depends_on:
+      - app
+    image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+    entrypoint:
+      - sh
+      - /repo/scripts/with-ca-trust.sh
+      - bash
+      - /repo/scripts/site-checks/ci.sh
+    # Chromium preloads HSTS for the .app domain, which matches the host "app",
+    # so the browser would request https://app:3000.
+    links:
+      - app:docs-app
+    environment:
+      BASE_URL: http://docs-app:3000
+    volumes:
+      - .:/repo
+      - /repo/scripts/site-checks/node_modules
+
   deploy-preview:
     build:
       context: .
