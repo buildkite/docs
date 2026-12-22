@@ -375,6 +375,12 @@ The **Workload Identities** scopes only appear when you belong to a Buildkite or
 
 ### Test Engine
 
+The scopes below apply to API access tokens. A Buildkite Test Engine suite token has fixed permissions for a single [test suite](/docs/pipelines/configure/tests/test-suites). For example, you can use a suite token to:
+
+- [Upload test results](/docs/pipelines/configure/tests/test-collection/importing-junit-xml)
+- Retrieve the suite URL with `GET https://analytics-api.buildkite.com/v1/uploads/metadata`
+- [Upload a `TESTOWNERS` file](/docs/pipelines/configure/tests/test-suites/test-ownership#setting-test-ownership) if your plan supports test ownership
+
 <table>
   <thead>
     <tr>

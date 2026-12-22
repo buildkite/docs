@@ -2,6 +2,9 @@
 
 While most test frameworks have a built-in JUnit XML export feature, these JUnit reports do not provide detailed span information. Therefore, features in Test Engine that depend on span information aren't available when using JUnit as a data source. If you need span information, consider using the [JSON import](/docs/pipelines/configure/tests/test-collection/importing-json) API instead.
 
+The `curl` examples below use a suite token as `BUILDKITE_ANALYTICS_TOKEN`. To find the token, open your test suite in Buildkite Test Engine and select **Settings** > **Suite token**.
+
+The token works only for that suite. In addition to uploading test results, you can retrieve the suite URL and, if your plan supports test ownership, upload a `TESTOWNERS` file. See [suite token permissions](/docs/apis/managing-api-tokens#token-scopes-test-engine).
 
 ## Mandatory JUnit XML attributes
 
