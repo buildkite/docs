@@ -17,6 +17,21 @@ The Elastic CI Stack for AWS lets you launch a private, autoscaling [Buildkite a
 
 ## Before you start
 
+You'll need a self-hosted queue for your jobs and an [agent token](/docs/agent/self-hosted/tokens) so the agents on your EC2 instances can connect to the same cluster as your pipeline.
+
+1. Open the [**Agents** page](https://buildkite.com/organizations/-/agents) in Buildkite Pipelines and select your pipeline's cluster.
+1. On **Queues**, note the key of the self-hosted queue you want to use. If you already have a self-hosted queue called `default`, you can use it for this walkthrough. To run jobs on this stack only, [create a separate self-hosted queue](/docs/agent/queues/managing#create-a-self-hosted-queue).
+1. If you don't already have a token for this cluster, select **Agent Tokens** > **New Token**. Enter a description, such as `Elastic CI Stack for AWS`, and check that **Queue access** includes your queue. Select **Create Token**.
+
+> 📘 Save your agent token
+> Buildkite Pipelines shows the token value only once. Copy it now and save it securely. If you no longer have the value of an existing token, [create a new token](/docs/agent/self-hosted/tokens#create-a-token-using-the-buildkite-interface).
+
+Sign in to AWS with permission to create the stack and its resources, including AWS Identity and Access Management (IAM) roles. You can also use a [CloudFormation service role](#cloudformation-service-role).
+
+For a Linux stack, you're ready to [launch the stack in CloudFormation](#launching-the-stack) or [use the AWS CLI](#before-you-start-using-the-aws-cli). For Windows, choose a Windows Server version first.
+
+### Choosing an operating system
+
 Most Elastic CI Stack for AWS features are supported on both Linux and Windows. The following [Amazon Machine Images (AMIs)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/AMIs.html) are available by default in all supported regions. The operating system and architecture will be selected based on the values provided for the `InstanceOperatingSystem` and `InstanceTypes` parameters:
 
 - Amazon Linux 2023 (64-bit x86)
@@ -38,68 +53,100 @@ Microsoft recommends keeping both the container host and the container images up
 
 ### Using the AWS CLI
 
-If you want to use the [AWS CLI](https://aws.amazon.com/cli/) instead, download [`config.json.example`](https://github.com/buildkite/elastic-ci-stack-for-aws/blob/-/config.json.example), rename it to `config.json`, add your Buildkite agent token (and any [other config values](https://github.com/buildkite/elastic-ci-stack-for-aws/blob/main/templates/aws-stack.yml)), and then run the below command:
+To use the [AWS CLI](https://aws.amazon.com/cli/) instead of the [CloudFormation console](#launching-the-stack):
 
-```bash
-aws cloudformation create-stack \
-  --output text \
-  --stack-name buildkite \
-  --template-url "https://s3.amazonaws.com/buildkite-aws-stack/latest/aws-stack.yml" \
-  --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
-  --parameters "$(cat config.json)"
-```
+1. Download [`config.json.example`](https://github.com/buildkite/elastic-ci-stack-for-aws/blob/main/config.json.example) and rename it to `config.json`.
+1. Open `config.json` and replace `<insert-your-token>` with the agent token you copied earlier. Keep this file out of version control. For Linux agents on the `default` queue, you don't need to change anything else.
+
+    To use another queue or run Windows agents, add the corresponding parameters to `config.json`. For example, this configuration launches Windows agents on a queue called `windows`:
+
+    ```json
+    [
+      {
+        "ParameterKey": "BuildkiteAgentToken",
+        "ParameterValue": "YOUR_AGENT_TOKEN"
+      },
+      {
+        "ParameterKey": "BuildkiteQueue",
+        "ParameterValue": "windows"
+      },
+      {
+        "ParameterKey": "InstanceOperatingSystem",
+        "ParameterValue": "windows"
+      }
+    ]
+    ```
+
+    If you use [AWS Systems Manager Parameter Store](#launching-the-stack-using-a-stored-agent-token), replace `BuildkiteAgentToken` with `BuildkiteAgentTokenParameterStorePath` and use the parameter path as the value.
+
+1. Run the following command in the directory containing `config.json`:
+
+    ```bash
+    aws cloudformation create-stack \
+      --output text \
+      --stack-name buildkite \
+      --template-url "https://s3.amazonaws.com/buildkite-aws-stack/latest/aws-stack.yml" \
+      --capabilities CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND \
+      --parameters file://config.json
+    ```
+
+1. The AWS CLI returns the stack ID. [Check the stack status and run a test build](#verifying-the-stack).
 
 ## Launching the stack
 
-Go to the [Agents page](https://buildkite.com/organizations/-/agents) on Buildkite and select the **AWS** tab:
+Have your [queue key and agent token](#before-you-start) handy. Select **Launch Stack** to open the **Create stack** page in AWS CloudFormation with the latest Elastic CI Stack for AWS template already selected:
 
-<%= image "agents-tab.png", size: "#{1532/2}x#{296/2}", alt: "Buildkite AWS Agents" %>
+<a href="https://console.aws.amazon.com/cloudformation/home#/stacks/new?stackName=buildkite&templateURL=https://s3.amazonaws.com/buildkite-aws-stack/latest/aws-stack.yml"><%= image "launch-stack.svg", alt: "Launch Stack in AWS CloudFormation" %></a>
 
-Select **Launch Stack** :red_button:
+1. Check that you're in the AWS Region where you want to run your agents. Under **Specify template**, check that **Amazon S3 URL** points to the following template, then select **Next**:
 
-<%= image "agents-tab-launch.png", size: "#{554/2}x#{316/2}", alt: 'Launch Buildkite Elastic CI Stack for AWS' %>
+    <%= image "aws-select-template.png", width: 984/2, height: 188/2, alt: "Amazon S3 URL set to https://s3.amazonaws.com/buildkite-aws-stack/latest/aws-stack.yml" %>
 
-<%= image "aws-select-template.png", size: "#{1037/2}x#{673/2}", alt: "AWS Select Template Screen" %>
+1. On **Specify stack details**, give your stack a name or keep the suggested name, `buildkite`.
+1. Scroll down to **Base Configuration**. Paste the token you copied earlier into `BuildkiteAgentToken`. If you already store your token in AWS Systems Manager, [use the parameter path instead](#launching-the-stack-using-a-stored-agent-token).
+1. In `BuildkiteQueue`, leave `default` if that's your queue key. Otherwise, enter the key of the self-hosted queue you chose earlier.
+1. Under **Instance Configuration**, leave `InstanceOperatingSystem` set to `linux` for Linux agents. For Windows agents, select `windows` and [choose your Windows Server version](#before-you-start-choosing-a-windows-server-version).
 
-After selecting **Next**, configure the stack using your Buildkite agent token:
+    You can leave the other [stack parameters](/docs/agent/self-hosted/aws/elastic-ci-stack/ec2-linux-and-windows/configuration-parameters) at their defaults for this walkthrough. Select **Next**.
 
-<%= image "aws-parameters.png", size: "#{2200/2}x#{1934/2}", alt: "AWS Parameters" %>
+1. On **Configure stack options**, scroll down to **Capabilities**. Select the checkboxes to acknowledge that CloudFormation can:
+    * Create IAM resources.
+    * Create IAM resources with custom names.
+    * Expand macros in the template (`CAPABILITY_AUTO_EXPAND`).
 
-Copy the value for the [agent token](/docs/agent/self-hosted/tokens) you'd previously configured for your Buildkite cluster and paste it into the required field on this page.
+1. Select **Next**. On **Review and create**, check your stack name, queue key, and operating system, then select **Submit**.
 
-> 📘
-> If you don't have your agent token's value, you'll need to [create a new one](/docs/agent/self-hosted/tokens#create-a-token), which you can do from the [**Agents** > **Clusters** > your specific cluster page](https://buildkite.com/organizations/-/agents). Once created, don't forget to copy the agent token's value and save it somewhere secure, as you won't be able to see its value from Buildkite again.
+CloudFormation starts creating your stack. You can now [check its progress](#verifying-the-stack).
 
-By default the stack uses a job queue of `default`, but you can specify any other queue name you like.
+### Using a stored agent token
 
-A common example of setting a queue for a dedicated Windows agent can be achieved with the following in your `pipeline.yml` after you've set up your Windows stack:
+If your agent token is in AWS Systems Manager Parameter Store, leave `BuildkiteAgentToken` blank. Set `BuildkiteAgentTokenParameterStorePath` to the parameter path, for example, `/buildkite/agent-token`.
 
-```yaml
-steps:
-  - command: echo "hello from windows"
-    agents:
-      queue: "windows"
-```
+If you encrypted the token with a customer-managed key in AWS Key Management Service (AWS KMS), also set `BuildkiteAgentTokenParameterStoreKMSKey` to the key ID. Make sure the key policy allows the agent instances and the scaler to decrypt the token.
 
-For more information, see the [Queues overview](/docs/agent/queues) page, specifically [Targeting a queue from a pipeline](/docs/agent/queues#targeting-a-queue-from-a-pipeline).
+## Verifying the stack
 
-Review the parameters, see [Elastic CI Stack for AWS parameters](/docs/agent/self-hosted/aws/elastic-ci-stack/ec2-linux-and-windows/configuration-parameters) for more details.
+In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home), select your stack. Open **Events** to follow along as CloudFormation creates each resource. When the stack is ready, **Stack info** shows the following status:
 
-Once you're ready, check these three checkboxes:
+<%= image "elastic-ci-stack.png", width: 474/2, height: 146/2, alt: "CloudFormation stack status: CREATE_COMPLETE" %>
 
-- I acknowledge that AWS CloudFormation might create IAM resources.
-- I acknowledge that AWS CloudFormation might create IAM resources with custom names.
-- I acknowledge that AWS CloudFormation might require the following capability: `CAPABILITY_AUTO_EXPAND`
+> 📘 No agents connected yet?
+> By default, `MinSize` is `0`. The stack waits until a job targets your queue before it starts an EC2 instance.
 
-Then select **Create stack**:
+When the status is `CREATE_COMPLETE`, run a test build:
 
-<%= image "aws-create-stack.png", size: "#{2728/2}x#{1006/2}", alt: "AWS Create Stack Button" %>
+1. Open a pipeline in the same cluster and select **Pipeline settings** > **Edit steps**.
+1. Add the following command step directly in the YAML editor. If you used a different queue, replace `default` with the value you entered for `BuildkiteQueue`.
 
-After creating the stack, Buildkite takes you to the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home). Select the **Refresh** icon in the top right hand corner of the screen until you see the stack status is `CREATE_COMPLETE`.
+    ```yaml
+    steps:
+      - command: echo "Hello from the Elastic CI Stack"
+        agents:
+          queue: "default"
+    ```
 
-<%= image "elastic-ci-stack.png", width: 2756/2, height: 1406/2, alt: "AWS Elastic CI Stack for AWS Create Complete" %>
-
-You now have a working Elastic CI Stack for AWS ready to run builds! :tada:
+1. Select **Save Steps**, then start a build and open the job. The job may wait in the queue while the first instance starts.
+1. Check the job log for `Hello from the Elastic CI Stack`. If other agents share the queue, check which agent ran the job. To test the new stack in isolation, [target a queue](/docs/agent/queues#targeting-a-queue-from-a-pipeline) that only this stack serves.
 
 ## CloudFormation service role
 
