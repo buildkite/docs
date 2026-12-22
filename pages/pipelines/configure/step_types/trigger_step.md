@@ -41,7 +41,18 @@ Without strict build creator semantics, adding a verified commit-author email ca
 > 📘 Pipeline trigger rules
 > A matching [pipeline trigger rule](/docs/pipelines/security/clusters/rules) can allow one pipeline to trigger another without relying on user or team permissions.
 > Rules do not provide a separate deny action. Conditions limit when a rule allows a trigger, such as allowing triggers only from webhook-created source builds. Rules can apply to pipelines in the same or different clusters.
-> Rules do not prevent users from creating source builds or retrying jobs. Use user and team permissions to control those actions.
+> Rules do not prevent users from creating builds or retrying jobs in the source pipeline. Use user and team permissions to control those actions.
+
+### Retrying a trigger step job
+
+When you retry a trigger job, Buildkite Pipelines checks trigger permissions using your identity instead of the original build creator's identity. Pipelines applies the current trigger rules even if the previous attempt failed before it created a build on the target pipeline. If Pipelines can't identify you, the retry fails.
+
+When you select [**Retry failures**](/docs/pipelines/dashboard-walkthrough#build-page-rebuilding-a-build) on the parent build, Pipelines retries eligible command jobs in synchronously triggered builds. Pipelines checks each triggered build separately:
+
+- If a pipeline trigger rule applies, the retry must meet the rule's conditions, even if you have **Build** permission on the target pipeline.
+- If no rule applies, you need **Build** permission on the target pipeline by default.
+
+Pipelines skips jobs you don't have permission to retry and retries the other eligible jobs.
 
 ## Trigger step attributes
 

@@ -102,6 +102,8 @@ To run a build against the current state of a pull request or branch, create a n
 
 To retry all failed jobs for a build, select **Retry failures**. This option only appears when the build is finished and there are eligible jobs to retry. Buildkite Pipelines rejects the retry after the build reaches its maximum lifetime. Eligible jobs include command jobs in the failures tab, with the exception of those already waiting for automatic retries. If a pipeline build contains trigger steps, failed jobs in any of its triggered pipelines' builds are also included in the retry. Note that this does not apply to builds triggered by steps where the `async` attribute has been set to `true`.
 
+If you lack permission to retry jobs in a triggered build, Pipelines skips those jobs. The build page tells you how many jobs Pipelines is retrying or that no jobs were retried. The message doesn't name the restricted pipelines or jobs. See [retry permissions for triggered builds](/docs/pipelines/configure/step-types/trigger-step#permissions-retrying-a-trigger-step-job).
+
 The button that's presented as the primary action on the build page depends on the build's state:
 
 - If the build has failed jobs that are eligible for retry, **Retry failures** is the primary action.
