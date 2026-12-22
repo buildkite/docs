@@ -21,5 +21,5 @@ node --input-type=module -e "
 # Collect garbage before the CI container's memory limit, not V8's default.
 export NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=1024"
 
-echo "--- Checking HTML and accessibility"
+echo "--- Checking HTML, Markdown, llms.txt links, and accessibility"
 node check.mjs --base-url "$base_url" "$@"

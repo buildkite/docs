@@ -4,6 +4,10 @@ The docs pipeline checks six pages on every build: the docs homepage, the Pipeli
 
 The check validates HTML, flags multi-column tables without header cells, and runs axe in Chromium in light and dark themes. HTML errors, WCAG A and AA violations through WCAG 2.2, and axe best-practice findings fail the build. The log identifies the page, rule, and affected element.
 
+Each page must also serve a non-empty `.md` response with status `200` and content type `text/markdown`. The check reads `/docs/llms.txt` and its topic guides, then checks the first docs link in each. It requests `buildkite.com/docs/` links from the app under test, without following redirects. A missing or empty index, a guide without docs links, or a broken sampled target fails the build.
+
+Muffet checks internal HTML links separately. Failures outside the [existing exemptions](../../.buildkite/steps/link-checking-rules.yaml) block the build. External link failures remain non-blocking.
+
 ## Run the weekly sweep
 
 On Mondays (UTC), the scheduled docs evaluation build posts a warning and soft-fails the reminder step. The reminder doesn't run the sweep or track whether anyone ran it. From the repository root on the latest `main`, with Docker Compose installed and ports 3000 and 3036 free, run:
@@ -14,7 +18,9 @@ RAILS_ENV=production docker compose run --build --rm site-checks --full
 
 Use `docker compose down` afterwards to stop the app and Vite. Omit `--full` to run the six-page check instead.
 
-The full sweep validates HTML for all rendered pages under `pages/` and runs axe on the six required pages plus a sample of about 60 pages. It skips partials, the Markdown-only setup prompt, redirects, and client errors outside the required pages. Server errors fail the sweep. Report any failures with the URL, rule, and element from the log.
+The full sweep checks every docs target in the indexes. It also checks HTML and Markdown for pages under `pages/`, including pages absent from `llms.txt`. It skips partials, the Markdown-only setup prompt, and redirects outside the six required pages. Client and server errors fail the sweep. Separately hosted SDK references are outside the local app.
+
+The sweep checks that the Markdown contains the text of the main HTML `h1` and `h2` headings, except for the homepage's marketing headline. This can catch missing sections but doesn't prove the entire article matches. The sweep runs axe on the six required pages plus a sample of about 60 pages.
 
 ## Use an existing docs server
 

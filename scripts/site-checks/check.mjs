@@ -71,9 +71,60 @@ class TableHeaders extends Rule {
   }
 }
 
-// I-220: rendered HTML follows the HTML standard, and data tables have
-// header cells.
-async function checkHtml() {
+async function checkTarget(path, source) {
+  const response = await fetch(baseUrl + path, { redirect: "manual" });
+  const body = await response.text();
+  const type = response.headers.get("content-type")?.split(";")[0];
+  if (response.status !== 200)
+    fail(source, path, `returned ${response.status}`);
+  else if (!body.trim()) fail(source, path, "empty response");
+  else if (path.endsWith(".md") && type !== "text/markdown")
+    fail(source, path, `expected text/markdown, got ${type}`);
+  else return body;
+}
+
+// Topic guides link to each other. Visit each file once, always on this build.
+async function checkIndex(pages) {
+  const indexes = new Set(["/docs/llms.txt"]);
+  const targets = new Set();
+  for (const index of indexes) {
+    const body = await checkTarget(index, "llms");
+    if (!body) continue;
+    const links = [
+      ...body.matchAll(
+        /\]\(https:\/\/buildkite\.com(\/docs\/[^\s)#]+)(?:#[^)]*)?\)/g,
+      ),
+    ].map((match) => match[1]);
+    const topics = links.filter((path) => path.endsWith(".txt"));
+    const docs = links.filter((path) => !path.endsWith(".txt"));
+    if (!docs.length) fail("llms", index, "no docs links");
+    if (index === "/docs/llms.txt" && !topics.length)
+      fail("llms", index, "no topic guides");
+    for (const path of topics) indexes.add(path);
+    for (const path of options.full ? docs : docs.slice(0, 1))
+      targets.add(path);
+  }
+  const checked = new Set(pages.map((path) => `${path}.md`));
+  for (const path of targets) {
+    if (!checked.has(path)) await checkTarget(path, "llms");
+  }
+  console.log(
+    `llms: checked ${indexes.size} indexes and ${targets.size} targets`,
+  );
+}
+
+// Ignore inline formatting, heading anchors, and punctuation when comparing text.
+function words(text) {
+  return text
+    .replace(/<[^>\n]+>/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/&(?:amp|quot|#39|rsquo);/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .toLowerCase();
+}
+
+async function checkPages() {
   const validator = new HtmlValidate({
     extends: ["html-validate:standard"],
     plugins: [{ name: "docs", rules: { "docs/table-headers": TableHeaders } }],
@@ -84,12 +135,26 @@ async function checkHtml() {
     const response = await fetch(baseUrl + path, { redirect: "manual" });
     const html = await response.text();
     if (response.status !== 200) {
-      if (required.includes(path) || response.status >= 500)
+      if (required.includes(path) || response.status >= 400)
         fail("render", path, `returned ${response.status}`);
       continue;
     }
     pages.push(path);
-    const report = await validator.validateString(html);
+    const markdown = await checkTarget(`${path}.md`, "markdown");
+    const text = options.full && markdown && words(markdown);
+    const report = await validator.validateString(html, {
+      processElement(node) {
+        // The homepage uses a marketing headline instead of the Markdown title.
+        if (!text || (!node.is("h1") && !node.is("h2"))) return;
+        if (path === "/docs" && node.is("h1")) return;
+        if (node.closest("main") && !text.includes(words(node.textContent)))
+          fail(
+            "markdown",
+            `${path}.md`,
+            `missing heading text: ${node.textContent.trim()}`,
+          );
+      },
+    });
     for (const message of report.results.flatMap((result) => result.messages)) {
       fail(
         "html",
@@ -98,7 +163,7 @@ async function checkHtml() {
       );
     }
   }
-  console.log(`HTML: checked ${pages.length} pages`);
+  console.log(`HTML and Markdown: checked ${pages.length} pages`);
   return pages;
 }
 
@@ -164,7 +229,8 @@ async function checkAxe(pages) {
   console.log(`axe: checked ${sample.length} pages in light and dark themes`);
 }
 
-const pages = await checkHtml();
+const pages = await checkPages();
+await checkIndex(pages);
 await checkAxe(pages);
 
 for (const { check, path, message } of failures)

@@ -8,13 +8,13 @@ steps:
     command: bash scripts/docs-eval/ci.sh
     artifact_paths: "docs-eval-results/docs/*"
 
-  - label: ":calendar: Weekly accessibility reminder"
+  - label: ":calendar: Weekly docs check reminder"
     if: build.source == "schedule" && build.branch == "main"
     soft_fail: true
     command: |
       [ "$(date -u +%u)" = 1 ] || exit 0
       buildkite-agent annotate --context weekly-accessibility --style warning <<'MESSAGE'
-      **Weekly docs check:** Run the full HTML and accessibility sweep from an up-to-date checkout of `main`:
+      **Weekly docs check:** Check HTML, accessibility, Markdown, and `llms.txt` links from an up-to-date checkout of `main`:
 
       ```bash
       RAILS_ENV=production docker compose run --build --rm site-checks --full

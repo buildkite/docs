@@ -151,12 +151,16 @@ link_kind = MODE == 'internal' ? 'Buildkite Docs' : 'external'
 
 report = ""
 if @failed.any?
+  advice = if MODE == 'internal'
+    "These links failed against the local docs app and block the build. Fix broken paths and fragments. For timeouts or server errors, check the app logs before retrying."
+  else
+    "External link failures don't block the build. Check for broken URLs and missing fragments first. Timeouts, 403s, and 503s can be temporary or specific to the crawler."
+  end
+
   report = <<~MARKDOWN
     ## Muffet found potentially broken #{link_kind} links
 
-    Resolve _genuine broken links_ with either a **404** or **id #fragment not found** status first.
-
-    Ignore links with a **timeout** / **timed out** / **503** status (since these are usually only temporarily broken), as well as _working links_ that return a **403** or **id #fragment not found** status, or an unusual status with a lengthy description.
+    #{advice}
 
     Configure any _consistently working_ **403** or **id #fragment not found** status links as exceptions in the relevant section of the `link-checking-rules.yaml` file, which moves them to the **Non-breaking failures** section below.
 

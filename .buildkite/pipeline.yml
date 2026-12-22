@@ -8,8 +8,6 @@ steps:
       LINK_CHECK_MODE: internal
     agents:
       queue: hosted
-    soft_fail:
-      - exit_status: 1
     plugins:
       - aws-assume-role-with-web-identity#v1.8.2:
           role-arn: arn:aws:iam::445615400570:role/pipeline-buildkite-docs
@@ -57,7 +55,7 @@ steps:
     artifact_paths:
       - ".buildkite/steps/muffet_results_external.json"
 
-  - label: ":mag: Check HTML and accessibility on six docs pages"
+  - label: ":mag: Check six docs pages and llms.txt"
     timeout_in_minutes: 10
     env:
       RAILS_ENV: production
