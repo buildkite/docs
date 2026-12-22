@@ -72,7 +72,7 @@ Test performance and flaky tests | [Test Engine](/docs/pipelines/configure/tests
 
 ¹ The `buildkite.job` span includes the pipeline slug, build number, and a `wait_time_ms` attribute. You can also use a [Signals to Metrics Connector](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/10f63383121cea32bcbc32ecc76fe9e431332816/connector/signaltometricsconnector/README.md) to produce metrics from spans.
 
-² The GraphQL `ClusterQueue` node exposes a `metrics` field with `connectedAgentsCount`, `runningJobsCount`, `waitingJobsCount`, and `waitTimeSec` (min/p50/p95/max). The same data is available through REST API at `/v2/organizations/{org}/clusters/{cluster_uuid}/queues/{queue_uuid}/metrics`.
+² The GraphQL `ClusterQueue` node exposes a `metrics` field with `connectedAgentsCount`, `runningJobsCount`, `waitingJobsCount`, and `waitTimeSec` (min/p50/p95/max). To retrieve the same data using the REST API, see [Get queue metrics](/docs/apis/rest-api/clusters/queues#get-queue-metrics).
 
 > 📘 buildkite-agent-metrics and the agent health check service are different tools
 > The [buildkite-agent-metrics](/docs/agent/self-hosted/monitoring-and-observability#buildkite-agent-metrics-cli) tool gives you fleet-level queue and agent counts by polling the Buildkite API. The agent's [health check service](/docs/agent/self-hosted/monitoring-and-observability#health-checking-metrics-and-status-page) exposes per-agent process health through a Prometheus endpoint on the agent binary itself. You likely want both.

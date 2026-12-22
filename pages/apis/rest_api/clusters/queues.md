@@ -185,6 +185,44 @@ Required scope: `read_clusters`
 
 Success response: `200 OK`
 
+## Get queue metrics
+
+Returns the latest minute of [queue metrics](/docs/pipelines/insights/queue-metrics) for one queue. Use the cluster and queue UUIDs in the request URL.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+  -X GET "https://api.buildkite.com/v2/organizations/{org.slug}/clusters/{cluster.id}/queues/{queue.id}/metrics"
+```
+
+Example response:
+
+```json
+{
+  "timestamp": "2024-06-10T18:00:00Z",
+  "connected_agents_count": 5,
+  "running_jobs_count": 3,
+  "waiting_jobs_count": 2,
+  "wait_time_sec": {
+    "min": 1.0,
+    "p50": 5.0,
+    "p95": 15.0,
+    "max": 30.0
+  },
+  "jobs_passed_count": 10,
+  "jobs_failed_count": 2
+}
+```
+
+The `timestamp` identifies the one-minute interval in UTC. The `wait_time_sec` object reports the minimum, median (`p50`), 95th percentile (`p95`), and maximum job wait times in seconds. The API returns zero for each missing count or wait time.
+
+Required scope: `write_clusters`. The `read_clusters` scope alone is insufficient for this `GET` request.
+
+Required permission: `manage_cluster` on the cluster. The token's user must be a cluster maintainer or Buildkite organization administrator.
+
+Success response: `200 OK`
+
+Error response: `404 Not Found` if your organization hasn't [enabled advanced queue metrics](/docs/apis/rest-api/organizations/pipeline-settings#enable-advanced-queue-metrics).
+
 ## Create a self-hosted queue
 
 ```bash
