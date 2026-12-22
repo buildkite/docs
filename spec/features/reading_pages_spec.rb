@@ -197,6 +197,16 @@ RSpec.feature "reading pages" do
       expect(page.status_code).to eq(406)
     end
 
+    it "advertises a Markdown homepage on the same path as the HTML homepage" do
+      visit "/docs"
+      url = page.find('link[rel="alternate"][type="text/markdown"]', visible: false)[:href]
+      expect(url).to eq("#{page.current_url}?format=md")
+      expect(page.response_headers["Link"]).to include("<#{url}>")
+      visit url
+      expect(page.response_headers["Content-Type"]).to include("text/markdown")
+      expect(page.html).to start_with("# Buildkite documentation")
+    end
+
     it "provides usable Markdown landing pages by extension and content negotiation" do
       {
         "/docs" => ["# Buildkite documentation", "https://buildkite.com/docs/pipelines.md"],

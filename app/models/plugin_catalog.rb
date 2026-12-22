@@ -11,6 +11,9 @@ class PluginCatalog
       options.expires_in = 1.minute unless catalog
       catalog
     end
+  rescue StandardError => error
+    Rails.logger.warn("Could not cache the plugin catalog: #{error.message}")
+    nil
   end
 
   def self.fetch
@@ -28,10 +31,34 @@ class PluginCatalog
       snapshot.read
     end
     catalog = JSON.parse(body)
-    catalog if catalog["version"] == 1
-  rescue Net::ProtocolError, Net::HTTPBadResponse, Timeout::Error, SocketError, SystemCallError, OpenSSL::SSL::SSLError, IOError, JSON::ParserError => error
+    return catalog if valid?(catalog)
+
+    Rails.logger.warn("Ignoring invalid plugin catalog")
+    nil
+  rescue StandardError => error
     Rails.logger.warn("Could not load the plugin catalog: #{error.message}")
     nil
   end
-  private_class_method :fetch
+
+  def self.valid?(catalog)
+    return false unless catalog.is_a?(Hash) && catalog["version"] == 1
+
+    categories = catalog["categories"]
+    plugins = catalog["plugins"]
+    return false unless categories.is_a?(Array) && plugins.is_a?(Hash)
+
+    slugs = categories.map do |category|
+      return false unless category.is_a?(Hash) && %w[slug label url group].all? { |key| category[key].is_a?(String) }
+      category["slug"]
+    end
+
+    plugins.each_value.all? do |plugin|
+      next false unless plugin.is_a?(Hash)
+      next true unless plugin["official"]
+
+      plugin["name"].is_a?(String) && plugin["url"].is_a?(String) &&
+        plugin["categories"].is_a?(Array) && (plugin["categories"] - slugs).empty?
+    end
+  end
+  private_class_method :fetch, :valid?
 end

@@ -1,6 +1,30 @@
 require "rails_helper"
 
 RSpec.describe Page::MarkdownExport do
+  it "restores escaped shortcodes in code without changing prose or other escapes" do
+    body = <<~'MARKDOWN'
+      Keep \:rocket\: in prose. Copy `arn\:aws\:s3:::bucket` and ``\:rocket\:``.
+      <code>\:hammer\: Tests</code>
+
+      ```json
+      {"Resource":"arn\:aws\:s3:::bucket/*"}
+      ```
+
+          echo "\:rocket\: \n"
+    MARKDOWN
+
+    markdown = described_class.format(body, "/docs/example")
+    expect(markdown).to include('Keep \:rocket\: in prose. Copy `arn:aws:s3:::bucket` and ``:rocket:``.')
+    expect(markdown).to include('<code>:hammer: Tests</code>')
+    expect(JSON.parse(markdown[/```json\n(.*?)\n```/m, 1])).to eq("Resource" => "arn:aws:s3:::bucket/*")
+    expect(markdown).to include('echo ":rocket: \n"')
+  end
+
+  it "links to the Markdown homepage under the docs origin" do
+    markdown = described_class.format("[Home](/docs#products)", "/docs/example")
+    expect(markdown).to eq("[Home](https://buildkite.com/docs?format=md#products)")
+  end
+
   it "converts irregular HTML rows without losing cells, links, or the adjacent callout" do
     body = <<~MARKDOWN
       <table>

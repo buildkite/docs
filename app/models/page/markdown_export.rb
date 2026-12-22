@@ -9,6 +9,7 @@ class Page::MarkdownExport
   # Consume inline code first so examples of link syntax are left alone.
   LINK = %r{
     (?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)
+    |<code\b[^>]*>[^<]*</code>
     |(?<prefix>\]\(\s*<?|^[ ]{0,3}\[[^\]]+\]:\s*<?|\bhref=["']|<(?=https?://))(?<url>[^\s)<>"']+)
     |(?<![^\s(])(?<bare>https?://buildkite\.com/docs(?=[/?\#\s.,;:!)]|$)[^\s)<>"']*)
   }x
@@ -19,7 +20,7 @@ class Page::MarkdownExport
       original = body
       body = original.gsub(TABLE) do |html|
         start_line = original[0...Regexp.last_match.begin(0)].count("\n") + 1
-        next html if code_lines.key?(start_line)
+        next html if code_lines.include?(start_line)
 
         markdown_table(html, path)
       end
@@ -27,9 +28,8 @@ class Page::MarkdownExport
     end
 
     body.lines.each_with_index.filter_map do |line, index|
-      case code_lines[index + 1]
-      when :yaml then line.gsub(/\\:([\w+-]+)\\:/, ':\1:')
-      when :code then line
+      if code_lines.include?(index + 1)
+        unescape_code(line)
       else
         attributes = line.match(ATTRIBUTES)
         if attributes
@@ -42,13 +42,16 @@ class Page::MarkdownExport
     end.join
   end
 
+  def self.unescape_code(text)
+    text.gsub(/\\:([\w+-]+)\\:/, ':\1:')
+  end
+
   def self.code_block_lines(body)
-    Commonmarker.parse(body).walk.each_with_object({}) do |node, lines|
+    Commonmarker.parse(body).walk.each_with_object(Set.new) do |node, lines|
       next unless node.type == :code_block
 
       position = node.source_position
-      yaml = node.fenced? && %w[yaml yml].include?(node.fence_info.split.first)
-      (position[:start_line]..position[:end_line]).each { |line| lines[line] = yaml ? :yaml : :code }
+      lines.merge(position[:start_line]..position[:end_line])
     end
   end
 
@@ -105,7 +108,7 @@ class Page::MarkdownExport
       elsif url
         prefix + link_url(url, path)
       else
-        match
+        unescape_code(match)
       end
     end
   end
@@ -119,11 +122,17 @@ class Page::MarkdownExport
 
     if uri.path.match?(%r{\A/docs(?:/[\w-]+)*/?(?:\.html|\.md)?\z})
       uri.scheme = "https"
-      uri.path = uri.path.delete_suffix("/").delete_suffix(".html").delete_suffix(".md") + ".md"
+      uri.path = uri.path.delete_suffix("/").delete_suffix(".html").delete_suffix(".md")
+      if uri.path == "/docs"
+        params = URI.decode_www_form(uri.query.to_s).reject { |key, _| key == "format" }
+        uri.query = URI.encode_www_form(params << ["format", "md"])
+      else
+        uri.path += ".md"
+      end
     end
     uri.to_s
   rescue URI::InvalidURIError
     url
   end
-  private_class_method :code_block_lines, :markdown_table, :markdown_cell_content, :rewrite_links, :link_url
+  private_class_method :unescape_code, :code_block_lines, :markdown_table, :markdown_cell_content, :rewrite_links, :link_url
 end

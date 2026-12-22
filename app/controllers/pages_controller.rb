@@ -8,7 +8,8 @@ class PagesController < ApplicationController
 
     respond_to do |format|
       format.html do
-        advertise_markdown("/docs")
+        # The public site routes /docs.md to the HTML homepage outside this app.
+        advertise_markdown("/docs?format=md")
         render :index, layout: "homepage"
       end
       format.md do
@@ -35,7 +36,7 @@ class PagesController < ApplicationController
     canonical_path = "/docs/#{@page.canonical_url}"
     respond_to do |format|
       format.html do
-        advertise_markdown(canonical_path)
+        advertise_markdown("#{canonical_path}.md")
         render @page.template
       end
       format.md do
@@ -47,7 +48,7 @@ class PagesController < ApplicationController
   private
 
   def advertise_markdown(path)
-    @markdown_alternate_url = "#{request.base_url}#{path}.md"
+    @markdown_alternate_url = "#{request.base_url}#{path}"
     response.headers["Link"] = %(<#{@markdown_alternate_url}>; rel="alternate"; type="text/markdown")
   end
 

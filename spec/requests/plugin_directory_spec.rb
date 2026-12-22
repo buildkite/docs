@@ -3,6 +3,41 @@ require "rails_helper"
 RSpec.describe "Plugins directory" do
   let(:path) { "/docs/pipelines/integrations/plugins/directory" }
 
+  shared_examples "a directory with category links" do
+    it "shows categories in HTML, Markdown, and the full bundle" do
+      [path, "#{path}.md", "/docs/llms-full.txt"].each do |url|
+        get url
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Browse a category:", "https://buildkite.com/resources/plugins/category/official/")
+      end
+    end
+  end
+
+  context "when an official plugin references a missing category" do
+    before do
+      catalog = {
+        version: 1,
+        categories: [],
+        plugins: { example: { official: true, name: "Example", url: "https://example.com/", categories: ["deploy"] } }
+      }
+      snapshot = instance_double(Pathname, exist?: true, read: catalog.to_json)
+      allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+      allow(Rails.root).to receive(:join).and_call_original
+      allow(Rails.root).to receive(:join).with("tmp/plugins.json").and_return(snapshot)
+    end
+
+    include_examples "a directory with category links"
+  end
+
+  context "when the catalog cache fails" do
+    before do
+      allow(Rails.cache).to receive(:fetch).and_call_original
+      allow(Rails.cache).to receive(:fetch).with("plugin_catalog", any_args).and_raise(Errno::EACCES)
+    end
+
+    include_examples "a directory with category links"
+  end
+
   it "lists only official plugins and links to the full catalog in HTML and Markdown" do
     plugins = %w[buildkite-plugins example].to_h do |owner|
       id = "#{owner}/cache-buildkite-plugin"
