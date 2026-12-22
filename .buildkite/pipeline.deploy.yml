@@ -97,3 +97,23 @@ steps:
           propagate-aws-auth-tokens: true
           environment:
             - GH_TOKEN
+
+  - label: ":mag: Check live docs after deployment"
+    depends_on: "deploy-eks"
+    branches: main
+    agents:
+      queue: hosted
+    timeout_in_minutes: 2
+    soft_fail: true
+    command: |
+      if python3 scripts/release-checks/check.py > release-check.log 2>&1; then
+        cat release-check.log
+      else
+        cat release-check.log
+        {
+          echo '**Live docs check failed after deployment.** See the job log for details.'
+          echo
+          head -n 10 release-check.log | sed 's/^/    /'
+        } | buildkite-agent annotate --context release-check --style warning
+        exit 1
+      fi

@@ -1,14 +1,16 @@
 require 'rails_helper'
 
 RSpec.describe "Legacy documentation redirects" do
-  it "sends an old guide URL straight to the current page" do
-    get "/docs/guides/deploying-to-heroku"
+  JSON.parse(Rails.root.join("scripts/release-checks/redirects.json").read).each do |source, destination|
+    it "redirects #{source} straight to #{destination}" do
+      get source
 
-    expect(response).to have_http_status(:moved_permanently)
-    expect(response).to redirect_to("/docs/pipelines/deployments/with-heroku")
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to(destination)
 
-    follow_redirect!
-    expect(response).to have_http_status(:ok)
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+    end
   end
 
   it "preserves the Markdown extension and section when bypassing intermediate aliases" do
@@ -36,19 +38,13 @@ RSpec.describe "Legacy documentation redirects" do
     expect(response).to redirect_to("/docs/apis/rest-api/test-engine/runs.md")
   end
 
-  it "sends renamed pages under former namespaces straight to their final destinations" do
-    {
-      "/docs/agent/v3/artifacts" => "/docs/agent/cli/reference/artifact",
-      "/docs/builds/ignoring-a-commit.md" => "/docs/pipelines/configure/skipping.md#ignore-a-commit",
-      "/docs/packages/ruby" => "/docs/package-registries/ecosystems/ruby"
-    }.each do |old_path, current_path|
-      get old_path
+  it "preserves the section on a renamed Markdown page" do
+    get "/docs/builds/ignoring-a-commit.md"
 
-      expect(response).to have_http_status(:moved_permanently)
-      expect(response).to redirect_to(current_path)
-      follow_redirect!
-      expect(response).to have_http_status(:ok)
-    end
+    expect(response).to have_http_status(:moved_permanently)
+    expect(response).to redirect_to("/docs/pipelines/configure/skipping.md#ignore-a-commit")
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
   end
 
   it "returns a Markdown 404 directly for an unknown page under a moved namespace" do
@@ -73,10 +69,7 @@ RSpec.describe "Legacy documentation redirects" do
     expect(response).to redirect_to("/docs/pipelines/configure/tests/workflows/actions.md#send-slack-notification")
   end
 
-  it "keeps the pre-GA Test Analytics entry point without redirecting unknown paths" do
-    get "/docs/test-analytics/integrations"
-    expect(response).to redirect_to("/docs/pipelines/configure/tests")
-
+  it "does not redirect unknown Test Analytics paths" do
     get "/docs/test-analytics/non-existent-page"
     expect(response).to have_http_status(:not_found)
   end
@@ -86,7 +79,6 @@ RSpec.describe "Legacy documentation redirects" do
       "/docs/pipelines/speed-up-builds-with-bktec" => "/docs/pipelines/speed-up-builds-with-bktest",
       "/docs/pipelines/configure/tests/bktec/installing-and-using-the-client" => "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest",
       "/docs/pipelines/configure/tests/bktec/manual-test-selection" => "/docs/pipelines/configure/tests/bktest/manual-test-selection",
-      "/docs/test-engine/speed-up-builds-with-bktec" => "/docs/pipelines/speed-up-builds-with-bktest",
       "/docs/test-engine/bktec/installing-and-using-the-client" => "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest"
     }.each do |old_path, current_path|
       get old_path

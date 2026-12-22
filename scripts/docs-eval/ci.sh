@@ -2,6 +2,7 @@
 set -euo pipefail
 
 python3 -B -m unittest discover -s scripts/docs-eval
+python3 -B -m unittest discover -s scripts/release-checks
 
 image="docs-eval:${BUILDKITE_JOB_ID}"
 docker buildx build --load --target runtime --build-arg RAILS_ENV=production --tag "$image" .
