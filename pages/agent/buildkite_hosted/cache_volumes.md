@@ -57,6 +57,7 @@ steps:
     cache:
       paths:
         - "vendor/bundle"
+        - "/tmp/volume"
       size: 20g
       name: "bundle-volume"
 ```
@@ -67,18 +68,11 @@ steps:
 
 ### Required attributes
 
-<table data-attributes data-attributes-required>
+<table class="responsive-table responsive-table--single-column-rows" data-attributes data-attributes-required>
   <tr>
     <td><code>paths</code></td>
     <td>
-      A list of paths to volumes. Paths are relative to the working directory of the step.<br/>
-      Absolute references can be provided in the <code>cache</code> paths configuration relative to the root of the instance.<br/>
-      <em>Example:</em><br/>
-      <code>- ".volume"</code><br/>
-      <code>- "/tmp/volume"</code><br/>
-      Be aware that if you do not need to include other <a href="#volume-configuration-optional-attributes">optional attributes</a> and you only need to define a single path for your volume, you can omit this <code>paths</code> attribute, and simply add your path to the end of the <code>cache</code> attribute or key.<br/>
-      <em>Example:</em><br/>
-      <code>cache: ".volume"</code>
+      An array of paths to cache. Use paths relative to the step's working directory or absolute paths from the root of the instance. The <a href="#volume-configuration-example">volume configuration example</a> shows both forms. For a single path without <a href="#volume-configuration-optional-attributes">optional attributes</a>, set <code>cache</code> directly, for example, <code>cache: ".volume"</code>.
     </td>
   </tr>
 </table>
@@ -88,7 +82,7 @@ steps:
 
 ### Optional attributes
 
-<table data-attributes data-attributes-optional>
+<table class="responsive-table responsive-table--single-column-rows" data-attributes data-attributes-optional>
   <tr>
     <td><code>name</code></td>
     <td>

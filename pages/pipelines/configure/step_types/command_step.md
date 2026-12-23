@@ -43,26 +43,23 @@ The results of running the commands defined in separate command steps are not gu
 
 Required attributes:
 
-<table data-attributes data-attributes-required>
+<table class="responsive-table responsive-table--single-column-rows" data-attributes data-attributes-required>
   <tr>
     <td><code>command</code></td>
     <td>
-      The shell command/s to run during this step. This can be a single line of commands, or a list of commands that must all pass.<br/>
+      A shell command or an array of commands that must all pass. See the example below the table.<br/>
       <em>Example:</em> <code>"build.sh"</code><br/>
-      <em>Example:</em><br/>
-      <code>- "npm install"</code><br/>
-      <code>- "./tests.sh"</code><br/>
       <em>Alias:</em> <code>commands</code>
     </td>
   </tr>
 </table>
 
-```yml
+```yaml
 steps:
   - commands:
-    - "npm install && npm test"
-    - "extras/moretests.sh"
-    - "./build.sh"
+      - "npm install && npm test"
+      - "extras/moretests.sh"
+      - "./build.sh"
 ```
 {: codeblock-file="pipeline.yml"}
 
@@ -71,7 +68,7 @@ steps:
 
 Optional attributes:
 
-<table data-attributes>
+<table class="responsive-table responsive-table--single-column-rows" data-attributes>
   <tr id="agents">
     <td><code>agents</code></td>
     <td>
@@ -90,11 +87,8 @@ Optional attributes:
   <tr>
     <td><code>artifact_paths</code></td>
     <td>
-      The <a href="/docs/pipelines/configure/glob-pattern-syntax">glob path</a> or paths of <a href="/docs/agent/cli/reference/artifact">artifacts</a> to upload from this step. This can be a single line of paths separated by semicolons, or a list.<br/>
+      The <a href="/docs/pipelines/configure/glob-pattern-syntax">glob patterns</a> of <a href="/docs/agent/cli/reference/artifact">artifacts</a> to upload from this step. Specify a string with semicolon-separated paths or an <a href="/docs/pipelines/configure/artifacts#upload-artifacts-with-a-command-step">array of paths</a>.<br/>
       <em>Example:</em> <code>"logs/**/*;coverage/**/*"</code><br/>
-      <em>Example:</em><br/>
-      <code>- "logs/**/*"</code><br/>
-      <code>- "coverage/**/*"</code><br/>
       <em>Alias:</em> <code>artifacts</code>
     </td>
   </tr>
@@ -185,13 +179,7 @@ Optional attributes:
   <tr>
     <td><code>matrix</code></td>
     <td>
-      Either an array of values to be used in the matrix expansion, or a single <code>setup</code> key, and an optional <code>adjustments</code> key.<br/>
-      <code>steps:<br/>
-- label: "{{matrix}} build"<br/>
-&nbsp;&nbsp;command: "echo '.buildkite/steps/build-binary.sh {{matrix}}'"<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;matrix:<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;- "macOS"<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;- "Linux"<code>
+      An array of values or a map with a <code>setup</code> key and an optional <code>adjustments</code> key. See <a href="#matrix-attributes">Matrix attributes</a> for examples of both forms.
     </td>
   </tr>
   <tr id="parallelism">
@@ -204,20 +192,13 @@ Optional attributes:
   <tr id="plugins">
     <td><code>plugins</code></td>
     <td>
-      An array of <a href="/docs/pipelines/integrations/plugins">plugins</a> for this step.<br/>
-      <em>Example:</em><br/>
-      <code>- docker-compose#v1.0.0:<br/>
-&nbsp;&nbsp;&nbsp;&nbsp;run: app</code><br/>
-      For a step that only needs one plugin, you may use the singular <a href="/docs/pipelines/integrations/plugins/using#adding-a-single-plugin"><code>plugin</code></a> attribute for convenience.
+      An array of <a href="/docs/pipelines/integrations/plugins">plugins</a> for this step. See <a href="/docs/pipelines/integrations/plugins/using#configuring-plugins">Configuring plugins</a> for examples. For a single plugin, you can also use the <a href="/docs/pipelines/integrations/plugins/using#adding-a-single-plugin"><code>plugin</code></a> attribute.
     </td>
   </tr>
   <tr id="priority">
     <td><code>priority</code></td>
     <td>
-      Adjust the <a href="/docs/pipelines/configure/workflows/job-priority">priority</a> for a specific job, as a positive or negative integer.<br/>
-      <em>Example:</em><br/>
-      <code>- command: "will-run-first.sh"<br/>
-      &nbsp;&nbsp;priority: 1</code>
+      An integer that sets the job's priority. The default is <code>0</code>. See <a href="/docs/pipelines/configure/workflows/job-priority#prioritizing-specific-jobs">Prioritizing specific jobs</a> for an example.
     </td>
   </tr>
   <tr>
@@ -280,7 +261,7 @@ The `image` attribute can be used with either the [Agent Stack for Kubernetes](/
 
 - If you are using Buildkite hosted agents, support for the `image` attribute is experimental and subject to change.
 
-<table>
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code>image</code></td>
     <td>
@@ -345,7 +326,7 @@ For `flags`, `commit_verification`, and `sparse`, an explicit entry in the step'
 > 📘
 > The agent's `--no-git-submodules` flag retains a hard veto over `checkout.submodules`. If an agent starts with that flag, it forces `BUILDKITE_GIT_SUBMODULES=false` regardless of the value emitted by the pipeline, and the build log emits a protected-environment-variable notice.
 
-<table>
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code>skip</code></td>
     <td>
@@ -378,19 +359,13 @@ For `flags`, `commit_verification`, and `sparse`, an explicit entry in the step'
     <td><code>flags</code></td>
     <td>
       A map of git operation names to flag strings. Each key sets the corresponding <code>BUILDKITE_GIT_*_FLAGS</code> environment variable. When pipeline-level and step-level <code>flags</code> are both present, step-level values win per key and pipeline-level values are inherited for any key the step omits. Valid keys: <code>clone</code>, <code>fetch</code>, <code>checkout</code>, <code>clean</code>.<br/>
-      <em>Example:</em><br/>
-      <code>clone: "--filter=blob:none"</code><br/>
-      <code>fetch: "--prune"</code>
+      See the <a href="#checkout-attributes-checkout-example">checkout example</a>.
     </td>
   </tr>
   <tr>
     <td><code>sparse</code></td>
     <td>
-      A map that enables <a href="https://git-scm.com/docs/git-sparse-checkout">git sparse checkout</a>, populating only the listed paths in the working directory. Contains a single key, <code>paths</code>, which accepts a string or a list of strings. Emitted as <a href="/docs/pipelines/configure/environment-variables#BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS"><code>BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS</code></a>. Requires git 2.26 or later; the agent falls back to a full checkout on older git versions. Submodules are not initialized when sparse checkout is enabled.<br/>
-      <em>Example:</em><br/>
-      <code>paths:<br/>
-&nbsp;&nbsp;- ".buildkite/"<br/>
-&nbsp;&nbsp;- "src/"</code>
+      A map that enables <a href="https://git-scm.com/docs/git-sparse-checkout">Git sparse checkout</a>. The <code>paths</code> key accepts a string or an array of strings. The agent sets <a href="/docs/pipelines/configure/environment-variables#BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS"><code>BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS</code></a> to these paths. Sparse checkout skips submodules and requires Git 2.26 or later. With older Git versions, the agent falls back to a full checkout. See <a href="/docs/pipelines/configure/git-checkout#sparse-checkout">Sparse checkout</a> for an example.
     </td>
   </tr>
   <tr>
@@ -413,6 +388,10 @@ For `flags`, `commit_verification`, and `sparse`, an explicit entry in the step'
     </td>
   </tr>
 </table>
+
+### Checkout example
+
+This step combines a shallow clone, custom Git flags, and sparse checkout:
 
 ```yaml
 steps:
@@ -442,7 +421,21 @@ steps:
 
 ## Matrix attributes
 
-<table>
+To run the same command once for each value, set `matrix` to an array. This example creates two jobs, one for each target platform:
+
+```yaml
+steps:
+  - label: "{{matrix}} build"
+    command: "./build.sh {{matrix}}"
+    matrix:
+      - "macOS"
+      - "Linux"
+```
+{: codeblock-file="pipeline.yml"}
+
+To combine multiple dimensions or customize specific combinations, set `matrix` to a map with the following attributes:
+
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code>setup</code></td>
     <td>

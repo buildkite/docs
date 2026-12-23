@@ -40,17 +40,11 @@ In the Buildkite web interface, there is a [Job Retries Report section](https://
 
 The `retry` attribute requires one of the following attributes:
 
-<table>
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code><a href="#retry-attributes-automatic-retry-attributes">automatic</a></code></td>
     <td>
-      Whether to allow a job to retry automatically. This field accepts a boolean value, individual retry conditions, or a list of multiple different retry conditions.<br/> If set to <code>true</code>, the retry conditions are set to the default value.<br/>
-      <em>Default value:</em><br/>
-      <code>exit_status: "*"</code><br/>
-      <code>signal: "*"</code><br/>
-      <code>signal_reason: "*"</code><br/>
-      <code>limit: 2</code><br/>
-      <em>Example:</em> <code>true</code>
+      Whether to retry a job automatically. Specify a boolean, a single retry condition, or an array of conditions. Set <code>automatic</code> to <code>true</code> to use the <a href="#retry-attributes-automatic-retry-attributes">default retry conditions</a>.
     </td>
   </tr>
   <tr>
@@ -90,9 +84,23 @@ steps:
 
 ### Automatic retry attributes
 
+Setting `retry.automatic` to `true` is equivalent to specifying these defaults:
+
+```yaml
+steps:
+  - command: "tests.sh"
+    retry:
+      automatic:
+        exit_status: "*"
+        signal: "*"
+        signal_reason: "*"
+        limit: 2
+```
+{: codeblock-file="pipeline.yml"}
+
 The `retry.automatic` attribute has the following optional attributes:
 
-<table>
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code>exit_status</code></td>
     <td>
@@ -193,7 +201,7 @@ steps:
 
 The `retry.manual` attribute has the following optional attributes:
 
-<table>
+<table class="responsive-table responsive-table--single-column-rows">
   <tr>
     <td><code>allowed</code></td>
     <td>
