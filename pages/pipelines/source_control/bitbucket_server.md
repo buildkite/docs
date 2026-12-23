@@ -1,34 +1,29 @@
-# Bitbucket Server
+# Bitbucket Data Center
 
-Buildkite integrates with Bitbucket Server to provide automated builds based on your source control. This guide shows you how to set up your Bitbucket Server builds with Buildkite. You can run a build every time you push code to Bitbucket Server, using a webhook that you create in your Bitbucket Server.
+To trigger builds from Bitbucket Data Center, select **Bitbucket Server** as the repository provider in Buildkite Pipelines. If Atlassian hosts your repositories, follow the [Bitbucket Cloud guide](/docs/pipelines/source-control/bitbucket) instead.
 
-> 📘 Buildkite plan availability and Bitbucket Server version
-> Bitbucket Server is only available to Buildkite customers on [Pro or Enterprise](https://buildkite.com/pricing) plans.
-> This guide is based on Bitbucket Server version 7.11.1. Earlier or later versions may have variations in the interface.
+Atlassian [ended support for Bitbucket Server](https://www.atlassian.com/licensing/server-end-of-support) on February 15, 2024. Buildkite Pipelines still uses the **Bitbucket Server** label for the Data Center integration.
 
-## Step 1: connect Bitbucket Server and set up a pipeline
+## Connect Bitbucket Data Center
 
-1. Select **Settings** to open the **Organization Settings** page.
-1. Navigate to **Repository Providers**.
-1. Select **Bitbucket Server**.
-1. In **URLs**, enter the address of your Bitbucket Server, including a port if needed. For example, `localhost:8000`. You can also restrict which network addresses are allowed to trigger builds using webhooks in **Allowed IP Addresses** in **Network Settings**.
+The Bitbucket Data Center integration is available on the [Pro and Enterprise plans](https://buildkite.com/pricing).
+
+1. In your Buildkite organization, select **Settings** > **Repository Providers** > **Bitbucket Server**.
+1. In **URLs**, enter the full URL of your Bitbucket Data Center instance, for example, `https://bitbucket.example.com`. Include the port if needed.
+1. Optional: To restrict which IP addresses can trigger builds, select **Network Settings** > **Allowed IP Addresses** and enter the allowed addresses.
 1. Select **Save Settings**.
-1. Set up a pipeline as normal. Refer to [Pipelines](/docs/pipelines) for more information.
+1. [Create a pipeline](/docs/pipelines/getting-started#create-your-own-pipeline-create-a-pipeline) using your Bitbucket Data Center repository URL.
 
-## Step 2: confirm your setup
+## Set up the webhook
 
-If your configuration worked, Buildkite automatically recognizes your repository URL as a Bitbucket Server repository. To check this, go to **Pipelines** > your specific pipeline > **Settings**. You should see **Bitbucket Server** on the side as a configurable area for your pipeline.
+The webhook lets Bitbucket Data Center trigger builds in Buildkite Pipelines when you push code or open a pull request.
 
-## Step 3: work through the in-app guide to set up your webhook
-
-Buildkite includes built-in instructions on how to set up a Bitbucket Server webhook. This webhook allows Bitbucket Server to trigger Buildkite builds in response to events like code pushes and pull requests.
-
-1. Navigate to **Pipelines** > your specific pipeline > **Settings** > **Bitbucket Server**.
-1. Select **Bitbucket Server Setup Instructions**.
-1. Follow the on screen instructions to configure your webhook.
+1. Select **Pipelines** > your pipeline > **Settings**. If Buildkite Pipelines recognizes the repository URL, **Bitbucket Server** appears in the sidebar.
+1. Select **Bitbucket Server** and open the webhook setup instructions.
+1. Follow the instructions for **Bitbucket Server 7.0 or later** to create the webhook in Bitbucket Data Center. You need repository administrator permissions in Bitbucket Data Center.
 
 > 📘 Accessing private repositories
-> Connecting Bitbucket Server to Buildkite configures webhooks and commit statuses. To give your agents access to clone private repositories, you need to configure code access separately. The recommended approach is to store an SSH key as a [Buildkite secret](/docs/pipelines/security/secrets/buildkite-secrets) and reference it with [`checkout.ssh_secret`](/docs/pipelines/configure/git-checkout#ssh-key-from-buildkite-secrets) in your pipeline YAML. For full setup instructions, see [self-hosted agent code access](/docs/agent/self-hosted/code-access) or [Buildkite hosted agent code access](/docs/agent/buildkite-hosted/code-access).
+> To let agents clone private repositories, configure code access separately. Store an SSH key as a [Buildkite secret](/docs/pipelines/security/secrets/buildkite-secrets) and reference it with [`checkout.ssh_secret`](/docs/pipelines/configure/git-checkout#ssh-key-from-buildkite-secrets) in your pipeline YAML. For full setup instructions, see [self-hosted agent code access](/docs/agent/self-hosted/code-access) or [Buildkite hosted agent code access](/docs/agent/buildkite-hosted/code-access).
 
 ## Branch configuration and settings
 

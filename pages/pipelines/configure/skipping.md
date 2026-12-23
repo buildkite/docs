@@ -46,8 +46,8 @@ Fix readme typos
 
 For more advanced build filtering and commit skipping, see the [Using conditionals](/docs/pipelines/configure/conditionals) guide.
 
-> 🚧 Skipping commits with Bitbucket Server
-> Not all webhooks from Bitbucket Server contain the commit message. When a commit message is not included in a webhook, the build will run.
+> 🚧 Skipping commits with Bitbucket Data Center
+> If a [Bitbucket Data Center](/docs/pipelines/source-control/bitbucket-server) webhook omits the commit message, Buildkite Pipelines can't detect the skip instruction and runs the build.
 
 ## Ignore pull requests
 

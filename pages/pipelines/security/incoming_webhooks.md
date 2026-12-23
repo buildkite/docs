@@ -18,7 +18,7 @@ IP filtering is available for:
 
 - GitHub
 - GitHub Enterprise Server
-- Bitbucket Server (not Bitbucket Cloud)
+- [Bitbucket Data Center](/docs/pipelines/source-control/bitbucket-server) (not Bitbucket Cloud)
 - GitLab Community
 - GitLab Enterprise
 

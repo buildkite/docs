@@ -61,6 +61,8 @@ exceptions:
   - Bamboo
   - Basecamp Campfire
   - Bitbucket
+  - Bitbucket Cloud
+  - Bitbucket Data Center
   - Bitbucket Server
   - bktec
   - bktest

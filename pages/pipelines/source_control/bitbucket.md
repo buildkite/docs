@@ -1,8 +1,8 @@
-# Bitbucket
+# Bitbucket Cloud
 
-Buildkite integrates with [Bitbucket](https://bitbucket.org/) to provide automated builds based on your source control. You can run a build every time you push code to Bitbucket, and pull requests can have their build status live-updated as builds progress.
+Buildkite Pipelines can run builds when you push code to [Bitbucket Cloud](https://bitbucket.org/) and update the build status on pull requests.
 
-This guide shows you how to set up your Bitbucket builds with Buildkite.
+If you host your own Bitbucket instance, follow the [Bitbucket Data Center guide](/docs/pipelines/source-control/bitbucket-server) instead.
 
 > 📘 Bitbucket Cloud SSH hostname migration
 > Atlassian [moved Bitbucket Cloud SSH access](https://community.atlassian.com/forums/discussion/3234032/upcoming-change-to-bitbucket-cloud-ssh-access-move-from-bitbucket-org-to-ssh-bitbucket-org) from `bitbucket.org` to `ssh.bitbucket.org`. From December 10, 2026, Git operations over SSH that use `bitbucket.org` fail. Update SSH repository URLs from `git@bitbucket.org:<workspace>/<repository>.git` to `git@ssh.bitbucket.org:<workspace>/<repository>.git`. HTTPS repository URLs are not affected. Buildkite recognizes both hostnames as Bitbucket Cloud. Updating a pipeline's repository URL preserves its Bitbucket provider settings and existing webhook URL. Before switching, ensure that your agents trust the `ssh.bitbucket.org` host key and that any network allowlists permit SSH access to the new hostname.
