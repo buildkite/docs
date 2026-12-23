@@ -20,6 +20,13 @@ RSpec.describe Page::MarkdownExport do
     expect(markdown).to include('echo ":rocket: \n"')
   end
 
+  it "makes generated image sources absolute without rewriting code examples" do
+    image = '<img alt="Diagram" src="/docs/assets/diagram.png" />'
+    markdown = described_class.format("#{image}\n`#{image}`", "/docs/example")
+
+    expect(markdown).to eq(%(<img alt="Diagram" src="https://buildkite.com/docs/assets/diagram.png" />\n`#{image}`))
+  end
+
   it "links to the Markdown homepage under the docs origin" do
     markdown = described_class.format("[Home](/docs#products)", "/docs/example")
     expect(markdown).to eq("[Home](https://buildkite.com/docs?format=md#products)")

@@ -32,5 +32,5 @@ fields:
   required: false
   desc: |
       A detail object containing further details on the span. Required when `section` is `http`, `sql`, or `annotation`.
-      Read [Detail objects](/docs/test-analytics/importing-json#json-test-results-data-reference-detail-objects)
+      Read [Detail objects](/docs/pipelines/configure/tests/test-collection/importing-json#json-test-results-data-reference-detail-objects)
   examples:

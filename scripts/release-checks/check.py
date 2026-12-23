@@ -21,6 +21,11 @@ PAGES = {
     "/docs/pipelines/configure/step-types/command-step", "/docs/apis/graphql/schemas/object/agent",
     "/docs/platform/cli/reference/build",
 } | {urldefrag(target).url for target in REDIRECTS.values()}
+EXPORTS = {
+    "/docs/llms-full.txt": "text/plain",
+    "/docs/pipelines.md": "text/markdown",
+    "/docs/pipelines/integrations/plugins/directory.md": "text/markdown",
+}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -41,14 +46,16 @@ def fetch(url):
     for attempt in range(2):
         try:
             with build_opener(NoRedirect).open(request, timeout=5) as response:
-                return response.status, None, response.read()
+                # Check the start of each export without downloading the full bundle.
+                limit = 1024 if url.removeprefix(SITE) in EXPORTS else None
+                return response.status, response.headers, response.read(limit)
         except HTTPError as error:
             error.close()
             if error.code < 500 or attempt:
-                return error.code, error.headers.get("Location"), b""
+                return error.code, error.headers, b""
         except (OSError, HTTPException) as error:
             if attempt:
-                return str(error), None, b""
+                return str(error), {}, b""
 
 
 def sitemap():
@@ -68,8 +75,15 @@ def check(path, pages, redirects):
     seen = set()
     while url not in seen and len(seen) < 10:
         seen.add(url)
-        status, location, body = fetch(url)
+        status, headers, body = fetch(url)
         chain.append(str(status))
+        if path in EXPORTS:
+            expected = EXPORTS[path]
+            media_type = headers.get("Content-Type", "").split(";")[0]
+            chain.append(media_type or "no content type")
+            if status != 200 or media_type != expected or not body.strip():
+                return chain, f"expected a direct, nonempty {expected} response"
+            return chain, None
         if status == 200:
             if url == SITE + "/docs" or url.startswith(SITE + "/docs/"):
                 canonical = Canonical()
@@ -82,6 +96,7 @@ def check(path, pages, redirects):
             if path in pages and len(seen) > 1:
                 return chain, "expected a direct 200"
             return chain, None
+        location = headers.get("Location")
         if status not in (301, 302, 307, 308) or not location:
             return chain, "expected a working docs page"
         target = urljoin(url, location)
@@ -101,7 +116,7 @@ def run(full, before):
     if full:
         routes = subprocess.check_output(["bin/rails", "runner", "scripts/release-checks/paths.rb"])
         redirects.update(json.loads(routes))
-    paths = sorted(pages | redirects | before.keys())
+    paths = sorted(pages | redirects | EXPORTS.keys() | before.keys())
     failures = [f"{path}: missing from sitemap" for path in sorted(PAGES - index)]
     results = {}
     with ThreadPoolExecutor(6) as pool:

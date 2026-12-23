@@ -22,5 +22,5 @@ fields:
   required: false
   type: array of span objects
   desc: |
-      Read [Span objects](/docs/test-analytics/importing-json#json-test-results-data-reference-span-objects)
+      Read [Span objects](/docs/pipelines/configure/tests/test-collection/importing-json#json-test-results-data-reference-span-objects)
   examples:

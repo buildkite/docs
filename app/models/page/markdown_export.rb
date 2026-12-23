@@ -10,7 +10,7 @@ class Page::MarkdownExport
   LINK = %r{
     (?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)
     |<code\b[^>]*>[^<]*</code>
-    |(?<prefix>\]\(\s*<?|^[ ]{0,3}\[[^\]]+\]:\s*<?|\bhref=["']|<(?=https?://))(?<url>[^\s)<>"']+)
+    |(?<prefix>\]\(\s*<?|^[ ]{0,3}\[[^\]]+\]:\s*<?|\b(?:href|src)=["']|<(?=https?://))(?<url>[^\s)<>"']+)
     |(?<![^\s(])(?<bare>https?://buildkite\.com/docs(?=[/?\#\s.,;:!)]|$)[^\s)<>"']*)
   }x
 

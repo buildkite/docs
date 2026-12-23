@@ -1,4 +1,4 @@
-# Preserve the explicit Markdown format across redirects between docs pages,
+# Preserve the query string and Markdown format across redirects between docs pages,
 # including both routing aliases and controller-level canonicalization.
 class MarkdownRedirectMiddleware
   def initialize(app)
@@ -7,12 +7,13 @@ class MarkdownRedirectMiddleware
 
   def call(env)
     status, headers, body = @app.call(env)
-    if status.in?([301, 302, 307, 308]) && env["PATH_INFO"].match?(%r{\A/docs(?:/.*)?\.md\z}) && headers["location"]
+    if status.in?([301, 302, 307, 308]) && headers["location"]
       request = ActionDispatch::Request.new(env)
       location = URI.parse(headers["location"])
       if (location.host.nil? || headers["location"].start_with?("#{request.base_url}/")) &&
           location.path&.match?(%r{\A/docs(?:/[\w-]+)*\z})
-        location.path += ".md"
+        location.path += ".md" if request.path.end_with?(".md")
+        location.query ||= request.query_string if request.query_string.present?
         headers["location"] = location.to_s
       end
     end

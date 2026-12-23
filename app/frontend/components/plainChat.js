@@ -13,6 +13,14 @@ export function syncPlainChatTheme(theme) {
   window.Plain.update({ theme: PLAIN_THEME_MAP[theme] || "auto" });
 }
 
+// Plain renders the launcher asynchronously and can replace it after a chat.
+function labelLauncher(root) {
+  const launcher = root.querySelector("button.launcher");
+  if (launcher && !launcher.hasAttribute("aria-label")) {
+    launcher.setAttribute("aria-label", "Support chat");
+  }
+}
+
 // Plain mounts its widget as a plain child of <body>. Turbo replaces <body>
 // wholesale on every navigation, which would destroy that element and leave
 // Plain.open() updating a detached node. #plain-chat-turbo-wrapper is a
@@ -23,17 +31,26 @@ function preservePlainChatAcrossNavigations() {
   const wrapper = document.getElementById("plain-chat-turbo-wrapper");
   if (!wrapper) return;
 
-  const plainChat = document.getElementById("plain-chat");
-  if (plainChat) {
-    if (plainChat.parentElement !== wrapper) wrapper.appendChild(plainChat);
-    return;
+  function mount(widget) {
+    if (widget.parentElement === wrapper) return;
+    wrapper.appendChild(widget);
+    const root = widget.shadowRoot;
+    if (!root) return;
+    labelLauncher(root);
+    new MutationObserver(() => labelLauncher(root)).observe(root, {
+      childList: true,
+      subtree: true,
+    });
   }
+
+  const plainChat = document.getElementById("plain-chat");
+  if (plainChat) return mount(plainChat);
 
   const observer = new MutationObserver(() => {
     const el = document.getElementById("plain-chat");
     if (el) {
-      wrapper.appendChild(el);
       observer.disconnect();
+      mount(el);
     }
   });
   observer.observe(document.body, { childList: true });

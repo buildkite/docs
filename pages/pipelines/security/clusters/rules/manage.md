@@ -59,11 +59,11 @@ where:
 
     Pipeline UUID values for `source_pipeline` and `target_pipeline` can be obtained:
 
-      * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
+    * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
         1. Select **Pipelines** (in the global navigation) > the specific pipeline > **Settings**.
         1. Once on the **Pipeline Settings** page, copy the `UUID` value from the **GraphQL API Integration** section
 
-      * By running the [List pipelines](/docs/apis/rest-api/pipelines#list-pipelines) REST API query to obtain this value from `id` in the response from the specific pipeline. For example:
+    * By running the [List pipelines](/docs/apis/rest-api/pipelines#list-pipelines) REST API query to obtain this value from `id` in the response from the specific pipeline. For example:
 
         ```bash
         curl -H "Authorization: Bearer $TOKEN" \
@@ -126,11 +126,11 @@ where:
 
     Pipeline UUID values for `source_pipeline` and `target_pipeline` can be obtained:
 
-      * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
+    * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
         1. Select **Pipelines** (in the global navigation) > the specific pipeline > **Settings**.
         1. Once on the **Pipeline Settings** page, copy the `UUID` value from the **GraphQL API Integration** section
 
-      * By running the `getCurrentUsersOrgs` GraphQL API query to obtain the organization slugs for the current user's accessible organizations, then [getOrgPipelines](/docs/apis/graphql/schemas/query/organization) query to obtain the pipeline's `uuid` in the response. For example:
+    * By running the `getCurrentUsersOrgs` GraphQL API query to obtain the organization slugs for the current user's accessible organizations, then [getOrgPipelines](/docs/apis/graphql/schemas/query/organization) query to obtain the pipeline's `uuid` in the response. For example:
 
         Step 1. Run `getCurrentUsersOrgs` to obtain the organization slug values in the response for the current user's accessible organizations:
 
@@ -280,11 +280,11 @@ where:
 
     Pipeline UUID values for `source_pipeline` and `target_pipeline` can be obtained:
 
-      * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
-          1. Select **Pipelines** (in the global navigation) > the specific pipeline > **Settings**.
-          1. Once on the **Pipeline Settings** page, copy the `UUID` value from the **GraphQL API Integration** section
+    * From the **Pipeline Settings** page of the appropriate pipeline. To do this:
+        1. Select **Pipelines** (in the global navigation) > the specific pipeline > **Settings**.
+        1. Once on the **Pipeline Settings** page, copy the `UUID` value from the **GraphQL API Integration** section
 
-      * By running the `getCurrentUsersOrgs` GraphQL API query to obtain the organization slugs for the current user's accessible organizations, then [getOrgPipelines](/docs/apis/graphql/schemas/query/organization) query to obtain the pipeline's `uuid` in the response. For example:
+    * By running the `getCurrentUsersOrgs` GraphQL API query to obtain the organization slugs for the current user's accessible organizations, then [getOrgPipelines](/docs/apis/graphql/schemas/query/organization) query to obtain the pipeline's `uuid` in the response. For example:
 
           Step 1. Run `getCurrentUsersOrgs` to obtain the organization slug values in the response for the current user's accessible organizations:
 

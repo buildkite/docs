@@ -13,11 +13,17 @@ RSpec.describe "Legacy documentation redirects" do
     end
   end
 
-  it "preserves the Markdown extension and section when bypassing intermediate aliases" do
-    get "/docs/guides/skipping-a-build.md"
+  it "keeps repeated and encoded query parameters on a legacy URL" do
+    get "/docs/guides/artifacts?utm_source=a&tag=b%2Bc&tag=d"
+
+    expect(response).to redirect_to("/docs/pipelines/configure/artifacts?utm_source=a&tag=b%2Bc&tag=d")
+  end
+
+  it "preserves the Markdown extension, query, and section when bypassing intermediate aliases" do
+    get "/docs/guides/skipping-a-build.md?utm_source=a"
 
     expect(response).to have_http_status(:moved_permanently)
-    expect(response).to redirect_to("/docs/pipelines/configure/skipping.md#ignore-a-commit")
+    expect(response).to redirect_to("/docs/pipelines/configure/skipping.md?utm_source=a#ignore-a-commit")
 
     follow_redirect!
     expect(response).to have_http_status(:ok)

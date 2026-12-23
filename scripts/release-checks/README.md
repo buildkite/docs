@@ -2,6 +2,8 @@
 
 After deployment, Buildkite Pipelines checks the live sitemap, representative pages, and the legacy URLs in [redirects.json](redirects.json). The same redirect examples run against the candidate app in RSpec. Each example must return a single 301 to the exact destination, including any fragment. The check verifies the destination's HTTP status and canonical URL, but doesn't check whether the fragment exists in the HTML.
 
+The check also requests `llms-full.txt` and the Markdown versions of the Pipelines landing page and plugins directory. Each must return a direct 200 with the expected content type and a nonempty body. The check reads only the first 1,024 bytes of each export.
+
 Run the sample from the repository root with Python 3.9 or later. It uses only the standard library:
 
 ```bash

@@ -326,6 +326,7 @@ Rails.application.routes.draw do
   moved_page.call("/docs/pipelines/dependencies", "/docs/pipelines/configure/depends-on")
   moved_page.call("/docs/pipelines/deployments/deployment-plugins", "https://buildkite.com/resources/plugins/category/deploy/")
   moved_page.call("/docs/pipelines/deployments/to-heroku", "/docs/pipelines/deployments/with-heroku")
+  moved_page.call("/docs/pipelines/dynamic-pipelines", "/docs/pipelines/configure/dynamic-pipelines")
   moved_page.call("/docs/pipelines/emoji", "/docs/platform/emojis")
   moved_page.call("/docs/pipelines/emojis", "/docs/platform/emojis")
   moved_page.call("/docs/pipelines/example-pipelines", "/docs/pipelines/configure/example-pipelines")
@@ -367,6 +368,7 @@ Rails.application.routes.draw do
   moved_page.call("/docs/pipelines/integrations/other/slack", "/docs/pipelines/integrations/notifications/slack")
   moved_page.call("/docs/pipelines/integrations/other/slack-workspace", "/docs/pipelines/integrations/notifications/slack-workspace")
   moved_page.call("/docs/pipelines/job-minutes", "https://buildkite.com/pricing/")
+  moved_page.call("/docs/pipelines/limits", "/docs/platform/limits#pipelines-limits")
   moved_page.call("/docs/pipelines/links-and-images-in-log-output", "/docs/pipelines/configure/links-and-images-in-log-output")
   moved_page.call("/docs/pipelines/managing-log-output", "/docs/pipelines/configure/managing-log-output")
   moved_page.call("/docs/pipelines/managing-priorities", "/docs/pipelines/configure/workflows/job-priority")
@@ -494,6 +496,7 @@ Rails.application.routes.draw do
 
   # Both former Test Engine namespaces lead directly to the same current pages.
   tests_path = "/docs/pipelines/configure/tests"
+  get "/docs/test-engine/bktec", to: redirect("#{tests_path}/bktest/installing-and-using-bktest")
   %w[/docs/test-analytics /docs/test-engine].each do |prefix|
     get prefix, to: redirect(tests_path)
     get "#{prefix}/usage-and-billing",      to: redirect(tests_path)

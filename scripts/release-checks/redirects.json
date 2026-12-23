@@ -5,6 +5,9 @@
   "/docs/packages/ruby": "/docs/package-registries/ecosystems/ruby",
   "/docs/agent/v2/upgrading-to-v2": "/docs/agent",
   "/docs/test-analytics/integrations": "/docs/pipelines/configure/tests",
+  "/docs/pipelines/dynamic-pipelines": "/docs/pipelines/configure/dynamic-pipelines",
+  "/docs/pipelines/limits": "/docs/platform/limits#pipelines-limits",
+  "/docs/test-engine/bktec": "/docs/pipelines/configure/tests/bktest/installing-and-using-bktest",
   "/docs/test-engine/speed-up-builds-with-bktec": "/docs/pipelines/speed-up-builds-with-bktest",
   "/docs/guides/skipping-a-build": "/docs/pipelines/configure/skipping#ignore-a-commit"
 }
