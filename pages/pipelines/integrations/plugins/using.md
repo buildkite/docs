@@ -19,8 +19,8 @@ steps:
           workdir: /app
 ```
 
-> 📘
-> Always specify a tag or commit (for example, <code>v1.2.3</code>) to prevent the plugin changing unexpectedly, and to prevent stale checkouts of plugins on your agent machines.
+> 📘 Plugin versions
+> [Pin each plugin](#pinning-plugin-versions) to a tag or commit. Without a version, different agents can run different commits of the same plugin.
 
 Not all plugins require a `command` attribute, for example:
 
@@ -246,15 +246,21 @@ For more information, see [Subdirectory plugins](/docs/pipelines/integrations/pl
 
 ## Pinning plugin versions
 
-To avoid a plugin's git tag contents being changed, you can use the commit SHA of the tag, for example using `docker-compose#287293c4` in the following example:
+If you specify only the plugin name, such as `docker-compose`, the Buildkite agent uses the plugin repository's default branch. When the agent clones the plugin, it checks out the latest commit on that branch.
 
-```yml
+By default, the agent reuses an existing checkout without fetching new commits. After you push a change to the default branch, rerunning the pipeline can still use the old commit. Only a fresh clone picks up the change automatically.
+
+To run the same plugin code on every agent even if a tag moves, pin the plugin to a commit SHA:
+
+```yaml
 steps:
   - command: echo 'Hello World'
     plugins:
       - docker-compose#287293c4:
           run: app
 ```
+
+To test changes to an unpinned plugin on a self-hosted agent, set [`plugins-always-clone-fresh`](/docs/agent/self-hosted/configure#plugins-always-clone-fresh) to `true`. The agent then clones plugins for each job instead of reusing cached checkouts.
 
 ## Referencing plugins from a specific branch
 
