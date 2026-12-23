@@ -9,8 +9,8 @@ Test Engine is the testing layer of [Buildkite Pipelines](/docs/pipelines). It c
 Use Test Engine to:
 
 - Detect and quarantine flaky tests so they stop blocking builds.
-- Split tests across parallel jobs to reduce build duration.
-- [Run tests with Test Scheduler](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#run-tests-with-test-scheduler) (private preview) so parallel jobs can pick up more work as they finish.
+- [Split tests across parallel jobs](/docs/pipelines/speed-up-builds-with-bktest) to reduce build duration.
+- [Run tests with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview) so parallel jobs can pick up more work as they finish.
 - Monitor test performance, reliability, and ownership over time.
 - Surface the slowest and least reliable tests in each suite.
 

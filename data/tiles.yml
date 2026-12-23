@@ -75,9 +75,9 @@ test_engine_features:
   - title: "Find and fix flaky tests"
     url: "/docs/pipelines/reduce-flaky-tests"
     desc: "Quickly identify which tests are the most disruptive for your team, and get a head-start on fixing them."
-  - title: "Reduce build times with bktest"
+  - title: "Run tests in parallel"
     url: "/docs/pipelines/speed-up-builds-with-bktest"
-    desc: "Split tests evenly across agents to reduce overall pipeline build times, and skip and mute flaky tests."
+    desc: "Run one test suite across parallel jobs with bktest test splitting or Test Scheduler (private preview), and skip or mute flaky tests."
 test_engine_guides:
   - title: "Test collection"
     links:

@@ -1,6 +1,17 @@
-# Speed up builds with bktest
+# Run tests in parallel
 
 [bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, uses your Test Engine [test suite](/docs/pipelines/configure/tests/test-suites) data to make your Buildkite pipelines run faster and be more reliable.
+
+bktest offers two ways to run one test suite across parallel jobs: [test splitting](#faster-build-times-with-test-splitting) and [test splitting with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview).
+
+| | Test splitting | Test splitting with Test Scheduler (private preview) |
+| --- | --- | --- |
+| How jobs get tests | Each job gets a fixed share, balanced using timing history | Jobs take batches from a shared pool as they finish |
+| Command | `bktest run` | `bktest pool plan`, then `bktest pool run` |
+| Pipeline shape | One parallel step | A planning step, then parallel workers |
+| Runners | All runners bktest supports | RSpec, pytest, Jest, Playwright, and Vitest |
+| Availability | Free, Pro, and Enterprise | Private preview, on request |
+| Good fit | Simplest setup, or a runner pools don't support | Uneven or unpredictable test times, where some jobs finish early |
 
 ## Faster build times with test splitting
 
