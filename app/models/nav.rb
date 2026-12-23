@@ -74,10 +74,11 @@ class Nav
   private
 
   # Depth-first search for the chain of nav nodes leading to the node whose
-  # path matches the target. Returns nil when no node matches.
+  # path matches the target, ignoring shortcut links to pages in other sections.
+  # Returns nil when no node matches.
   def find_trail(items, target, ancestors = [])
     items.each do |item|
-      next if item["type"] == "divider"
+      next if %w[divider link].include?(item["type"])
 
       trail = ancestors + [item]
       return trail if item["path"] == target

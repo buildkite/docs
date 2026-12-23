@@ -37,6 +37,15 @@ RSpec.feature "reading pages" do
     expect(page).to have_css("footer", count: 1)
   end
 
+  it "highlights a page only in its own section when another section has a shortcut to it" do
+    visit "/docs/pipelines/speed-up-builds-with-bktest"
+
+    within "nav[aria-label='Docs section']" do
+      expect(page).to have_link("Speed up builds with bktest", href: "/docs/pipelines/speed-up-builds-with-bktest")
+      expect(page.all("a.Nav__link--current").map(&:text)).to eq(["Overview"])
+    end
+  end
+
   it "gives the homepage a footer landmark outside main" do
     visit "/docs"
 

@@ -30,6 +30,7 @@
           path: "pipelines/getting-started-with-coding-agents"
         - name: "Speed up builds with bktest"
           path: "pipelines/speed-up-builds-with-bktest"
+          type: "link"
         - name: "Reduce flaky tests"
           path: "pipelines/reduce-flaky-tests"
         - name: "Buildkite Pipelines architecture"

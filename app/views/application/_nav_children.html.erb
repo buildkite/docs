@@ -13,7 +13,7 @@
 <li class="<%= li_classes %>"><%= render "nav_link",
   name: child["name"],
   path: child["path"],
-  current: current_nav_item && (current_nav_item[:path] == child["path"] || current_nav_item[:parents].include?(child["name"])),
+  current: current_nav_item && ((child["type"] != "link" && current_nav_item[:path] == child["path"]) || current_nav_item[:parents].include?(child["name"])),
   nav_level: nav_level,
   new_window: child["new_window"],
   pill: child["pill"],

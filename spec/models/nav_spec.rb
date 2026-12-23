@@ -79,6 +79,20 @@ RSpec.describe Nav do
       )
     end
 
+    it "ignores a shortcut link to the page from another section" do
+      data[0]["children"].unshift(
+        { "name" => "Introduction", "children" => [
+          { "name" => "Shortcut", "path" => "pipelines/configure/environment-variables", "type" => "link" }
+        ] }
+      )
+
+      trail = nav.breadcrumb_trail("pipelines/configure/environment-variables")
+
+      expect(trail.map { |node| node["name"] }).to eq(
+        ["Pipelines", "Configure", "Environment variables"]
+      )
+    end
+
     it "returns an empty array for an unknown path" do
       expect(nav.breadcrumb_trail("does/not/exist")).to eq([])
     end
