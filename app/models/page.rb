@@ -195,6 +195,22 @@ class Page
     front_matter.fetch(:description, extracted_data.fetch('shortDescription'))
   end
 
+  # The indexes run without a view. Never execute page ERB to get a summary.
+  def index_description
+    return unless exists?
+    return front_matter[:description].squish if front_matter[:description].present?
+
+    Commonmarker.parse(file.content).each do |node|
+      next unless node.type == :paragraph
+
+      text = Nokogiri::HTML.fragment(node.to_html).text.squish
+      next if text.empty? || text.include?("<%")
+
+      return text.split(/(?<=\.)\s/, 2).first.truncate(240, separator: " ")
+    end
+    nil
+  end
+
   # Should page render a table of contents?
   def toc?
     front_matter.fetch(:toc)

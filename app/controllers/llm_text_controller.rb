@@ -2,7 +2,7 @@
 
 class LLMTextController < ApplicationController
   def index
-    content = LLMText.generate
+    content = Rails.application.config.x.docs.llm_text || LLMText.generate
 
     render plain: content, content_type: "text/plain"
   end

@@ -201,9 +201,7 @@ Rails.application.routes.draw do
 
   get "/docs/basics/pipelines",                                                                      to: redirect("/docs/pipelines")
   get "/docs/builds",                                                                                to: redirect("/docs/pipelines/getting-started")
-  get "/docs/builds/artifacts",                                                                      to: redirect("/docs/pipelines/configure/artifacts")
   get "/docs/builds/parallelizing-builds",                                                           to: redirect("/docs/pipelines/best-practices/parallel-builds")
-  get "/docs/builds/scheduled-builds",                                                               to: redirect("/docs/pipelines/configure/workflows/scheduled-builds")
   get "/docs/builds/build-status-badges",                                                            to: redirect("/docs/pipelines/integrations/other/build-status-badges")
   get "/docs/builds/cc-menu",                                                                        to: redirect("/docs/pipelines/integrations/notifications/cc-menu")
   get "/docs/builds/docker-containerized-builds",                                                    to: redirect("/docs/pipelines/best-practices/docker-containerized-builds")
@@ -293,7 +291,6 @@ Rails.application.routes.draw do
   get "/docs/packages/manage-repositories",                                                          to: redirect("/docs/package-registries/registries/manage")
   get "/docs/packages/nodejs",                                                                       to: redirect("/docs/package-registries/ecosystems/javascript")
   get "/docs/packages/permissions",                                                                  to: redirect("/docs/package-registries/security/permissions")
-  get "/docs/packages/python",                                                                       to: redirect("/docs/package-registries/ecosystems/python")
   moved_page.call("/docs/pipelines/advantages/pipelines-advantages", "/docs/pipelines/advantages/buildkite-pipelines")
   moved_page.call("/docs/pipelines/archiving-and-deleting-pipelines", "/docs/pipelines/configure/workflows/archiving-and-deleting-pipelines")
   moved_page.call("/docs/pipelines/artifacts", "/docs/pipelines/configure/artifacts")
@@ -454,7 +451,7 @@ Rails.application.routes.draw do
   get "/docs/webhooks",                                                                              to: redirect("/docs/apis/webhooks")
 
   # Doc sections that don't have overview/index pages, so need redirecting
-  get "/docs/tutorials",                 to: redirect("/docs/pipelines/getting-started"), status: 302
+  get "/docs/tutorials", to: redirect("/docs/pipelines/getting-started", status: 302)
 
   # The old un-versioned URLs redirect to the current agent docs paths.
   moved_page.call("/docs/agent/installation", "/docs/agent/self-hosted/install")
@@ -486,7 +483,6 @@ Rails.application.routes.draw do
   moved_page.call("/docs/agent/uploading-pipelines", "/docs/agent/cli/reference/pipeline")
   moved_page.call("/docs/agent/upgrading", "/docs/agent/self-hosted/install#upgrade-agents")
   moved_page.call("/docs/agent/upgrading-to-v3", "/docs/agent/self-hosted/install#upgrade-agents")
-  get "/docs/clusters/queue-metrics",    to: redirect("/docs/pipelines/insights/queue-metrics",                  status: 301)
 
   # Old docs routes that we changed around during the development of the v3 agent docs
   moved_page.call("/docs/agent/upgrading-to-v2", "/docs/agent")
@@ -570,7 +566,8 @@ Rails.application.routes.draw do
         next if moved_pages.key?(source.sub(newer, "/docs/agent/v3"))
       end
 
-      get source.sub(newer, older), to: redirect(target)
+      legacy_path = source.sub(newer, older)
+      get legacy_path, to: redirect(target) unless moved_pages.key?(legacy_path)
     end
   end
 

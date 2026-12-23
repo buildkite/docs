@@ -1,3 +1,7 @@
+---
+description: Write YAML policies to restrict access to Buildkite secrets based on build attributes.
+---
+
 # Access policies for Buildkite secrets
 
 Access policies for Buildkite secrets:

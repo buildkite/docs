@@ -1,3 +1,7 @@
+---
+description: Inspect webhook payloads for agent connections, disconnections, and stops.
+---
+
 # Agent webhook events
 
 

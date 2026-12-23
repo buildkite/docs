@@ -1,3 +1,7 @@
+---
+description: Inspect the ping event that Buildkite Pipelines sends when webhook notification settings change.
+---
+
 # Ping events
 
 

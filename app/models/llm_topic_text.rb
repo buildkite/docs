@@ -72,14 +72,7 @@ class LLMTopicText
       next if should_skip_item?(child)
 
       if child["path"] && matches_topic?(child["path"])
-        # External nav entries (full URLs) have no Markdown version, so link them as-is
-        url = child["path"].start_with?("https://") ? child["path"] : "https://buildkite.com/docs/#{child['path']}.md"
-        description = descriptions[child["path"]]
-        if description
-          content << "- [#{child['name']}](#{url}): #{description}"
-        else
-          content << "- [#{child['name']}](#{url})"
-        end
+        content << LLMText.page_link(child)
       elsif child["children"]
         temp_content = []
         process_nav_children(child["children"], temp_content, heading_level + 1)
@@ -109,9 +102,5 @@ class LLMTopicText
   def should_skip_item?(item)
     item["path"]&.include?("apis/graphql/schemas/") ||
       item["path"]&.include?("pipelines/announcements/")
-  end
-
-  def descriptions
-    @descriptions ||= YAML.load_file(Rails.root.join("data", "llm_descriptions.yml")) || {}
   end
 end

@@ -1,3 +1,7 @@
+---
+description: Use the REST API to list Buildkite organizations and retrieve details about an organization.
+---
+
 # Organizations API
 
 The organizations API endpoint:

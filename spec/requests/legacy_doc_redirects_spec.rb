@@ -1,6 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe "Legacy documentation redirects" do
+  it "temporarily redirects tutorials to the getting started guide" do
+    get "/docs/tutorials"
+
+    expect(response).to have_http_status(:found)
+    expect(response).to redirect_to("/docs/pipelines/getting-started")
+  end
+
   JSON.parse(Rails.root.join("scripts/release-checks/redirects.json").read).each do |source, destination|
     it "redirects #{source} straight to #{destination}" do
       get source

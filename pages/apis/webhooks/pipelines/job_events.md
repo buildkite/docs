@@ -1,3 +1,7 @@
+---
+description: Inspect webhook payloads for job lifecycle events in Buildkite Pipelines.
+---
+
 # Job webhook events
 
 

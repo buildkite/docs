@@ -9,7 +9,7 @@ class LLMTopicTextController < ApplicationController
       return
     end
 
-    content = LLMTopicText.generate(topic_slug)
+    content = Rails.cache.fetch("llm_topic_text/#{topic_slug}", expires_in: 1.hour) { LLMTopicText.generate(topic_slug) }
 
     render plain: content, content_type: "text/plain"
   end

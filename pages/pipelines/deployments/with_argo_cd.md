@@ -1,3 +1,7 @@
+---
+description: Use Buildkite Pipelines with Argo CD to deploy applications to Kubernetes.
+---
+
 # Deploying with Argo CD
 
 [Argo CD](https://argoproj.github.io/cd/):

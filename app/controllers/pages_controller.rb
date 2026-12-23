@@ -53,7 +53,7 @@ class PagesController < ApplicationController
   end
 
   def render_markdown(path, body)
-    response.headers["Link"] = %(<#{request.base_url}#{path}>; rel="canonical")
+    response.headers["Link"] = %(<#{request.base_url}#{path}>; rel="canonical", </docs/llms.txt>; rel="describedby"; type="text/plain")
     render plain: Page::MarkdownExport.format(body, path), content_type: "text/markdown"
   end
 

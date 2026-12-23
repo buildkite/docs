@@ -1,3 +1,7 @@
+---
+description: Compare Linux hosted agent sizes, architectures, images, and concurrency limits in Buildkite Pipelines.
+---
+
 # Linux hosted agents
 
 Buildkite's Linux hosted agents are:

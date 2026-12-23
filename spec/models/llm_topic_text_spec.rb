@@ -77,19 +77,6 @@ RSpec.describe LLMTopicText do
     ].map(&:deep_stringify_keys)
   end
 
-  let(:descriptions) do
-    {
-      "pipelines/getting-started" => "Step-by-step tutorial for creating your first pipeline.",
-      "pipelines/configure" => "Overview of pipeline configuration.",
-      "pipelines/configure/step-types" => "Index of available step types.",
-      "pipelines/configure/dynamic-pipelines" => "Generating pipeline steps at runtime.",
-      "pipelines/configure/dynamic-pipelines/if-changed" => "Conditionally run steps based on file changes.",
-      "agent" => "Overview of the Buildkite agent.",
-      "agent/self-hosted" => "Running agents on your own infrastructure.",
-      "agent/self-hosted/security" => "Security hardening for self-hosted agents."
-    }
-  end
-
   let(:topics) do
     {
       "pipeline-configurations" => {
@@ -116,9 +103,6 @@ RSpec.describe LLMTopicText do
   let(:nav) { double("Nav", data: nav_data) }
 
   before do
-    allow(YAML).to receive(:load_file)
-      .with(Rails.root.join("data", "llm_descriptions.yml"))
-      .and_return(descriptions)
     allow(YAML).to receive(:load_file)
       .with(Rails.root.join("data", "llm_topics.yml"))
       .and_return(topics)
@@ -171,9 +155,8 @@ RSpec.describe LLMTopicText do
         expect(result).not_to include("agent")
       end
 
-      it "includes descriptions for matching pages" do
-        expect(result).to include("Overview of pipeline configuration.")
-        expect(result).to include("Index of available step types.")
+      it "prefers the page description over the opening paragraph" do
+        expect(result).to include("dynamic-pipelines.md): Generate pipeline steps at build time in Buildkite Pipelines.")
       end
     end
 

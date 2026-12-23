@@ -1,3 +1,7 @@
+---
+description: Inspect the webhook payload for agent registration attempts that IP restrictions block.
+---
+
 # Agent token events
 
 ## Events

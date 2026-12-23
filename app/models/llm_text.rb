@@ -11,6 +11,15 @@ class LLMText
     def generate
       new(Rails.application.config.default_nav).generate
     end
+
+    def page_link(item)
+      path = item.fetch("path")
+      return "- [#{item['name']}](#{path})" if path.start_with?("https://")
+
+      link = "- [#{item['name']}](https://buildkite.com/docs/#{path}.md)"
+      description = Page.new(nil, path).index_description
+      description ? "#{link}: #{description}" : link
+    end
   end
 
   def generate
@@ -64,15 +73,7 @@ class LLMText
       next if should_skip_item?(child)
 
       if child["path"]
-        # This is a leaf node with a path - add it as a link
-        # External nav entries (full URLs) have no Markdown version, so link them as-is
-        url = child["path"].start_with?("https://") ? child["path"] : "https://buildkite.com/docs/#{child['path']}.md"
-        description = descriptions[child["path"]]
-        if description
-          content << "- [#{child['name']}](#{url}): #{description}"
-        else
-          content << "- [#{child['name']}](#{url})"
-        end
+        content << LLMText.page_link(child)
       elsif child["children"]
         # Check if this section has any valid children after filtering
         temp_content = []
@@ -96,9 +97,5 @@ class LLMText
   def should_skip_item?(item)
     item["path"]&.include?("apis/graphql/schemas/") ||
       item["path"]&.include?("pipelines/announcements/")
-  end
-
-  def descriptions
-    @descriptions ||= YAML.load_file(Rails.root.join("data", "llm_descriptions.yml")) || {}
   end
 end

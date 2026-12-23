@@ -1,3 +1,7 @@
+---
+description: Check available instance sizes and limitations for Windows hosted agents running Windows Server 2022.
+---
+
 # Windows hosted agents
 
 Windows hosted agents are:

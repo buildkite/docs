@@ -107,9 +107,18 @@ RSpec.feature "reading pages" do
       expect(page).to have_content("The Buildkite platform")
     end
 
+    it "links to the AI index from landing pages and articles" do
+      ["/docs", "/docs/pipelines/getting-started"].each do |path|
+        visit path
+        expect(page).to have_css('head link[rel="describedby"][href="/docs/llms.txt"]', visible: false)
+        expect(page).to have_css('footer a[href="/docs/llms.txt"]')
+      end
+    end
+
     it "serves pages as markdown when .md extension is used" do
       page.driver.get("/docs/platform.md")
       expect(page.status_code).to eq(200)
+      expect(page.response_headers["Link"]).to include('/docs/platform>; rel="canonical"', '</docs/llms.txt>; rel="describedby"')
       expect(page.response_headers["Content-Type"]).to include("text/markdown")
       expect(page.html).to include("# The Buildkite platform")
       expect(page.html).not_to include("<html")

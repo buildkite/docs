@@ -140,7 +140,7 @@ template: "landing_page"
 Common frontmatter fields:
 - `toc`: Show or hide table of contents (`true` or `false`). If a page has no heading level 2s on it (beginning with `##`), ensure `toc: false` has been added to the top of the file.
 - `template`: Page layout template (for example, `"landing_page"`)
-- `description`: Page description used in metadata
+- `description`: Page description used in metadata, `llms.txt`, and topic guides. Set it when the first paragraph doesn't summarize the page.
 
 Not all pages have frontmatter. Pages without it use default settings.
 
@@ -171,7 +171,6 @@ Image files are stored in `images/docs/` in a subdirectory matching the page's p
 - `data/nav.yml`: Main site navigation. Every new page needs an entry here to appear in the docs. Each entry is a YAML map with: `name` (required, display text), `path` (URL path after `/docs/`, using hyphens), `children` (nested entries), `pill` (status badge: `beta`, `new`, `coming-soon`, `deprecated`, `preview`), `type` (`dropdown`, `link`, or `divider`), and `start_expanded` (boolean). Omitting `path` creates a section toggle.
 - `data/nav_graphql.yml`: Navigation for GraphQL API docs.
 - `data/llm_topics.yml`: Defines topic-based `llms-{slug}.txt` endpoints that bundle related pages for LLM consumption. Each topic generates a URL at `https://buildkite.com/docs/llms-{slug}.txt`. Read this file to find available topic slugs and the pages each topic includes.
-- `data/llm_descriptions.yml`: Curated page descriptions shown to AI agents to help them decide which pages to fetch.
 - `data/tiles.yml`: Tile and card definitions for landing pages (validated by `data/tiles.schema.yml`).
 - `data/content/`: Reusable structured content (YAML data files) shared across pages, such as agent configuration attributes, environment variables, and Test Engine fields.
 - `data/graphql/`: GraphQL schema data for API documentation.

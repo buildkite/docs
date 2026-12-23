@@ -1,3 +1,7 @@
+---
+description: Create and apply labels to organize and filter tests in Test Engine.
+---
+
 # Labels
 
 Labels allow you to:

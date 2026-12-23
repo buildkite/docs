@@ -1,3 +1,7 @@
+---
+description: Compare macOS hosted agent sizes and check which versions of Xcode and other tools come with each image.
+---
+
 # macOS hosted agents
 
 Buildkite's macOS hosted agents are:
