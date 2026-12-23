@@ -2803,8 +2803,7 @@ input ClusterAgentTokenCreateInput {
   allowAllQueues: Boolean
 
   """
-  A list of CIDR-notation IPv4 addresses from which agents can use this token.
-  Please note that this feature is not yet available to all organizations
+  Allowed IPv4 and IPv6 addresses or CIDR ranges, separated by spaces.
   """
   allowedIpAddresses: String
 
@@ -2902,8 +2901,7 @@ input ClusterAgentTokenUpdateInput {
   allowAllQueues: Boolean
 
   """
-  A list of CIDR-notation IPv4 addresses from which agents can use this token.
-  Please note that this feature is not yet available to all organizations
+  Allowed IPv4 and IPv6 addresses or CIDR ranges, separated by spaces.
   """
   allowedIpAddresses: String
 
@@ -3384,8 +3382,8 @@ A token used to register an agent with a Buildkite cluster queue
 """
 type ClusterQueueToken implements Node {
   """
-  A list of CIDR-notation IPv4 addresses from which agents can use this token.
-  Please note that this feature is not yet available to all organizations
+  IPv4 and IPv6 addresses or CIDR ranges stored on this queue token. Agent
+  registration does not enforce these restrictions for queue tokens.
   """
   allowedIpAddresses: String
   cluster: Cluster
@@ -3483,8 +3481,7 @@ type ClusterToken implements Node {
   allowAllQueues: Boolean
 
   """
-  A list of CIDR-notation IPv4 addresses from which agents can use this token.
-  Please note that this feature is not yet available to all organizations
+  The IPv4 and IPv6 addresses or CIDR ranges from which agents can use this token.
   """
   allowedIpAddresses: String
 
