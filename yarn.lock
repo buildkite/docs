@@ -730,6 +730,11 @@
     semver "^7.5.3"
     tar "^7.4.0"
 
+"@marcbachmann/cel-js@8.0.0":
+  version "8.0.0"
+  resolved "https://registry.yarnpkg.com/@marcbachmann/cel-js/-/cel-js-8.0.0.tgz#7d4f7bb8b5597ee2dff97526684b58c0d2408d7d"
+  integrity sha512-oaTrAziGr3zDLFiMt/yLU3nZuRMawyWQB5X1a0I7s9eGy3JYzX9l8ZXXHyMd64nzbeVFZTewuUShwsZQdK6UCA==
+
 "@napi-rs/keyring-darwin-arm64@2.1.3":
   version "2.1.3"
   resolved "https://registry.yarnpkg.com/@napi-rs/keyring-darwin-arm64/-/keyring-darwin-arm64-2.1.3.tgz#6efe21a7a1687b2d7a9ca1172416409191ce0cc7"

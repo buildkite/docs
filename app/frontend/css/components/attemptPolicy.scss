@@ -1,0 +1,65 @@
+.Article .AttemptPolicy {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 8px;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  label {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  input,
+  select,
+  textarea {
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: 5px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
+
+  textarea {
+    font: 0.9rem/1.5 monospace;
+    resize: vertical;
+  }
+
+  [role="status"] {
+    padding: 12px;
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    border-radius: 5px;
+  }
+
+  @media (max-width: 560px) {
+    fieldset:first-of-type {
+      grid-template-columns: 1fr;
+      label {
+        grid-template-columns: 2fr 1fr;
+        align-items: center;
+      }
+    }
+  }
+}

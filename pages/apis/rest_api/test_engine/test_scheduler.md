@@ -370,7 +370,11 @@ Optional [request body properties](/docs/api#request-body-properties):
   </tr>
   <tr>
     <th><code>attempt_policy</code></th>
-    <td>Controls how many attempts can run for each entry and when the entry finishes. Omit the object or any of its properties to use the corresponding defaults. See the Attempt policy for the fields of this object.</td>
+    <td>Controls how many attempts can run for each entry and when the entry finishes. Omit the object or any of its properties to use the corresponding defaults. See <a href="#attempt-policy">Attempt policy</a>.</td>
+  </tr>
+  <tr>
+    <th><code>attempt_policy_version</code></th>
+    <td>Use <code>1</code> for thresholds or <code>2</code> for a decision expression. The version applies to every policy in the pool. The current default is <code>1</code>.</td>
   </tr>
   <tr>
     <th><code>lease</code></th>
@@ -509,7 +513,71 @@ When a pool has multiple policies, entry upload and list responses include the s
 
 ## Attempt policy
 
-An attempt policy defines how many attempts an entry should perform before determining the outcome of the entry. Every pool has a default policy and can have additional policies. The scheduler evaluates the policy selected for each entry.
+An attempt policy tells Test Scheduler when to pass or fail an entry and how many attempts to run. Set `attempt_policy_version` at the top level of the request to `POST /pools` or `POST /pools/plan`. The version applies to every policy in the pool, including [named policies](#create-a-pool-create-a-pool-with-multiple-attempt-policies).
+
+Version one uses thresholds. Version two uses a [Common Expression Language (CEL)](https://cel.dev/) expression. Version one is currently the default. The default may change in the future. Set the version explicitly to keep the same behavior. Pool responses include `attempt_policy_version` only for version two.
+
+### Version two decisions
+
+To require two passes in up to three attempts, include these properties in the pool request:
+
+```json
+{
+  "attempt_policy_version": 2,
+  "attempt_policy": {
+    "max_attempts": 3,
+    "decision": "attempts.passed >= 2 ? pass(\"quorum\") : attempts.failed >= 2 || attempts.completed >= policy.max_attempts ? FAIL : CONTINUE"
+  }
+}
+```
+
+One pass and one failure leave one more attempt. A second pass finishes the entry with the reason `quorum`. A second failure or an error on the last attempt fails the entry.
+
+All four version two properties are optional. Version two rejects version one thresholds such as `max_failed`.
+
+Property | Default | Description
+-------- | ------- | -----------
+`max_attempts` | `1` | Maximum attempts per entry. Use an integer from `1` to your organization's quota, up to `20`.
+`parallel_attempts` | `1` | Maximum waiting and leased attempts per entry at once. Use an integer from `1` to `max_attempts`.
+`initial_attempts` | `1` | Attempts to create when you upload an entry. Use an integer from `1` to `parallel_attempts`.
+`decision` | First pass wins | A CEL expression that returns a decision for the entry.
+{: class="responsive-table"}
+
+By default, the first pass finishes the entry. If no attempt passes, the entry fails after the last attempt:
+
+```text
+attempts.passed >= 1 ? PASS : attempts.completed >= policy.max_attempts ? FAIL : CONTINUE
+```
+
+The expression reads only completed results and the policy limits:
+
+- `attempts.completed`: The sum of `attempts.passed`, `attempts.failed`, and `attempts.errored`. An error counts toward the total but doesn't count as a failure.
+- `policy.max_attempts`, `policy.parallel_attempts`, and `policy.initial_attempts`: The limits for this entry.
+
+Return `PASS` or `FAIL` to finish the entry with the reason `passed` or `failed`, respectively. To record a custom reason, return `pass("reason")` or `fail("reason")`. Use a string literal of one to 64 lowercase ASCII letters, digits, or underscores, starting with a letter. Return `CONTINUE` to wait for more results. The scheduler waits for all initial attempts to finish before filling available parallel capacity.
+
+Use up to 1,024 bytes of CEL. The expression supports integer addition, subtraction, multiplication, and negation (`+`, `-`, `*`), comparisons, `&&`, `||`, `!`, and `condition ? yes : no`. Use `cel.bind(name, value, expression)` to name a value within an expression. You can't use division, loops, or list, map, or message literals.
+
+The API checks every combination of results the scheduler can reach. For example, with two initial attempts, both can pass before the scheduler evaluates the decision. Use `attempts.passed >= 1` rather than `attempts.passed == 1` to catch both results. The API returns `422 Unprocessable Entity` if the decision:
+
+- Doesn't compile or can fail to evaluate.
+- Can never pass or can never fail.
+- Always finishes before `max_attempts`.
+- Returns `CONTINUE` when no attempts remain.
+
+### Version two simulator
+
+Change the limits, decision, or completed results to try a policy in your browser. The simulator runs locally without calling the API or checking your organization's quota.
+
+The simulator checks the policy separately from the verdict for the counts you enter. For example, `PASS` alone passes the current entry. The API rejects this policy because the entry can never fail.
+
+The examples allow three attempts so you can try retries. Select **Flag a pass after a failure** to see the reason `flaky`. Change **Failed** to zero to see how the same decision handles a clean pass.
+
+<div class="AttemptPolicy"><noscript>Enable JavaScript to try the simulator. The examples above work in API requests without JavaScript.</noscript></div>
+
+### Version one thresholds
+
+Set `attempt_policy_version` to `1` to use the following properties instead of a CEL decision. An errored attempt counts toward `min_attempts` and `max_attempts`, but not toward pass or failure thresholds.
 
 Property | Type | Description | Validation
 -------- | ---- | ----------- | ----------
@@ -527,6 +595,8 @@ Each policy definition may contain only the properties listed in this table. For
 
 ### Policy behavior
 
+Version one uses the following rules to schedule and stop attempts:
+
 - The policy may create multiple attempts for an entry and allow up to `parallel_attempts` attempts to be waiting or leased at one time.
 - An explicit `initial_attempts` value controls the number of attempts created for uploaded entries. When `initial_attempts` is `null`, the lesser of `parallel_attempts` and `min_attempts` is created.
 - The policy is evaluated whenever an attempt completes. Before all initial attempts complete, evaluation may make the entry terminal but will not create additional attempts.
@@ -538,14 +608,12 @@ Each policy definition may contain only the properties listed in this table. For
 
 ### Evaluation order
 
-The scheduler evaluates the policy in this order:
+The scheduler stops at the first matching version one rule:
 
 1. `max_passed` reached: the entry passes.
-2. `max_failed` reached: the entry fails.
-3. `max_attempts` reached: the entry passes only if it reached a configured `min_passed` threshold; otherwise, it fails.
-4. All configured minimum thresholds reached: the entry passes when `min_passed` is configured; otherwise, it fails when `min_failed` is configured. If both result minimums are `null`, evaluation continues until a maximum is reached.
-
-At `max_attempts`, a configured and satisfied `min_passed` threshold is the only path to a passed outcome. If `min_passed` is `null` or has not been reached, the entry fails regardless of whether `min_failed` is configured or reached. Omitting `min_passed` applies its default of `1`; omitting `min_failed` applies its default of `null`.
+1. `max_failed` reached: the entry fails.
+1. `max_attempts` reached: the entry passes only if it reached a configured `min_passed` threshold. Otherwise, it fails.
+1. All configured minimum thresholds reached: the entry passes when you set `min_passed`. Otherwise, it fails when you set `min_failed`. If both result minimums are `null`, evaluation continues until the entry reaches a maximum.
 
 The default policy creates one attempt per entry and does not retry `failed` or `errored` attempt results.
 
@@ -568,7 +636,7 @@ Policy evaluation determines the entry's terminal outcome as passed or failed.
 
 ### Configuring the attempt policy
 
-The following example configurations cover common attempt policy scenarios:
+The following examples use version one thresholds:
 
 <table class="responsive-table" style="table-layout:fixed">
   <thead>

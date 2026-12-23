@@ -114,6 +114,12 @@ function render() {
 
   bindToggles();
   preserveScroll();
+  const simulator = document.querySelector(".AttemptPolicy");
+  if (simulator) {
+    import("../components/attemptPolicySimulator").then(({ init }) =>
+      init(simulator),
+    );
+  }
   const pluginCleanup = initPluginFilters();
   if (pluginCleanup) cleanupFunctions.push(pluginCleanup);
   const checklistCleanup = initSecurityChecklist();
