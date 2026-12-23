@@ -595,6 +595,17 @@
               path: "pipelines/configure/workflows/scheduled-builds"
             - name: "Archive and delete"
               path: "pipelines/configure/workflows/archiving-and-deleting-pipelines"
+    - name: "Run tests in parallel"
+      children:
+        - name: "Overview"
+          path: "pipelines/speed-up-builds-with-bktest"
+        - name: "Test splitting with Test Scheduler"
+          path: "pipelines/configure/tests/test-scheduler"
+          pill: "preview"
+        - name: "Manual test selection"
+          path: "pipelines/configure/tests/bktest/manual-test-selection"
+        - name: "Installing and using bktest"
+          path: "pipelines/configure/tests/bktest/installing-and-using-bktest"
     - name: "Test Engine"
       children:
         - name: "Overview"
@@ -663,12 +674,6 @@
               path: "pipelines/configure/tests/workflows/monitors"
             - name: "Actions"
               path: "pipelines/configure/tests/workflows/actions"
-        - name: "bktest"
-          children:
-            - name: "Installing and using bktest"
-              path: "pipelines/configure/tests/bktest/installing-and-using-bktest"
-            - name: "Manual test selection"
-              path: "pipelines/configure/tests/bktest/manual-test-selection"
         - name: "Notifications"
           children:
             - name: "Email"
