@@ -42,11 +42,12 @@ The following fields are included in the signature for each step:
 
 You'll need to configure your agents and update pipeline definitions to enable signed pipelines.
 
-Behind the scenes, signed pipelines use [JSON Web Signing (JWS)](https://datatracker.ietf.org/doc/html/rfc7797) to generate signatures. There are three options for creation of keys used with JWS, these are:
+Behind the scenes, signed pipelines use [JSON Web Signing (JWS)](https://datatracker.ietf.org/doc/html/rfc7797) to generate signatures. There are four options for creation of keys used with JWS, these are:
 
 - [Self-managed key pairs](#self-managed-key-creation)
 - [AWS KMS managed keys](#aws-kms-managed-key-setup)
 - [GCP KMS managed keys](#gcp-kms-managed-key-setup)
+- [HashiCorp Vault Transit managed keys](#hashicorp-vault-transit-managed-key-setup)
 
 ## Self-managed key creation
 
@@ -409,12 +410,88 @@ Because the agent is configured with a specific key version, creating a new key 
 
 Each agent trusts only the public key of the key version it is configured with. Until every agent has been updated, jobs signed with one key version are rejected by agents configured with the other. To avoid failed jobs, rotate keys during a maintenance window, or temporarily set `verification-failure-behavior=warn` on verifying agents while the rollout completes.
 
+## HashiCorp Vault Transit managed key setup
+
+To sign pipelines with Vault Transit, use Buildkite agent version 4.24.0 or later on agents that upload pipelines.
+
+HashiCorp Vault's [Transit secrets engine](https://developer.hashicorp.com/vault/docs/secrets/transit) can sign pipelines without the agent ever holding the private key. Signing requests go to Vault's API, and the agent verifies signatures locally using a public JWKS file, so verifying agents don't need Vault credentials or connectivity.
+
+Only ECDSA P-256 Transit keys are supported, which sign using the `ES256` JWS algorithm. The agent [warns about](#moving-off-weakened-keys-warnings-about-weakened-keys) `ES256` keys, because recent advances in cryptanalysis may have weakened the 256-bit elliptic curve that they use.
+
+### Step 1: Create a Vault Transit key
+
+Create a dedicated, non-exportable Transit key for pipeline signing:
+
+```bash
+vault write ci/transit/keys/pipeline type=ecdsa-p256 exportable=false
+```
+
+Scope the Vault policy for your uploading agents to the minimum access needed: read access to the key path, and update access to the key's `sign` path. Keep Vault connection settings, such as the Vault address and a short-lived, scoped Vault token, in the uploading agent's own environment rather than in the pipeline definition.
+
+On agents configured with `signing-vault-transit-key`, job environments and secret mappings can't set `BUILDKITE_AGENT_SIGNING_VAULT_TRANSIT_KEY`, or override the agent's Vault connection, proxy, or CA settings. This means a job `secrets` mapping such as `secrets: [VAULT_TOKEN]` fails on those agents. Agents that only verify signatures aren't subject to these restrictions. This protects the signing agent's Vault credentials from the pipelines it signs, but it doesn't restrict what hooks, plugins, or job code can otherwise do, so avoid sharing a single long-lived `VAULT_TOKEN` across an agent's whole environment.
+
+### Step 2: Publish the verification key
+
+Agents verify Vault Transit signatures using a local JWKS file, just as they do with [self-managed keys](#self-managed-key-creation). Fetch the public key for the pinned Transit key version, convert it to a JWK, and add it to the JWKS file. Set these fields on the public JWK:
+
+- `alg`: Set this to `ES256`. The agent won't start if a verification key omits `alg`.
+- `kid`: Use the [RFC 7638](https://datatracker.ietf.org/doc/html/rfc7638) JWK thumbprint so it matches the `kid` in the signature header. Don't use the Vault key name or version.
+
+### Step 3: Configure the agents
+
+Next, configure your agents to use the Transit key you created. On agents that upload pipelines, add the following to the agent's config file, referencing a specific key version (`latest` isn't accepted):
+
+```ini
+signing-vault-transit-key=ci/transit/keys/pipeline@1
+verification-jwks-file=<path to public key set>
+```
+
+This setting can't be combined with `signing-jwks-file`, `signing-aws-kms-key`, or `signing-gcp-kms-key` on the same agent.
+
+```ini
+verification-failure-behavior=warn
+```
+
+This setting determines the Buildkite agent's response when it receives a job without a proper signature, and also specifies how strictly the agent should enforce signature verification for incoming jobs. The agent will warn about missing or invalid signatures, but will still proceed to execute the job. If not explicitly specified, the default behavior is `block`, which prevents any job without a valid signature from running, ensuring a secure pipeline environment by default.
+
+On instances that only verify jobs, add just:
+
+```ini
+verification-jwks-file=<path to verification keys>
+```
+
+### Step 4: Sign all steps
+
+To sign steps configured in the Pipeline Settings page, you need to add static signatures to the YAML. To do this, run:
+
+```sh
+buildkite-agent tool sign \
+  --graphql-token <token> \
+  --signing-vault-transit-key ci/transit/keys/pipeline@1 \
+  --organization-slug <org slug> \
+  --pipeline-slug <pipeline slug> \
+  --update
+```
+
+Replacing the following:
+
+- `<token>` with a Buildkite GraphQL token that has the `write_pipelines` scope.
+- `<org slug>` with the slug of the organization the pipeline is in.
+- `<pipeline slug>` with the slug of the pipeline you want to sign.
+
+### Rotating Vault Transit keys
+
+1. Rotate the Transit key using Vault's key rotation endpoint. Existing uploaders keep working with the previous key version as long as Vault still permits it.
+1. Generate the new version's public JWK, and add it to the existing verification key set alongside the old key, keeping entries unique by `kid`. Deploy this updated JWKS file to every verifying agent and restart them before continuing.
+1. Update `signing-vault-transit-key` on your uploading agents to reference the new key version, restart them, and re-sign any static steps configured in the Pipeline Settings page. While both key versions remain in the verification set, you can roll back to the old version if needed.
+1. Once nothing depends on the old signature anymore, accounting for queued or retried jobs and stored pipeline definitions, remove the old public key from the verification key set and restart verifying agents.
+
 ## Moving off weakened keys
 
 In December 2026, the NSA published an [advisory](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) that tells organizations to speed up their move to post-quantum cryptography. The advisory flags elliptic curves other than P-384 and P-521, and EdDSA, and sets a minimum RSA key size of 3072 bits. A [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) from the NSA and CISA says that recent advances affecting some cryptography in use don't present an immediate and widespread threat. Neither document names the affected algorithms, but 256-bit elliptic curves may have been weakened. As a precaution, we recommend moving the following pipeline signing keys to `ES512` (P-521) keys, or to `ES384` (P-384) keys in GCP KMS, which doesn't offer P-521:
 
 - **EdDSA keys:** Self-managed `EdDSA` keys, which use the Ed25519 curve.
-- **ES256 keys:** Keys that use the P-256 curve, which are AWS KMS `ECC_NIST_P256` keys and GCP KMS `EC_SIGN_P256_SHA256` keys.
+- **ES256 keys:** Keys that use the P-256 curve, which are AWS KMS `ECC_NIST_P256` keys, GCP KMS `EC_SIGN_P256_SHA256` keys, and HashiCorp Vault Transit `ecdsa-p256` keys.
 - **Small RSA keys:** RSA keys smaller than 3072 bits. These include self-managed `PS512` keys generated by agent versions earlier than 4.18.0, and GCP KMS keys that use a 2048-bit RSA algorithm.
 
 `ES384` and `ES512` keys, and RSA keys of 3072 bits or more, aren't flagged by the agent, and you don't need to replace them now.

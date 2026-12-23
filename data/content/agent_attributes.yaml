@@ -818,6 +818,14 @@ attributes:
     required: false
     desc: |
       The GCP KMS key resource name used when signing and verifying the pipeline. Format: projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*
+  - name: "signing-vault-transit-key"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_VAULT_TRANSIT_KEY
+    default_value: |
+
+    required: false
+    desc: |
+      The HashiCorp Vault Transit key reference used when signing the pipeline, in the format mount/keys/name@version, for example ci/transit/keys/pipeline@2. The version must be a specific positive integer; "latest" isn't accepted. Can't be combined with another signing key option.
   - name: "debug-signing"
     env_var: |
       $BUILDKITE_AGENT_DEBUG_SIGNING

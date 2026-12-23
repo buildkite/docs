@@ -170,6 +170,7 @@ exceptions:
   - GraphQL
   - GRC
   - Groovy
+  - HashiCorp Vault Transit
   - Heroku
   - Homebrew
   - HMAC
@@ -320,6 +321,7 @@ exceptions:
   - URL(s)
   - UserData
   - UUID
+  - Vault Transit
   - visionOS
   - Visual Studio Code
   - VM
