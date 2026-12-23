@@ -28,8 +28,8 @@ You need to ensure that the paths are surrounded by quotes otherwise the
 built-in shell path globbing will provide the files, which is currently not
 supported.
 
-You can specify an alternate destination on Amazon S3, Google Cloud Storage
-or Artifactory as per the examples below. This may be specified in the
+You can specify an alternate destination on Amazon S3, Google Cloud Storage,
+Azure Blob Storage or Artifactory as per the examples below. This may be specified in the
 &#39;destination&#39; argument, or in the &#39;BUILDKITE_ARTIFACT_UPLOAD_DESTINATION&#39;
 environment variable.  Otherwise, artifacts are uploaded to a
 Buildkite-managed Amazon S3 bucket.
@@ -81,6 +81,28 @@ $ export BUILDKITE_ARTIFACTORY_PASSWORD=xxx
 $ buildkite-agent artifact upload "log/**/*.log" rt://name-of-your-artifactory-repo/$BUILDKITE_JOB_ID
 ```
 
+To attach classification attributes to private storage objects, explicitly opt in:
+
+```shell
+$ buildkite-agent artifact upload --object-attributes '{"team":"payments"}' "log/**/*.log" s3://my-artifacts
+```
+
+The destination selects S3 object tags, GCS object contexts or Azure blob index
+tags. The JSON string-to-string map is also available on agent start, in the
+agent config file, or through BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES.
+An upload CLI flag overrides job environment, which overrides agent defaults.
+Maps replace rather than merge; use {} to clear inherited attributes.
+Agent config defaults reach uploads through the job environment. Standalone
+uploads use the flag or environment variable and do not load agent config files.
+Agent start rejects malformed JSON defaults. Provider-specific limits are checked
+when uploading to private S3, GCS or Azure storage.
+
+Attributes require additional provider permissions and may incur charges,
+including recurring GCS context charges. They are not cloud billing dimensions.
+Buildkite-managed storage and Artifactory do not support custom attributes.
+Uploads to those destinations warn and ignore attributes, including malformed
+job or command values; unset attributes and {} do not warn.
+
 By default, symlinks to directories will not be explored when resolving the glob, but symlinks to
 files will be uploaded as the linked files. To ignore symlinks to files use:
 
@@ -101,24 +123,43 @@ $ buildkite-agent upload log.tar
 <!-- vale off -->
 
 <table class="Docs__attribute__table">
-<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
-<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
-<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
-<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
-<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
-<tr id="agent-access-token"><th><code>--agent-access-token string</code> <a class="Docs__attribute__link" href="#agent-access-token">#</a></th><td><p>The access token used to identify the agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ACCESS_TOKEN</code></p></td></tr>
-<tr id="endpoint"><th><code>--endpoint string</code> <a class="Docs__attribute__link" href="#endpoint">#</a></th><td><p>The Agent API endpoint (default: "https://agent-edge.buildkite.com/v3")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ENDPOINT</code></p></td></tr>
-<tr id="no-http2"><th><code>--no-http2 </code> <a class="Docs__attribute__link" href="#no-http2">#</a></th><td><p>Disable HTTP2 when communicating with the Agent API (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_HTTP2</code></p></td></tr>
-<tr id="debug-http"><th><code>--debug-http </code> <a class="Docs__attribute__link" href="#debug-http">#</a></th><td><p>Enable HTTP debug mode, which dumps all request and response bodies to the log (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG_HTTP</code></p></td></tr>
-<tr id="trace-http"><th><code>--trace-http </code> <a class="Docs__attribute__link" href="#trace-http">#</a></th><td><p>Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_TRACE_HTTP</code></p></td></tr>
-<tr id="job"><th><code>--job string</code> <a class="Docs__attribute__link" href="#job">#</a></th><td><p>Which job should the artifacts be uploaded to<br /><strong>Environment variable</strong>: <code>$BUILDKITE_JOB_ID</code></p></td></tr>
+<tr id="concurrency"><th><code>--concurrency int</code> <a class="Docs__attribute__link" href="#concurrency">#</a></th><td><p>Number of concurrent artifact upload operations (default: current <code>GOMAXPROCS</code> value)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_UPLOAD_CONCURRENCY</code></p></td></tr>
 <tr id="content-type"><th><code>--content-type string</code> <a class="Docs__attribute__link" href="#content-type">#</a></th><td><p>A specific Content-Type to set for the artifacts (otherwise detected)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_CONTENT_TYPE</code></p></td></tr>
-<tr id="literal"><th><code>--literal </code> <a class="Docs__attribute__link" href="#literal">#</a></th><td><p>Disables parsing of the upload paths as glob patterns; each path will be treated as a single literal file path (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ARTIFACT_LITERAL</code></p></td></tr>
 <tr id="delimiter"><th><code>--delimiter string</code> <a class="Docs__attribute__link" href="#delimiter">#</a></th><td><p>Changes the delimiter used to split the upload paths into multiple paths; it can be more than 1 character. When set to the empty string, no splitting occurs (default: ";")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ARTIFACT_DELIMITER</code></p></td></tr>
 <tr id="glob-resolve-follow-symlinks"><th><code>--glob-resolve-follow-symlinks </code> <a class="Docs__attribute__link" href="#glob-resolve-follow-symlinks">#</a></th><td><p>Follow symbolic links to directories while resolving globs. Note: this will not prevent symlinks to files from being uploaded. Use --upload-skip-symlinks to do that (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ARTIFACT_GLOB_RESOLVE_FOLLOW_SYMLINKS</code></p></td></tr>
-<tr id="upload-skip-symlinks"><th><code>--upload-skip-symlinks </code> <a class="Docs__attribute__link" href="#upload-skip-symlinks">#</a></th><td><p>After the glob has been resolved to a list of files to upload, skip uploading those that are symlinks to files (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_UPLOAD_SKIP_SYMLINKS</code></p></td></tr>
-<tr id="concurrency"><th><code>--concurrency int</code> <a class="Docs__attribute__link" href="#concurrency">#</a></th><td><p>Number of concurrent artifact upload operations (default: current <code>GOMAXPROCS</code> value)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_UPLOAD_CONCURRENCY</code></p></td></tr>
+<tr id="job"><th><code>--job string</code> <a class="Docs__attribute__link" href="#job">#</a></th><td><p>Which job should the artifacts be uploaded to<br /><strong>Environment variable</strong>: <code>$BUILDKITE_JOB_ID</code></p></td></tr>
+<tr id="literal"><th><code>--literal </code> <a class="Docs__attribute__link" href="#literal">#</a></th><td><p>Disables parsing of the upload paths as glob patterns; each path will be treated as a single literal file path (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ARTIFACT_LITERAL</code></p></td></tr>
 <tr id="no-multipart-artifact-upload"><th><code>--no-multipart-artifact-upload </code> <a class="Docs__attribute__link" href="#no-multipart-artifact-upload">#</a></th><td><p>For Buildkite-hosted artifacts, disables the use of multipart uploads. Has no effect on uploads to other destinations such as custom cloud buckets (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_MULTIPART_ARTIFACT_UPLOAD</code></p></td></tr>
+<tr id="object-attributes"><th><code>--object-attributes string</code> <a class="Docs__attribute__link" href="#object-attributes">#</a></th><td><p>Object attributes as a JSON string-to-string object, stored as S3 tags, GCS contexts or Azure blob index tags according to the destination; {} clears inherited attributes (default: "{}")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES</code></p></td></tr>
+<tr id="upload-skip-symlinks"><th><code>--upload-skip-symlinks </code> <a class="Docs__attribute__link" href="#upload-skip-symlinks">#</a></th><td><p>After the glob has been resolved to a list of files to upload, skip uploading those that are symlinks to files (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_ARTIFACT_UPLOAD_SKIP_SYMLINKS</code></p></td></tr>
+</table>
+
+<!-- vale on -->
+
+API options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
+<tr id="agent-access-token"><th><code>--agent-access-token string</code> <a class="Docs__attribute__link" href="#agent-access-token">#</a></th><td><p>The access token used to identify the agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ACCESS_TOKEN</code></p></td></tr>
+<tr id="debug-http"><th><code>--debug-http </code> <a class="Docs__attribute__link" href="#debug-http">#</a></th><td><p>Enable HTTP debug mode, which dumps all request and response bodies to the log (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG_HTTP</code></p></td></tr>
+<tr id="endpoint"><th><code>--endpoint string</code> <a class="Docs__attribute__link" href="#endpoint">#</a></th><td><p>The Agent API endpoint (default: "https://agent-edge.buildkite.com/v3")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ENDPOINT</code></p></td></tr>
+<tr id="no-http2"><th><code>--no-http2 </code> <a class="Docs__attribute__link" href="#no-http2">#</a></th><td><p>Disable HTTP2 when communicating with the Agent API (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_HTTP2</code></p></td></tr>
+<tr id="trace-http"><th><code>--trace-http </code> <a class="Docs__attribute__link" href="#trace-http">#</a></th><td><p>Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_TRACE_HTTP</code></p></td></tr>
+</table>
+
+<!-- vale on -->
+
+Global options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
+<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
+<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
+<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
+<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
+<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
 </table>
 
 <!-- vale on -->

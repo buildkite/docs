@@ -82,6 +82,8 @@ buildkite-agent artifact upload pkg/build.tar.gz
 The `buildkite-agent artifact upload` command supports several options and environment variables.
 For complete usage instructions, read the [`buildkite-agent artifact upload`](/docs/agent/cli/reference/artifact#uploading-artifacts) documentation.
 
+With Buildkite agent v4.24.0 or later, uploads to your own Amazon S3, Google Cloud Storage, or Azure Blob Storage destination can attach attributes to each stored object for traceability and cost-allocation reporting. For details, read [Artifact object attributes](/docs/agent/self-hosted/configure/artifact-object-attributes).
+
 ## Download artifacts with the Buildkite agent
 
 Within a build, run the `buildkite-agent artifact download` command to download artifacts from a script.

@@ -80,6 +80,15 @@ variables:
       The path where artifacts will be uploaded. This variable is read by the `buildkite-agent artifact upload` command, and during the artifact upload phase of [command steps](/docs/pipelines/command-step#command-step-attributes). It can only be set by exporting the environment variable in the `environment`, `pre-checkout` or `pre-command` hooks.
     modifiable: true
     example: "s3://name-of-your-s3-bucket/$BUILDKITE_PIPELINE_ID/$BUILDKITE_BUILD_ID/$BUILDKITE_JOB_ID"
+  - name: BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES
+    desc: |
+      A JSON string-to-string map stored as S3 object tags, GCS object contexts, or Azure blob index tags when uploading artifacts to your own storage. Requires Buildkite agent v4.24.0 or later. The default `{}` adds no attributes.
+
+      Set this variable in pipeline or step environment variables, in the upload command's environment, or from a job lifecycle hook. The agent uses it for automatic `artifact_paths` uploads and `buildkite-agent artifact upload` commands. For automatic uploads, use an `environment` or `pre-artifact` hook to set runtime values; variables exported by the step's command don't reach the automatic upload.
+
+      This variable overrides the agent's `object-attributes` default. The upload command's `--object-attributes` flag overrides this variable. Maps replace rather than merge; use `{}` to clear inherited attributes. For examples, provider limits, and container forwarding requirements, see [Artifact object attributes](/docs/agent/self-hosted/configure/artifact-object-attributes).
+    modifiable: true
+    example: '{"team":"payments","cost_center":"platform"}'
   - name: BUILDKITE_BIN_PATH
     desc: |
       The path to the directory containing the `buildkite-agent` binary.

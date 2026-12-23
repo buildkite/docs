@@ -283,7 +283,7 @@
   agent/cli/reference/annotate: "CLI reference for buildkite-agent annotate: adding Markdown annotations to build pages with styles and contexts."
   agent/cli/reference/annotation: "CLI reference for buildkite-agent annotation: removing existing build annotations by context."
   agent/cli/reference/api: "CLI reference for buildkite-agent api request-token: exchanging a job OIDC token for a short-lived Buildkite workload token."
-  agent/cli/reference/artifact: "CLI reference for buildkite-agent artifact: uploading, downloading, and searching build artifacts across steps."
+  agent/cli/reference/artifact: "CLI reference for buildkite-agent artifact: uploading, downloading, and searching build artifacts across steps, including opt-in S3 object tags, GCS object contexts, and Azure blob index tags for uploads to private storage."
   agent/cli/reference/bootstrap: "CLI reference for buildkite-agent bootstrap: the internal command the agent runs to execute a job."
   agent/cli/reference/build: "CLI reference for buildkite-agent build: canceling builds from within a running job."
   agent/cli/reference/env: "CLI reference for buildkite-agent env: inspecting, setting, and unsetting environment variables in jobs."

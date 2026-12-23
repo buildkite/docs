@@ -25,6 +25,9 @@ You can also configure the agent to automatically upload artifacts after your
 step's command has completed based on a file pattern (see the
 [Using build artifacts guide](/docs/pipelines/configure/artifacts) for details).
 
+To attach S3 object tags, GCS object contexts, or Azure blob index tags to uploads,
+see [Artifact object attributes](/docs/agent/self-hosted/configure/artifact-object-attributes).
+
 <%= render 'agent/cli/help/artifact_upload' %>
 
 ### Artifact upload examples

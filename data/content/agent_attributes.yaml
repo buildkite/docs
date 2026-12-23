@@ -49,6 +49,14 @@ attributes:
     required: false
     desc: |
       Enable a profiling mode, either cpu, memory, mutex or block
+  - name: "object-attributes"
+    env_var: |
+      $BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES
+    default_value: |
+      "{}"
+    required: false
+    desc: |
+      Object attributes as a JSON string-to-string object, stored as S3 tags, GCS contexts or Azure blob index tags according to the destination; {} clears inherited attributes
   - name: "name"
     env_var: |
       $BUILDKITE_AGENT_NAME
