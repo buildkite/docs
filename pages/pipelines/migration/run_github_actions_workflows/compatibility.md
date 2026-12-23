@@ -52,7 +52,7 @@ Buildkite Pipelines reads workflow event declarations and creates one build per 
 Check these differences before migrating:
 
 - **Action access:** [Private actions](#actions-artifacts-and-caching-action-sources-and-runtimes) are unsupported, even inside private reusable workflows. An admitted public action can still depend on [unsupported GitHub services](#credentials-and-deployments-github-services).
-- **Runner parity:** Labels select a platform, not GitHub image, toolchain, hardware, or Xcode parity. Supply tools through your [queue and image](#runners-and-tools).
+- **Runner parity:** Labels select a platform but don't guarantee the same image, tools, hardware, or Xcode version as GitHub. Check which [runner image](#runners-and-tools) your job uses.
 - **Pull request checkout:** Workflows and default [checkout](#actions-artifacts-and-caching-checkout-action) use the head commit, not GitHub's synthetic merge commit. Review events also default to the head, not the reviewed commit. An explicit checkout `ref` can select a pull request merge ref.
 - **Secrets and tokens:** GitHub secrets aren't copied. Migrate them to [Buildkite Secrets](#credentials-and-deployments-other-secrets-and-oidc). Public [GitHub workflow-token support](#credentials-and-deployments-github-token) requires eligible hosted jobs and the pipeline's token setting enabled; immutable top-level [permissions](#credentials-and-deployments-permissions) apply to every receiving job.
 - **Cloud identity:** OIDC uses the [Buildkite issuer and claims](#credentials-and-deployments-other-secrets-and-oidc), not GitHub's. Update cloud trust before deploying.
@@ -116,6 +116,10 @@ Advanced custom importers can use [explicit CLI mappings](/docs/pipelines/migrat
 During upload the job-scoped Agent API validates mapped queues in the importing cluster, including OS and architecture for hosted queues. Self-hosted validation checks existence only; operators must supply the declared platform. Mapped queue, image, and cache settings are preserved. Mapping validation must be acknowledged by a compatible backend or import fails.
 
 Other selectors use the complete Agent API target and any fallback warnings. Eligible Linux queues can select native GitHub Actions images without a step image; immutable image targets remain supported elsewhere. Job `container.image` is separate from the host image. Labels don't provision queues or promise provider hardware, tools, caches, or networking.
+
+With `buildkite-gha` v0.107.0 or later and a Buildkite hosted macOS queue that supports automatic image selection, the Agent API [selects the macOS version](/docs/pipelines/migration/run-github-actions-workflows#requirements-generated-job-requirements) from `runs-on`. The labels `macos-14`, `macos-15`, `macos-26`, and `macos-27` request the corresponding major version even when the matching queue doesn't exist and the job falls back to `macos-medium`. The `macos-latest` label requests the Buildkite Pipelines default, which can differ from the GitHub default.
+
+If you use an older client, a queue that doesn't support automatic image selection, or an explicit queue mapping, the job uses the queue's own environment instead. If you're unsure whether your queue supports automatic image selection, contact Buildkite Support.
 
 | Runner rejection | Next step |
 | --- | --- |

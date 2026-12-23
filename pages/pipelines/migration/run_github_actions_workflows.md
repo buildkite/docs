@@ -249,9 +249,13 @@ Buildkite Pipelines resolves `runs-on` labels to compatible queues. Common mappi
 | `windows-latest` or `windows-2022` | `windows-medium`, when your plan includes Windows hosted agents |
 {: class="responsive-table"}
 
-Queues must exist in the pipeline's cluster. A versioned macOS label that falls back to `macos-medium` doesn't guarantee that macOS version. All supported macOS jobs run on Apple silicon.
+Queues must exist in the pipeline's cluster. All supported macOS jobs run on Apple silicon.
 
-For iOS workflows, choose a queue base image that includes the required macOS, Xcode, and simulator versions:
+With automatic queue selection, the `runs-on` label also selects the macOS major version. For example, `runs-on: macos-14` requests macOS 14.x even if the job falls back to `macos-medium` and that queue's base image uses macOS 26. `macos-latest` requests the Buildkite Pipelines default, currently macOS 26.x. To change the macOS version for these jobs, change `runs-on` in the workflow. Changing the queue's base image has no effect.
+
+This behavior requires `buildkite-gha` v0.107.0 or later and a Buildkite hosted macOS queue that supports automatic image selection. Otherwise, the job uses the queue's base image. If you're unsure whether your queue supports automatic image selection, contact Buildkite Support.
+
+For iOS workflows that use the queue's base image, choose one that includes the required macOS, Xcode, and simulator versions:
 
 1. Open **Agents** and select the queue used by the workflow.
 1. Select **Base image**.
@@ -369,7 +373,7 @@ If a supported event doesn't appear in **Recent Deliveries**, check the reposito
 
 ### A runner is unavailable
 
-Check the diagnostic at the job's `runs-on` value and confirm that the pipeline's cluster contains a compatible queue. For macOS, confirm that the selected queue exists, has available capacity, and uses a suitable base image. For Windows, confirm that your plan includes Windows hosted agents and that the cluster has a `windows-medium` queue.
+Check the diagnostic at the job's `runs-on` value and confirm that the pipeline's cluster contains a compatible queue. For macOS, check the [version requested by the label](#requirements-generated-job-requirements) and confirm that the selected queue has available capacity. For Windows, confirm that your plan includes Windows hosted agents and that the cluster has a `windows-medium` queue.
 
 Don't edit generated jobs or add a plugin mapping to bypass runner validation. Contact support with the build URL, workflow path, requested `runs-on` label, and complete diagnostic if automatic resolution doesn't meet your requirements.
 
