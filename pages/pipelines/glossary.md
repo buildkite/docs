@@ -47,9 +47,9 @@ To learn more, see [Build artifacts](/docs/pipelines/configure/artifacts).
 
 ## bktest
 
-`bktest` (formerly `bktec`) is the command-line tool for Buildkite Test Engine. It splits a [test suite](#test-suite) across parallel [jobs](#job) using historical timing data so that each job runs a similar share of the total test time. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
+`bktest` (formerly `bktec`) is the command-line tool for Buildkite Test Engine. It runs a [test suite](#test-suite) across parallel [jobs](#job) using [test splitting](/docs/pipelines/configure/tests/test-splitting) or [Test Scheduler](#test-scheduler) (private preview), and applies [test states](#test-state) to quarantine flaky tests. It is part of the Buildkite Pipelines [test suites](/docs/pipelines/configure/tests) feature.
 
-To learn more, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktest).
+To learn more, see [Run tests in parallel](/docs/pipelines/speed-up-builds-with-bktest).
 
 ## Block step
 
@@ -193,7 +193,7 @@ To learn more, see [OpenID Connect (OIDC) in Buildkite Pipelines](/docs/pipeline
 
 ## Parallelism
 
-Parallelism runs the same command step across a number of [jobs](#job) at the same time. Set the `parallelism` attribute on a [step](#step) to the number of parallel jobs you want. Combined with test splitting, parallelism shards a long test suite across many [agents](#agent).
+Parallelism runs the same command step across a number of [jobs](#job) at the same time. Set the `parallelism` attribute on a [step](#step) to the number of parallel jobs you want. Combined with [test splitting](/docs/pipelines/configure/tests/test-splitting), parallelism shards a long test suite across many [agents](#agent).
 
 To learn more, see [Parallelizing builds](/docs/pipelines/best-practices/parallel-builds).
 
@@ -355,6 +355,12 @@ Buildkite offers [a number of test collectors](/docs/pipelines/configure/tests/t
 ## Test runner
 
 A test runner is a synonymous term used for a _test framework_, which is typically a code library that can be integrated into a development project to facilitate the implementation of [tests](#test) for that project.
+
+## Test Scheduler
+
+Test Scheduler (private preview) is a Buildkite Test Engine feature that distributes a [test suite](#test-suite) across parallel [jobs](#job) from a shared pool instead of assigning each job a fixed share. Each worker leases a batch of tests and requests more work as it finishes, reducing wait times when test durations are uneven or unpredictable.
+
+To learn more, see [Test splitting with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview).
 
 ## Test state
 

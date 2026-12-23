@@ -123,11 +123,11 @@ The `BUILDKITE_PARALLEL_JOB` environment variable stores the index of each paral
 
 The `BUILDKITE_PARALLEL_JOB_COUNT` environment variable stores the total number of jobs created from this step for this build.
 
-You can use these two environment variables to divide your application's tests between the different jobs.
+You can use these two environment variables to divide your application's tests between the different jobs. To split tests across parallel jobs with bktest instead of managing shards manually, see [Run tests in parallel](/docs/pipelines/speed-up-builds-with-bktest).
 
 ## Libraries
 
-For best results, Buildkite recommends using [bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, which supports parallel jobs. bktest uses your Test Engine test suite data to provide intelligent test splitting and automatic management of flaky tests. For more information, see [Speed up builds with bktest](/docs/pipelines/speed-up-builds-with-bktest) and its [configuration options](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#using-bktest-configure-environment-variables).
+For best results, Buildkite recommends using [bktest](https://github.com/buildkite/bktest), the CLI for Buildkite Test Engine, which supports parallel jobs. bktest uses your Test Engine test suite data for [test splitting](/docs/pipelines/configure/tests/test-splitting), [test splitting with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview), and automatic management of flaky tests. See its [configuration options](/docs/pipelines/configure/tests/bktest/installing-and-using-bktest#using-bktest-configure-environment-variables) to get started.
 
 Other libraries that have built-in support for the `BUILDKITE_PARALLEL_JOB` and `BUILDKITE_PARALLEL_JOB_COUNT` environment variables are:
 

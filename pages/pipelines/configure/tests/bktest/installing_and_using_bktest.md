@@ -119,7 +119,7 @@ For the current list of test frameworks bktest supports, see the [CLI runner fea
 
 If your testing framework is not supported, get in touch through support@buildkite.com or submit a pull request.
 
-Once you have [installed the bktest binary](#installation) and it is executable in your pipeline, you'll need to [configure some additional environment variables](#using-bktest-configure-environment-variables) for bktest to function. You can then [update your pipeline step](#using-bktest-update-the-pipeline-step) to call `bktest run` instead of calling RSpec to run your tests.
+Once you have [installed the bktest binary](#installation) and it is executable in your pipeline, [configure result uploads](#using-bktest-configure-result-uploads) and [environment variables](#using-bktest-configure-environment-variables). Then set up your pipeline step for [test splitting](/docs/pipelines/configure/tests/test-splitting#update-the-pipeline-step) or [test splitting with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview).
 
 <a id="using-bktec-configure-result-uploads"></a>
 
@@ -141,9 +141,7 @@ When you invoke bktest directly, built-in uploads are disabled by default. The T
 
 ### Selector-based test splitting
 
-bktest v3 uses [selector-based test splitting](https://github.com/buildkite/bktest#selector-based-test-splitting) by default for every supported test runner. A selector identifies a unit of work that a test runner can execute. Buildkite Test Engine matches each selector to historical test executions and uses their durations to balance work across parallel jobs. The [bktest documentation](https://github.com/buildkite/bktest#runner-guides) explains how bktest discovers the selector for each runner.
-
-bktest v2 (released as `bktec`) continues to use file-based test splitting. Before upgrading, see [Migrating from v2 to v3](https://github.com/buildkite/bktest/blob/main/docs/migrating-to-v3.md) for collector version recommendations, location-prefix implications, Go and custom runner requirements, and behavior when selector history is unavailable.
+Selector-based test splitting documentation has moved to [Test splitting](/docs/pipelines/configure/tests/test-splitting#selector-based-test-splitting).
 
 <a id="using-bktec-configure-environment-variables"></a>
 
@@ -349,20 +347,7 @@ This helps Buildkite Pipelines move the build to `failing` earlier while the tes
 
 ### Update the pipeline step
 
-With the environment variables configured, you can now update your pipeline step to run bktest instead of running RSpec or Jest directly. The following example pipeline step partitions an RSpec test suite across 10 jobs and uses the built-in `bktest` upload:
-
-```yaml
-steps:
-  - label: "RSpec"
-    command: bktest run
-    parallelism: 10
-    env:
-      BUILDKITE_TEST_ENGINE_RESULT_PATH: tmp/rspec-result.json
-      BUILDKITE_TEST_ENGINE_SUITE_SLUG: my-suite
-      BUILDKITE_TEST_ENGINE_TEST_RUNNER: rspec
-      BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS: "true"
-```
-{: codeblock-file="pipeline.yml"}
+Pipeline step configuration for `bktest run` has moved to [Test splitting](/docs/pipelines/configure/tests/test-splitting#update-the-pipeline-step). To draw tests from a shared pool instead, see [Test splitting with Test Scheduler](/docs/pipelines/configure/tests/test-scheduler) (private preview).
 
 ## API rate limits
 
@@ -370,95 +355,10 @@ There is a limit on the number of API requests that bktest can make to the serve
 
 ## Dynamic parallelism
 
-Instead of setting a fixed `parallelism` value in the pipeline step, you can let the CLI (v2.0.0 or later) choose a value based on a target time for the test run. This is useful when feature branch builds run only the tests relevant to the changes.
+Dynamic parallelism documentation has moved to [Test splitting](/docs/pipelines/configure/tests/test-splitting#dynamic-parallelism):
 
-Run `bktest plan` (`bktec plan` before v3.6.0) with the [`--max-parallelism` and `--target-time` flags](#dynamic-parallelism-bktest-plan-flags). The CLI generates a test plan and estimates the `parallelism` needed to meet the target time. The CLI then [uploads a dynamic pipeline](/docs/agent/cli/reference/pipeline) using the specified pipeline template.
-
-In the following example, the `test-selection.sh` script is assumed to generate a list of test files, one per line, relevant to the changes in a feature branch.
-
-```
-steps:
-  - name: "Test selection"
-    command: test-selection.sh > selected-files.txt
-
-  - wait: ~
-
-  - name: "Dynamic pipeline"
-    key: "dynamic-pipeline"
-    command: bktest plan --max-parallelism 10 --target-time 2m --files selected-files.txt --pipeline-upload .buildkite/dynamic-pipeline-template.yml
-```
-{: codeblock-file="pipeline.yml"}
-
-In this example pipeline, bktest uploads a dynamic pipeline using `.buildkite/dynamic-pipeline-template.yml` by invoking `buildkite agent pipeline upload`. Learn more about the [bktest plan additional environment variables](#dynamic-parallelism-bktest-plan-additional-environment-variables) generated during pipeline uploads.
-
-These variables can be used in the template file provided to the `--pipeline-upload` flag, where you can use [environment variable substitution](/docs/agent/cli/reference/pipeline#environment-variable-substitution) to obtain their values.
-
-```
-steps:
-- command: "bktest run --plan-identifier ${BUILDKITE_TEST_ENGINE_PLAN_IDENTIFIER}"
-  name: "bktest run"
-  depends_on: "dynamic-pipeline"
-  parallelism: ${BUILDKITE_TEST_ENGINE_PARALLELISM}
-```
-{: codeblock-file=".buildkite/dynamic-pipeline-template.yml"}
-
-<a id="dynamic-parallelism-bktec-plan-flags"></a>
-
-### bktest plan flags
-
-The `bktest plan` command supports the following flags, which control the behavior of the dynamic parallelism test plan. Each flag's value alternatively can be supplied using an environment variable.
-
-<table class="responsive-table">
-  <tbody>
-    <tr>
-      <td><code>--max-parallelism</code></td>
-      <td>
-        The maximum allowed parallelism for a dynamic parallelism test plan.
-        <br>
-        <strong>Environment variable:</strong>
-        <code>$BUILDKITE_TEST_ENGINE_MAX_PARALLELISM</code>
-      </td>
-    </tr>
-    <tr>
-      <td><code>--target-time</code></td>
-      <td>
-        Target duration for each node, for example, <code>2m30s</code>.
-        The test planner will attempt to split the test plan into equal duration buckets of this duration and calculate the optimum parallelism to achieve this, up to the value supplied to <code>--max-parallelism</code>
-        <br>
-        <strong>Environment variable:</strong>
-        <code>$BUILDKITE_TEST_ENGINE_TARGET_TIME</code>
-      </td>
-    </tr>
-    <tr>
-      <td><code>--files</code></td>
-      <td>
-        Path to a file containing a newline separated list of test file names to be executed.
-        <br>
-        <strong>Environment variable:</strong>
-        <code>$BUILDKITE_TEST_ENGINE_FILES</code>
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-<a id="dynamic-parallelism-bktec-plan-additional-environment-variables"></a>
-
-### bktest plan additional environment variables
-
-The `bktest plan` command generates the following additional environment variables when uploading the pipeline.
-
-<table class="responsive-table">
-  <tbody>
-    <tr>
-      <td><code>BUILDKITE_TEST_ENGINE_PLAN_IDENTIFIER</code></td>
-      <td>The identifier of the test plan generated by <code>bktest plan</code>.</td>
-    </tr>
-    <tr>
-      <td><code>BUILDKITE_TEST_ENGINE_PARALLELISM</code></td>
-      <td>The parallelism estimated by the test planner to achieve the requested target build time.</td>
-    </tr>
-  </tbody>
-</table>
+- <a id="dynamic-parallelism-bktec-plan-flags"></a><a id="dynamic-parallelism-bktest-plan-flags"></a>[bktest plan flags](/docs/pipelines/configure/tests/test-splitting#dynamic-parallelism-bktest-plan-flags)
+- <a id="dynamic-parallelism-bktec-plan-additional-environment-variables"></a><a id="dynamic-parallelism-bktest-plan-additional-environment-variables"></a>[bktest plan additional environment variables](/docs/pipelines/configure/tests/test-splitting#dynamic-parallelism-bktest-plan-additional-environment-variables)
 
 ## Run tests with Test Scheduler
 

@@ -600,6 +600,8 @@
       children:
         - name: "Overview"
           path: "pipelines/speed-up-builds-with-bktest"
+        - name: "Test splitting"
+          path: "pipelines/configure/tests/test-splitting"
         - name: "Test splitting with Test Scheduler"
           path: "pipelines/configure/tests/test-scheduler"
           pill: "preview"

@@ -1,6 +1,6 @@
 # Test Scheduler API
 
-To distribute tests across Buildkite Pipelines jobs, use [`bktest pool run`](/docs/pipelines/configure/tests/test-scheduler) in bktest, the CLI for Buildkite Test Engine. Supported runners are RSpec, pytest, Jest, and Playwright.
+To distribute tests across Buildkite Pipelines jobs, use [`bktest pool run`](/docs/pipelines/configure/tests/test-scheduler) in bktest, the CLI for Buildkite Test Engine. Supported runners are RSpec, pytest, Jest, Playwright, and Vitest (v3.9.0 or later).
 
 Use the Test Scheduler REST API directly only if you need to manage your own test orchestration, including how jobs request work and report results.
 

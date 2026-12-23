@@ -5,7 +5,7 @@ With `bktest pool run` in [bktest](/docs/pipelines/configure/tests/bktest/instal
 > 📘 Private preview feature
 > Test Scheduler is in private preview and must be enabled for your Buildkite organization. To request access, contact Buildkite Support at [support@buildkite.com](mailto:support@buildkite.com).
 
-Use Test Scheduler when your test suite has uneven or unpredictable test times and some parallel jobs finish early under a fixed share. For the simplest setup, or for a test runner that pools don't support, compare both options in [Run tests in parallel](/docs/pipelines/speed-up-builds-with-bktest).
+Use Test Scheduler when your test suite has uneven or unpredictable test times and some parallel jobs finish early under a fixed share. For the simplest setup, or for a test runner that pools don't support, use [test splitting](/docs/pipelines/configure/tests/test-splitting), or compare both options in [Run tests in parallel](/docs/pipelines/speed-up-builds-with-bktest).
 
 ## Supported runners and modes
 
@@ -35,7 +35,7 @@ You need bktest v3.7.0 or later on the agent's `PATH`. bktest uses [OIDC through
     - "write_test_pool"
 ```
 
-For this example, install the [persistent RSpec runner and configure its test collector](https://github.com/buildkite/bktest/blob/v3.7.0/docs/rspec.md#run-tests-in-one-rspec-process-with-bktec-pool-run).
+For this example, install the [persistent RSpec runner and configure its test collector](https://github.com/buildkite/bktest/blob/v3.10.0/docs/rspec.md#run-tests-in-one-rspec-process-with-bktec-pool-run).
 
 ```yaml
 steps:
@@ -71,6 +71,6 @@ With a fixed job count, a worker can finish without running any tests when the o
 
 Set `--local-retry-count` on `pool run` to retry failed tests on the same worker before reporting the result. Local retries skip muted tests. Set `--pool-retry-count` on `pool plan` to let Test Scheduler retry the entire failed or errored entry, usually a test file. Any worker can pick up that retry.
 
-If planning falls back, `pool plan` passes an empty pool ID and sets `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Workers then split locally discovered tests across the parallel jobs without contacting Test Scheduler. Before leasing starts, a worker can also fall back to a local split if Test Scheduler is unavailable. Not all pool errors trigger fallback. A worker can't switch to a local split after leasing starts. Local fallback applies neither test selection nor muting.
+If planning falls back, `pool plan` passes an empty pool ID and sets `BUILDKITE_TEST_ENGINE_POOL_FALLBACK=true`. Workers then split locally discovered tests across the parallel jobs without contacting Test Scheduler. Before leasing starts, a worker can also fall back to a local split if Test Scheduler is unavailable. Not all pool errors trigger fallback. A worker can't switch to a local split after leasing starts. Local fallback doesn't apply test selection, skipping, or muting.
 
-For runner setup and the full set of options, see the [bktest pool run guide](https://github.com/buildkite/bktest/blob/v3.7.0/docs/pool-run.md).
+For runner setup and the full set of options, see the [bktest pool run guide](https://github.com/buildkite/bktest/blob/v3.10.0/docs/pool-run.md).
