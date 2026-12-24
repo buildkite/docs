@@ -16,6 +16,23 @@ You can use the [Buildkite app for GitHub](#connect-your-buildkite-account-to-gi
 
 If you want to [connect using OAuth](#connect-your-buildkite-account-to-github-using-oauth), you can still do so from your **Personal Settings**.
 
+## How a GitHub push triggers a build
+
+GitHub sends webhooks to Buildkite Pipelines. The [Buildkite agent](/docs/agent#how-it-works) makes outbound connections to Pipelines and GitHub. You don't need to open inbound ports on the agent for either service.
+
+This example follows a single job on a self-hosted agent that polls for work. With [streaming job dispatch](/docs/agent/self-hosted/configure/job-dispatch#streaming-job-dispatch), the agent opens a persistent connection and Pipelines sends jobs over that connection.
+
+The agent has already registered with Pipelines using an [agent token](/docs/agent/self-hosted/tokens). The queue has GitHub App token checkout enabled, and the pipeline has [commit status updates](#customizing-commit-statuses) enabled.
+
+<%= image "github-build-flow.png", width: 1440/2, height: 1600/2, alt: "GitHub sends a push webhook to Buildkite Pipelines. The agent polls for work, fetches code directly from GitHub, and reports the result to Pipelines, which updates GitHub.", class: "no-decoration" %>
+
+1. GitHub sends a `push` webhook. Pipelines checks the [branch](#branch-configuration-and-settings) or [pull request](#running-builds-on-pull-requests) settings and build filters. If the push qualifies, Pipelines creates a build and queues the job.
+1. The agent uses a [session token](/docs/agent/self-hosted/tokens#additional-agent-tokens-session-tokens) to poll Pipelines for work over HTTPS. The agent accepts the job and receives the job details.
+1. The agent's Git credential helper requests a checkout token from Pipelines. Pipelines obtains a GitHub App installation access token from GitHub or reuses a cached token.
+1. The agent uses that token to fetch the code directly from GitHub over HTTPS. The [checkout token](/docs/agent/self-hosted/code-access#using-a-buildkite-issued-github-app-token-token-scope-and-lifetime) grants read-only access to the contents of one repository. The token expires one hour after GitHub issues it, even if the job finishes sooner.
+1. The agent runs the job's commands, streams logs to Pipelines, and reports the exit status. The [job token](/docs/agent/self-hosted/tokens#additional-agent-tokens-job-tokens) authorizes job operations in Pipelines and expires when the job finishes.
+1. Pipelines uses the GitHub App's commit status permission to post the build result to GitHub. The agent doesn't need permission to write commit statuses.
+
 ## GitHub repository provider options
 
 When you connect Buildkite to GitHub through a GitHub App, the **Repository Providers** page in your Buildkite organization settings presents two options:
