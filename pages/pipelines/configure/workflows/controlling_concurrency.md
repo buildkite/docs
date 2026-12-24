@@ -45,7 +45,9 @@ Make sure your concurrency group names are unique, unless they're accessing a sh
 
 For example, if you have two pipelines that each deploy to a different target but you set `group: deploy` in both concurrency maps, they will be part of the same concurrency group. These pipelines will not be able to run at the same time, even though they're accessing separate deployment targets. Unique concurrency group names such as `our-payment-gateway/deployment`, `terraform/update-state`, or `my-mobile-app/app-store-release`, will ensure that each one is part of its own concurrency group.
 
-With the `ordered` method and the same concurrency limit for all jobs, queued jobs take precedence according to their scheduling timestamp. Jobs inherit this timestamp from the creation time of their parent. Parents of jobs can be either a build or a pipeline upload job if the job was dynamically uploaded. When pipeline uploads add more jobs to a build after it has started, these added jobs will inherit the creation time of the pipeline upload rather than the build.
+For jobs in the initial pipeline, Buildkite Pipelines sets the scheduling timestamp (`scheduled_at`) when it creates the jobs. When a job runs `buildkite-agent pipeline upload`, the [dynamically uploaded jobs](/docs/pipelines/configure/dynamic-pipelines) inherit that job's `scheduled_at`, regardless of when the command runs.
+
+For example, suppose Buildkite Pipelines creates an upload job at 09:00 UTC. At 09:10 UTC, that job uploads a deployment job. The deployment job inherits 09:00 UTC as its scheduling timestamp. An `ordered` concurrency group with a limit of one places the deployment job ahead of a waiting job scheduled at 09:05 UTC.
 
 > 🚧 Troubleshooting and using `concurrency_group` with `block` / `input` steps
 > When a build is blocked by a concurrency group, you can check which jobs are in the queue and their state using the [`getConcurrency` GraphQL query](/docs/apis/graphql/cookbooks/jobs#get-all-jobs-in-a-particular-concurrency-group).
@@ -131,9 +133,9 @@ steps:
 
 Both steps share the same `group` and set `limit: 1` in their concurrency maps, so they compete for the same single slot in that group. No `key` or `depends_on` attribute is needed to make a gate work.
 
-This works because of how concurrency groups order jobs. Jobs in a group run in the order they were created, and every job in a build inherits that build's creation time, as described under [Concurrency groups](#concurrency-groups) above.
+Both gate steps in this example share the same [scheduling timestamp](#concurrency-groups). The opening step comes first because it appears earlier in the pipeline.
 
-Consider two builds of this pipeline, where build A starts before build B. Both of build A's gate steps are older, by creation time, than both of build B's gate steps. Build A's opening step takes the group's one slot, runs, and finishes almost immediately, freeing the slot. That slot goes to the next oldest job in the group, which is build A's own closing step, not build B's opening step. Build A's closing step can't run yet, though, because it's still waiting on the steps in between to finish. Build B's opening step stays behind it in the group's creation-time order. It has to wait until build A's closing step actually completes before it can take the slot for itself.
+Suppose the gate steps in build A have an earlier scheduling timestamp than those in build B. When the opening step in build A finishes, the closing step in build A is next in the queue. The closing step waits for the intervening work to finish. The opening step in build B stays behind it until the closing step in build A finishes.
 
 A step that depends on a gate step inherits this same ordering. Depending on a step that's in a concurrency group creates an implicit dependency on the rest of the steps in that group, as described under [Order of operations](/docs/pipelines/configure/depends-on#order-of-operations) in the `depends_on` documentation.
 
