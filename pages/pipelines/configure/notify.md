@@ -73,19 +73,21 @@ Overdue blocked builds can finish as passed or failed without being canceled. Bu
 
 ## Conditional notifications
 
-To only trigger notifications under certain conditions, add the `if` attribute.
-
-For example, the following email notification will only be triggered if the build passes:
+Use the `if` attribute to send a notification only when a condition is true. For example, this pipeline sends an email only when the build passes:
 
 ```yaml
 steps:
   - command: "tests.sh"
 
 notify:
-  - email: "dev@acmeinc.com"
+  - email: "dev@example.com"
     if: build.state == "passed"
 ```
 {: codeblock-file="pipeline.yml"}
+
+The examples on this page omit the outer quotes for comparisons like `if: build.state == "passed"`. Writing `if: "build.state == 'passed'"` has the same effect. YAML removes the outer quotes. Buildkite Pipelines accepts either single or double quotes around `passed`.
+
+If the expression starts with `!`, quote the entire expression so YAML doesn't interpret it as a tag. See [Conditionals in steps](/docs/pipelines/configure/conditionals#conditionals-in-steps).
 
 > 📘
 > `build.state` conditionals cannot be used on step-level notifications as a step cannot know the state of the entire build.
@@ -583,7 +585,7 @@ steps:
 
 notify:
   - pagerduty_change_event: "636d22Yourc0418Key3b49eee3e8"
-    if: "build.state == 'passed'"
+    if: build.state == "passed"
 ```
 {: codeblock-file="pipeline.yml"}
 
