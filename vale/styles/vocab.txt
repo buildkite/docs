@@ -166,6 +166,7 @@ deployables
 deployable's
 deployableUnarchive
 deployableUpdate
+deployableUuid
 deprioritize
 deprovisioning
 deregistration

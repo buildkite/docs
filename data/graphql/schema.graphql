@@ -7950,6 +7950,11 @@ type Organization implements Node {
     after: String
 
     """
+    Return only archived (true) or active (false) Deployables
+    """
+    archived: Boolean
+
+    """
     Returns the elements in the list that come before the specified cursor.
     """
     before: String
@@ -7963,6 +7968,16 @@ type Organization implements Node {
     Returns the last _n_ elements from the list.
     """
     last: Int
+
+    """
+    Match a literal substring of the name, ignoring case
+    """
+    q: String
+
+    """
+    Filter by Deployable type
+    """
+    type: DeployableType
   ): DeployableConnection
 
   """
@@ -8377,9 +8392,24 @@ type Organization implements Node {
     after: String
 
     """
+    Return only archived (true) or active (false) Resources
+    """
+    archived: Boolean
+
+    """
     Returns the elements in the list that come before the specified cursor.
     """
     before: String
+
+    """
+    Exact Deployable name. Cannot be combined with deployableUuid
+    """
+    deployable: String
+
+    """
+    Deployable UUID. Cannot be combined with deployable
+    """
+    deployableUuid: ID
 
     """
     Returns the first _n_ elements from the list.
@@ -8395,6 +8425,11 @@ type Organization implements Node {
     Returns the last _n_ elements from the list.
     """
     last: Int
+
+    """
+    Match a literal substring of the name, ignoring case
+    """
+    q: String
   ): ReleaseResourceConnection
 
   """
@@ -9398,9 +9433,11 @@ input OrganizationMemberDeleteInput {
   clientMutationId: String
 
   """
-  Whether to disable enabled pipeline triggers created by this member.
+  Disable pipeline triggers created by this member. Omit or pass null to use the
+  organization’s default. If the organization enforces “Always disable”,
+  triggers are disabled regardless of the value you provide.
   """
-  disableTriggers: Boolean!
+  disableTriggers: Boolean
   id: ID!
 }
 
