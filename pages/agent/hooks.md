@@ -246,6 +246,18 @@ fi
 export DEPLOY_TARGET="production"
 ```
 
+### Passing environment variables to later hooks
+
+The Buildkite agent runs a step's `command` in a separate process. Variables you export there are available to child processes, but not to later hooks, including a plugin's `post-command` hook.
+
+To pass a value from the step's `command` to later hooks in the same job, use [`buildkite-agent env set`](/docs/agent/cli/reference/env#setting-a-jobs-environment-variables) (agent v3.115.2 or later). For example:
+
+```bash
+buildkite-agent env set DEPLOY_TARGET=production
+```
+
+A shell `command` hook overrides the default command execution. The agent passes exported variables to later hooks when the hook reaches the end of the script successfully or uses `return 0`. Calling `exit` prevents the agent from capturing those changes, even with `exit 0`.
+
 ## Job hooks on Windows
 
 Job hooks on Windows are only available to [self-hosted agents](/docs/agent/self-hosted), and not [Buildkite hosted agents](/docs/agent/buildkite-hosted).
