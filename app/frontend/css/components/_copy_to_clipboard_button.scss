@@ -42,3 +42,20 @@
     }
   }
 }
+
+.CopyToClipboardWarning:not(:empty) {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 10;
+  pointer-events: none;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid $orange-500;
+  border-radius: 8px;
+  background: $orange-100;
+  color: $navy-900;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

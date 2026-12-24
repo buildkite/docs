@@ -10,6 +10,10 @@ const clipboardDocumentIcon = `
   </svg>`;
 
 const COPY_TIMEOUT = 600;
+const WARNING_TIMEOUT = 6000;
+const PASTE_WARNING =
+  "Some commands may run on paste. Review them in an editor first.";
+let clearFeedback;
 
 export function attachCopyToClipboardButton(querySelector) {
   document.querySelectorAll("pre.highlight").forEach((code) => {
@@ -23,31 +27,52 @@ export function createCopyToClipboardButton(code) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "CopyToClipboardButton";
+  button.setAttribute("data-turbo-temporary", "");
   button.setAttribute("aria-label", "Copy code");
   button.innerHTML = clipboardDocumentIcon;
 
   const status = document.createElement("span");
   status.className = "sr-only";
+  status.setAttribute("data-turbo-temporary", "");
   status.setAttribute("role", "status");
-  let reset;
 
   button.addEventListener("click", async () => {
+    clearFeedback?.();
+    const source = code.textContent;
+    const trimmed = source.replace(/[\r\n]+$/, "");
+    const multiline = /[\r\n]/.test(trimmed);
+    // Rouge renders curl examples as plaintext, like untagged commands and sample output.
+    const terminal =
+      code.matches(".shell, .console, .batchfile, .powershell") ||
+      (code.matches(".plaintext, [class='highlight']") &&
+        !code.closest(".highlight-figure") &&
+        (!multiline || /^\s*curl\s/.test(source)));
+    const warn = terminal && multiline;
     try {
-      await navigator.clipboard.writeText(code.textContent);
+      await navigator.clipboard.writeText(terminal ? trimmed : source);
     } catch {
       status.textContent = "Could not copy code";
       return;
     }
 
-    status.textContent = "Code copied";
+    status.className = warn ? "CopyToClipboardWarning" : "sr-only";
+    status.textContent = warn ? `Code copied. ${PASTE_WARNING}` : "Code copied";
     button.dataset.copied = "true";
-    button.innerHTML = `<span>Copied</span>` + checkedCircleIcon;
-    clearTimeout(reset);
-    reset = setTimeout(() => {
+    button.innerHTML = warn
+      ? checkedCircleIcon
+      : `<span>Copied</span>` + checkedCircleIcon;
+    clearFeedback = () => {
+      clearTimeout(timer);
       delete button.dataset.copied;
       button.innerHTML = clipboardDocumentIcon;
       status.textContent = "";
-    }, COPY_TIMEOUT);
+      status.className = "sr-only";
+      clearFeedback = undefined;
+    };
+    const timer = setTimeout(
+      clearFeedback,
+      warn ? WARNING_TIMEOUT : COPY_TIMEOUT,
+    );
   });
 
   code.after(button, status);
