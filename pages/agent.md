@@ -70,9 +70,9 @@ In summary though:
         hosted: "[Job lifecycle hooks](/docs/agent/hooks#job-lifecycle-hooks) supported through [custom base images](/docs/agent/buildkite-hosted/linux/custom-base-images#create-an-agent-image-using-agent-hooks)"
       },
       {
-        feature: "Cache volumes",
-        self_hosted: "You manage your own caching",
-        hosted: "Built-in [NVMe-backed cache volumes](/docs/agent/buildkite-hosted/cache-volumes) at no extra cost"
+        feature: "Caching",
+        self_hosted: "[Buildkite Cache](/docs/pipelines/configure/cache) on clustered agents, with an Amazon S3 or S3-compatible cache store that you provide",
+        hosted: "[Buildkite Cache](/docs/pipelines/configure/cache) with a cache store provided automatically, and [NVMe-backed cache volumes](/docs/agent/buildkite-hosted/cache-volumes), at no extra cost"
       },
       {
         feature: "Docker builds",
