@@ -81,11 +81,13 @@ For pipelines in the same repository, keep the shared module in that repository.
 
 ## JavaScript and TypeScript (Node.js)
 
-This section explains how to install and use the Buildkite SDK for JavaScript and TypeScript ([Node.js](https://nodejs.org/en)-based) projects.
+Use the Buildkite SDK to generate a pipeline locally, then upload it during a build. This TypeScript example runs directly in [Node.js](https://nodejs.org/en) without `ts-node`.
 
 ### Installing
 
-To install the Buildkite SDK for [Node.js](https://nodejs.org/en) to your local development environment, run this command:
+Use Node.js 24 or later with npm on your machine and your Buildkite agent. If you use Node.js 22.x, you need version 22.18 or later to [run TypeScript directly](https://nodejs.org/api/typescript.html).
+
+From your repository root, run `npm init -y` if you don't already have a `package.json` file. Then install the Buildkite SDK:
 
 ```bash
 npm install @buildkite/buildkite-sdk
@@ -93,10 +95,10 @@ npm install @buildkite/buildkite-sdk
 
 ### Using
 
-The following code example demonstrates how to import the Buildkite SDK into a simple TypeScript script, which then generates a Buildkite Pipelines step for a simple [command step](/docs/pipelines/configure/step-types/command-step) that runs `echo 'Hello, world!'`, and then outputs this step to either JSON or YAML format:
+Create a `.buildkite` directory if it doesn't already exist. Save the following script as `.buildkite/dynamicPipeline.mts`. The `.mts` extension tells Node.js to use ES modules even if your project uses CommonJS.
 
 ```typescript
-const { Pipeline } = require("@buildkite/buildkite-sdk");
+import { Pipeline } from "@buildkite/buildkite-sdk";
 
 const pipeline = new Pipeline();
 
@@ -104,21 +106,42 @@ pipeline.addStep({
     command: "echo 'Hello, world!'",
 });
 
-// JSON output
-// console.log(pipeline.toJSON());
-// YAML output
 console.log(pipeline.toYAML());
 ```
-{: codeblock-file="dynamicPipeline.ts"}
+{: codeblock-file=".buildkite/dynamicPipeline.mts"}
 
-When you're ready to upload your output JSON or YAML steps to Buildkite Pipelines, you can do so from a currently running pipeline step:
+Run the script from your repository root:
+
+```bash
+node .buildkite/dynamicPipeline.mts
+```
+
+The script prints a Buildkite Pipelines [command step](/docs/pipelines/configure/step-types/command-step) as YAML:
 
 ```yaml
-# For example, in your pipeline's Settings > Steps, and with ts-node installed to your agent:
 steps:
-  - label: "\:pipeline\: Run dynamic pipeline steps"
-    command: ts-node .buildkite/dynamicPipeline.ts | buildkite-agent pipeline upload
+  - command: echo 'Hello, world!'
 ```
+
+For JSON output, replace `pipeline.toYAML()` with `pipeline.toJSON()`.
+
+#### Upload the generated pipeline
+
+Save the following pipeline as `.buildkite/pipeline.yml`. If you already have a pipeline, add the step to its existing `steps` array. The step uses Bash to install dependencies from `package-lock.json` and upload the generated step to the running build:
+
+```yaml
+steps:
+  - label: "\:pipeline\: Upload dynamic pipeline steps"
+    command: |
+      set -euo pipefail
+      npm ci
+      node .buildkite/dynamicPipeline.mts | buildkite-agent pipeline upload
+```
+{: codeblock-file=".buildkite/pipeline.yml"}
+
+1. Commit both `.buildkite` files, `package.json`, and `package-lock.json`, then push your changes.
+1. Configure your pipeline to [load the steps from your repository](/docs/pipelines/configure/defining-steps#step-defaults-pipeline-dot-yml-file).
+1. Run a build and open the generated step's job log. You should see `Hello, world!`.
 
 ### API documentation
 
