@@ -43,6 +43,6 @@ This example command demonstrates running this script from its current location 
 
 ## Importing using the REST API and other methods
 
-To import a package using REST API, use the [publish a package](/docs/apis/rest-api/package-registries/packages#publish-a-package) endpoint.
+To import a package using the REST API, follow the `curl` example in [Publish a package](/docs/apis/rest-api/package-registries/packages#publish-a-package).
 
 You can also find other methods for publishing packages to Buildkite registries on the specific package ecosystem pages linked from [Package ecosystems overview](/docs/package-registries/ecosystems).

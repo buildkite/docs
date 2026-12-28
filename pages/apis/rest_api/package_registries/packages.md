@@ -9,7 +9,7 @@ The following type of `curl` syntax for publishing to registries will work acros
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
   -X POST "https://api.buildkite.com/v2/packages/organizations/{org.slug}/registries/{registry.slug}/packages" \
-  -F 'file=@path/to/debian/package/banana_1.1-2_amd64.deb
+  -F 'file=@path/to/debian/package/banana_1.1-2_amd64.deb'
 ```
 
 However, this type of REST API call is just recommended for:
