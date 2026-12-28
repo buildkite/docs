@@ -58,7 +58,7 @@ Variables without a label can be configured using the methods in their descripti
 
         <% if env['example'] %>
           <p>
-            <strong class="h5">Example:</strong>
+            <em>Example:</em>
             <code><%= env['example'] -%></code>
           </p>
         <% end -%>
