@@ -139,7 +139,7 @@ Options for sharing state between steps:
 - **[Build metadata](/docs/pipelines/configure/build-meta-data):** Key-value pairs using `buildkite-agent meta-data set/get`. Use metadata for small values that later steps need to read, such as a version string, a commit hash, or a feature flag.
 - **[Buildkite artifacts](/docs/pipelines/configure/artifacts):** Upload build artifacts from one step for use in subsequent steps. Use artifacts for files like test results, generated configs, or build outputs.
 - **Reinstall per step:** Simple for fast-installing dependencies like `npm ci`.
-- **Cache plugin:** Similar to `actions/cache`, use the [Buildkite cache plugin](https://buildkite.com/resources/plugins/buildkite-plugins/cache-buildkite-plugin/) for larger dependencies using cloud storage (S3, GCS).
+- **[Buildkite Cache](/docs/pipelines/configure/cache):** Similar to `actions/cache`, save and restore dependency caches by cache key across jobs and builds. See [Step 7: Add caching](#translate-an-example-github-actions-workflow-step-7-add-caching).
 - **External storage:** Custom solutions for complex state management.
 
 If you need to pass data to a build in a _different_ pipeline, use environment variables on a [trigger step](/docs/pipelines/configure/step-types/trigger-step), since metadata and artifacts are scoped to a single build.
@@ -321,34 +321,86 @@ No separate upload action is required—just specify glob patterns.
 
 ### Step 7: Add caching
 
-Replace `actions/cache` (or the cache option in `actions/setup-node`) with the [cache plugin](https://buildkite.com/resources/plugins/buildkite-plugins/cache-buildkite-plugin/):
+Replace `actions/cache`, or the `cache` option of `actions/setup-node`, with [Buildkite Cache](/docs/pipelines/configure/cache). The two work in a similar way. Each saves files under a cache key, restores them in later jobs, and can fall back to an older entry when no exact match exists. The main difference is where the configuration lives. Buildkite Cache defines caches in a `.buildkite/cache.yml` file, and each step runs `buildkite-agent cache restore` and `buildkite-agent cache save` commands where it needs them.
+
+The `cache: 'npm'` option in the source workflow caches the npm download directory, keyed on the operating system, CPU architecture, and a hash of `package-lock.json`. Written out as `actions/cache`, with a restore key added so that a changed lockfile can still start from an older cache, that's similar to:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: ~/.npm
+    key: ${{ runner.os }}-${{ runner.arch }}-npm-${{ hashFiles('package-lock.json') }}
+    restore-keys: |
+      ${{ runner.os }}-${{ runner.arch }}-npm-
+```
+
+The equivalent Buildkite Cache definition is:
+
+```yaml
+caches:
+  - name: "npm"
+    cache_key:
+      - "npm"
+      - agent: "os"
+      - agent: "arch"
+        fallback_limit: true
+      - checksum: "package-lock.json"
+    target_paths:
+      - "~/.npm"
+```
+{: codeblock-file=".buildkite/cache.yml"}
+
+Then restore the cache before `npm ci`, and save it once `npm ci` has populated `~/.npm`:
 
 ```yaml
   - label: "\:eslint\: Lint"
     key: lint
-    plugins:
-      - cache#v1.10.0:
-          manifest: package-lock.json
-          path: node_modules
     command:
+      - buildkite-agent cache restore --name npm
       - npm ci
+      - buildkite-agent cache save --name npm
       - npm run lint
 ```
+
+This table maps each part of `actions/cache` to Buildkite Cache:
+
+| `actions/cache` | Buildkite Cache |
+|-----------------|-----------------|
+| `path` | `target_paths` |
+| `key` | `cache_key`, an ordered array of key parts |
+| Literal text in `key`, such as `npm` | A literal string key part, such as `"npm"` |
+| `${{ runner.os }}` and `${{ runner.arch }}` | `agent: "os"` and `agent: "arch"` key parts |
+| `${{ hashFiles('package-lock.json') }}` | `checksum: "package-lock.json"` key part. A checksum part also accepts an array of files and glob patterns. |
+| `${{ env.NAME }}` | `env: "NAME"` key part |
+| `restore-keys` | `fallback_limit: true` on a key part. The key parts after it become optional when restoring. |
+| Restore when the `actions/cache` step runs | `buildkite-agent cache restore` |
+| Save in the post-job step | `buildkite-agent cache save` |
+| `actions/cache/restore` and `actions/cache/save` | `buildkite-agent cache restore` and `buildkite-agent cache save` |
+{: class="responsive-table"}
+
+A few behaviors differ from `actions/cache`:
+
+- **Saving is explicit:** `actions/cache` saves in a post-job step, and only when the job succeeds. `buildkite-agent cache save` runs wherever you place it. In the example, the save runs before `npm run lint`. As a result, the cache is saved even if linting fails.
+- **Branch scoping is configurable:** `actions/cache` restricts restores to caches from the current branch and the default or base branch. By default, Buildkite Cache shares entries with matching cache keys across every job in the [cluster](/docs/pipelines/security/clusters). To scope entries by pipeline or branch, [configure a cache policy](/docs/pipelines/configure/cache#manage-cache-registries-configure-a-cache-policy).
+- **Target paths must be private to the job:** Restore replaces the contents of each target path instead of merging with them. A GitHub-hosted runner runs one job at a time, but a self-hosted host running several agents (for example, using [`--spawn`](/docs/agent/self-hosted/configure#spawn)) shares `~/.npm` between concurrent jobs. A restore in one job can then delete files that another job's `npm ci` is using. On these hosts, give each agent its own home directory, or point the npm cache and `target_paths` at a directory inside the checkout.
+- **Entries expire sooner:** Buildkite Cache expires entries three days after they were saved or last restored with an exact key match. GitHub removes caches that haven't been accessed in seven days.
+
+Like `actions/cache`, a cache miss doesn't fail the job, and saving doesn't overwrite an existing entry with the same key.
+
+Buildkite Cache requires clustered agents running Buildkite agent version 4.0.3 or later. [Buildkite hosted agents](/docs/agent/buildkite-hosted) include a cache store automatically. [Self-hosted agents](/docs/agent/self-hosted) need an Amazon S3 or S3-compatible cache store. To configure one, see [Set up Buildkite Cache](/docs/pipelines/configure/cache#set-up-buildkite-cache).
 
 ### Step 8: Review the complete pipeline
 
-Here's the complete translated pipeline:
+Here's the complete translated pipeline. It uses the `.buildkite/cache.yml` file from [Step 7](#translate-an-example-github-actions-workflow-step-7-add-caching):
 
 ```yaml
 steps:
   - label: "\:eslint\: Lint"
     key: lint
-    plugins:
-      - cache#v1.10.0:
-          manifest: package-lock.json
-          path: node_modules
     command:
+      - buildkite-agent cache restore --name npm
       - npm ci
+      - buildkite-agent cache save --name npm
       - npm run lint
 
   - label: "\:test_tube\: Test (Node {{matrix.node_version}})"
@@ -359,12 +411,10 @@ steps:
           - "18"
           - "20"
           - "22"
-    plugins:
-      - cache#v1.10.0:
-          manifest: package-lock.json
-          path: node_modules
     command:
+      - buildkite-agent cache restore --name npm
       - npm ci
+      - buildkite-agent cache save --name npm
       - npm test
     artifact_paths:
       - coverage/**/*
@@ -373,62 +423,17 @@ steps:
     depends_on:
       - lint
       - test
-    plugins:
-      - cache#v1.10.0:
-          manifest: package-lock.json
-          path: node_modules
     command:
+      - buildkite-agent cache restore --name npm
       - npm ci
+      - buildkite-agent cache save --name npm
       - npm run build
     artifact_paths:
       - dist/**/*
 ```
+{: codeblock-file=".buildkite/pipeline.yml"}
 
-### Step 9: Refactor with YAML aliases
-
-To eliminate duplication, you can use YAML aliases:
-
-```yaml
-common:
-  cache: &cache
-    - cache#v1.10.0:
-        manifest: package-lock.json
-        path: node_modules
-
-steps:
-  - label: "\:eslint\: Lint"
-    key: lint
-    plugins: *cache
-    command:
-      - npm ci
-      - npm run lint
-
-  - label: "\:test_tube\: Test (Node {{matrix.node_version}})"
-    key: test
-    matrix:
-      setup:
-        node_version:
-          - "18"
-          - "20"
-          - "22"
-    plugins: *cache
-    command:
-      - npm ci
-      - npm test
-    artifact_paths:
-      - coverage/**/*
-
-  - label: "\:package\: Build"
-    depends_on:
-      - lint
-      - test
-    plugins: *cache
-    command:
-      - npm ci
-      - npm run build
-    artifact_paths:
-      - dist/**/*
-```
+Every step shares the single `npm` cache definition in `.buildkite/cache.yml`, so the cache key and paths are defined in one place. Changing the definition updates every step that restores or saves the `npm` cache.
 
 ## Key mappings reference
 
@@ -447,7 +452,7 @@ This table provides quick mappings between common GitHub Actions concepts and th
 | `working-directory: ./dir` | Prepend `cd dir &&` to commands |
 | `actions/upload-artifact` | `artifact_paths` on the step |
 | `actions/download-artifact` | `buildkite-agent artifact download` command |
-| `actions/cache` | `cache` plugin |
+| `actions/cache` | [Buildkite Cache](/docs/pipelines/configure/cache), using `.buildkite/cache.yml` with `buildkite-agent cache restore` and `buildkite-agent cache save` |
 | `strategy.matrix` | `matrix` attribute |
 | `${{ github.sha }}` | `${BUILDKITE_COMMIT}` |
 | `${{ github.ref }}` | `${BUILDKITE_BRANCH}` |
