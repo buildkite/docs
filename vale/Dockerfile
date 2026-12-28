@@ -1,1 +1,1 @@
-FROM jdkato/vale:v3.32.0
+FROM jdkato/vale:v3.33.1
