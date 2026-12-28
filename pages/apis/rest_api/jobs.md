@@ -884,6 +884,21 @@ Alternative formats (using `Accept` header or file extension):
 </tbody>
 </table>
 
+### Download the full job log
+
+Wait for the job to finish before downloading the full log. For a running job, the download includes only the output stored so far.
+
+To save the raw log to `job.log`, set `TOKEN` to an [API access token](/docs/apis/managing-api-tokens) with the `read_build_logs` scope. Replace `{org.slug}` and `{job.id}` with your organization slug and job ID:
+
+```bash
+curl --fail --output job.log \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Accept: text/plain" \
+  "https://api.buildkite.com/v2/organizations/{org.slug}/jobs/{job.id}/log"
+```
+
+The `Accept: text/plain` header requests the raw log without the JSON wrapper. If you only need the most recent output, [request the log tail](#get-a-jobs-log-output-get-a-log-tail-using-a-range-request) instead.
+
 ### Get log size without downloading
 
 Use `HEAD` instead of `GET` to retrieve the byte size of a job log without downloading its content. This is useful for monitoring log growth or checking whether new output is available.

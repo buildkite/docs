@@ -171,7 +171,7 @@ If the same tests fail intermittently, [collect their results in Test Engine](/d
 
 Buildkite Pipelines renders only the last two MB of output on the build page. This display limit is separate from the default 1,024 MiB per-job log size limit. Pipelines cancels jobs whose logs exceed the per-job limit. See [Pipelines limits](/docs/platform/limits#pipelines-limits) for quotas and how to request an increase.
 
-To retrieve an existing job's stored output, [download the raw log using the REST API](/docs/apis/rest-api/jobs#get-a-jobs-log-output). This cannot recover output filtered out before upload. For future builds, reduce unnecessary tool output or save the original output before filtering or truncating it.
+To retrieve an existing job's stored output, [download the raw log using the REST API](/docs/apis/rest-api/jobs#get-a-jobs-log-output-download-the-full-job-log). This cannot recover output filtered out before upload. For future builds, reduce unnecessary tool output or save the original output before filtering or truncating it.
 
 ## Storing the original log
 
