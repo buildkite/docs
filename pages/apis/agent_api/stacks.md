@@ -4,28 +4,32 @@ toc: true
 
 # Stacks API
 
-The stacks API provides endpoints for implementing a stack reliably.
+A _stack_ is a controller that monitors a [self-hosted queue](/docs/agent/queues) in Buildkite Pipelines and starts agents on demand to run scheduled jobs. For example, the [Agent Stack for Kubernetes](/docs/agent/self-hosted/agent-stack-k8s) creates Kubernetes Jobs to run Buildkite jobs.
 
-A stack is defined as a software process that has these two abilities simultaneously:
-
-- The ability to pull/receive new jobs from the Buildkite API.
-- The ability to turn those job definitions into running agents.
-
-A stack can also be broadly understood as an orchestrator or a scheduler of Buildkite jobs.
-
-The stacks API powers Buildkite's [Agent Stack for Kubernetes](/docs/agent/self-hosted/agent-stack-k8s), and is designed to give advanced enterprise users custom control over the scheduling of jobs at larger scales. You can use the stacks API to build custom stack implementations in any language that dispatch jobs to your own compute infrastructure, such as Kubernetes, cloud VMs, serverless functions, or container services.
+Use the Stacks API to build a custom controller in any language and decide how to run jobs on your own infrastructure, such as virtual machines or containers.
 
 ## Authentication
 
-All stacks API endpoints require an [agent token](/docs/agent/self-hosted/tokens) passed in the `Authorization` header:
+Every Stacks API request requires an [agent token](/docs/agent/self-hosted/tokens) in the `Authorization` header:
 
-```
+```text
 Authorization: Token <agent-token-value>
 ```
 
-Agent tokens ([prefixed with `bkct_`](/docs/platform/security/tokens#supported-buildkite-tokens-agent-tokens)) are located on your cluster's **Agent Tokens** page, and these tokens grant access to all [self-hosted queues](/docs/agent/queues) within the cluster.
+Manage agent tokens ([prefixed with `bkct_`](/docs/platform/security/tokens#supported-buildkite-tokens-agent-tokens)) on your cluster's **Agent Tokens** page. The `curl` examples read the controller's agent token from a shell variable named `BUILDKITE_CLUSTER_AGENT_TOKEN`.
 
-Keep the agent token in the stack controller. When the stack starts an ephemeral agent for a job, use a [job acquisition token](/docs/agent/self-hosted/job-acquisition-tokens) so that the agent can acquire only that job without receiving the long-lived agent token.
+If you use a [scoped agent token](/docs/agent/self-hosted/scoped-agent-tokens), grant `operate_stacks` to the controller. To run jobs with job acquisition tokens, the same agent token also needs access to the target queue, `run_jobs`, and any permissions the jobs require.
+
+Keep the long-lived agent token in the controller. Give each ephemeral agent a short-lived [job acquisition token](/docs/agent/self-hosted/job-acquisition-tokens) as `BUILDKITE_AGENT_TOKEN` so it can acquire only its assigned job.
+
+## Run jobs with a stack
+
+To run command jobs with ephemeral agents, [register the stack](#register-a-stack) and repeat the following steps in your controller:
+
+1. [List scheduled jobs](#list-scheduled-jobs-metadata-only) for the queue. If `cluster_queue.dispatch_paused` is `true`, keep polling without starting new jobs.
+1. [Reserve the jobs](#reserve-jobs) you plan to run. Continue only with job UUIDs in `reserved`.
+1. When capacity is available, [request a job acquisition token](#issue-job-acquisition-tokens) for each reserved job immediately before starting its agent.
+1. [Start each agent](#issue-job-acquisition-tokens-start-an-agent-with-a-job-acquisition-token) with the token and its matching `job_uuid`. Skip jobs listed in `not_issued`.
 
 ## Endpoint summary
 
@@ -43,9 +47,9 @@ Keep the agent token in the stack controller. When the stack starts an ephemeral
 
 ## Register a stack
 
-Register a new stack or update an existing one. You must use this API to register a stack `key` before using any of the following APIs. You can choose to register a stack key ad-hoc once, or have it as part of your stack implementation. This endpoint is idempotent.
+Register a stack `key` before calling any other Stacks API endpoint. You can register the stack once or each time the controller starts. Repeating the request with the same key updates the existing stack.
 
-The register payload includes a mandatory `queue_key` field, which tells Buildkite which self-hosted queue the stack is intended to serve. However, such binding isn't enforced so there is a possibility that you could use a single stack implementation to power all self-hosted queues.
+Set `queue_key` to the self-hosted queue the stack plans to serve. Registration requires this field but doesn't restrict the stack to that queue.
 
 The number of active stacks per organization is limited, and each stack is subject to per-stack rate limits.
 
@@ -61,7 +65,7 @@ Request payload:
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X POST "https://agent.buildkite.com/v3/stacks/register" \
   -d '{
@@ -95,12 +99,10 @@ Success response: `201 Created` (new stack) or `200 OK` (existing stack updated)
 
 ## De-register a stack
 
-De-register a stack from the cluster.
-Ideally, when a stack stops, it should use this API to de-register its `key` from the Buildkite backend.
-This will ensure an organization doesn't exceed the stack count quota.
+When the controller stops, de-register the stack so it no longer counts toward your organization's active stack limit.
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -X POST "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/deregister"
 ```
 
@@ -108,11 +110,9 @@ Success response: `204 No Content`
 
 ## List scheduled jobs (Metadata only)
 
-This is the most important API of the stacks APIs, and it fetches all jobs scheduled to run by the Buildkite Pipelines state machine. When a self-hosted queue is paused, `cluster_queue.dispatch_paused` will return `true`, and a stack implementation **must** respect this flag (that is, avoid starting new jobs whenever the queue is paused).
+Retrieve metadata for jobs scheduled on the specified queue. If `cluster_queue.dispatch_paused` is `true`, the queue is paused. The controller must not start new jobs until the queue resumes.
 
-A stack often makes scheduling decisions based on returned metadata and turns this job metadata into running agents using [job acquisition tokens](#issue-job-acquisition-tokens) and the [`--acquire-job` flag](/docs/agent/cli/reference/start#run-a-single-job).
-
-Until these jobs transition into another state, the API will keep returning them. To avoid starting duplicate jobs, we offer some utility APIs below.
+Listing jobs doesn't claim them. The same job can appear in successive responses while it remains scheduled and unreserved. To avoid starting multiple agents for the same job, [reserve the job](#reserve-jobs) before starting an agent.
 
 > 📘 Queue connection status
 > Polling this endpoint keeps the associated queue's status set to **Connected** in the Buildkite Pipelines interface. If a stack stops polling for more than approximately five to six minutes, the queue's status changes to **Disconnected**. Learn more in [Queue connection status](/docs/agent/queues/managing#queue-connection-status).
@@ -125,17 +125,16 @@ Query parameters:
 | `limit`     | integer | No       | Maximum number of jobs to return, max 1000         |
 | `after`     | string  | No       | Cursor for pagination (from previous `end_cursor`) |
 
-
 The API returns jobs ordered by `scheduled_at` (oldest first). Use the `page_info.end_cursor` value from the response in the `after` parameter to fetch the next page. When `page_info.has_next_page` is `false`, you've reached the end of results.
 
-> 📘 A note on paginating scheduled jobs
-> Job creation is often asynchronous and eventually consistent, and paginating across scheduled jobs _does not_ cover a snapshot of scheduled jobs at the time the pagination started. In cases of high job throughput, new jobs may be added behind the current cursor, and reaching the end of the current cursor (where `has_next_page: false`) does not imply that you've seen every scheduled job.
-> To counteract this, we generally recommend only querying for the first (or first few) pages, and then using the `reserve-jobs` endpoint to reserve them. On further queries, jobs that have been reserved will not show up in the results of the `scheduled-jobs` endpoint.
+> 📘 Paginating scheduled jobs
+> The results aren't a snapshot. New jobs can appear before the current cursor, so `has_next_page: false` doesn't mean you've seen every scheduled job.
+> On busy queues, fetch the first page or first few pages, use `scheduled-jobs/batch-reserve` to reserve the jobs you plan to run, then poll again from the first page. Reserved jobs no longer appear in the results while the reservation is active.
 
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -X GET "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/scheduled-jobs?queue_key=default&limit=10"
 ```
 
@@ -185,7 +184,7 @@ It's useful when you want to make scheduling decisions based on in-depth analysi
 
 ```bash
 JOB_UUID="01234567-89ab-cdef-0123-456789abcdef"
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -X GET "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/jobs/$JOB_UUID"
 ```
 
@@ -204,11 +203,11 @@ Success response: `200 OK`
 
 ## Reserve jobs
 
-In order to prevent pulling duplicate jobs, a stack can _reserve_ jobs that it has decided to execute. If this API is called, a stack _should only_ execute jobs that are successfully reserved, as shown in the `reserved` fields in the response. Until the reservation expires, the reserved jobs will not show up in subsequent list scheduled jobs API calls. If the reservation expires, the reserved jobs will return to the `scheduled` state.
+Reserve one or more scheduled jobs. A successful request can reserve some, all, or none of the requested jobs. Only start agents for job UUIDs in `reserved`. Another stack might have reserved a job in `not_reserved`, or the job might no longer be scheduled.
 
-You can reserve multiple jobs for execution. This API can be repeatedly called to extend the expiration of reservation states.
+Repeat the request to extend a reservation. If the reservation expires before an agent acquires the job, the job can appear in the scheduled jobs list again.
 
-Alternatively, a stack implementation can maintain its own persistent layer to keep track of job lifecycle, in which case, calling this API will be unnecessary.
+If your controller tracks jobs in persistent storage to prevent duplicate starts, it can skip this endpoint only when it doesn't use job acquisition tokens. The controller must reserve each job before requesting a token for it.
 
 Request payload:
 
@@ -220,7 +219,7 @@ Request payload:
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X PUT "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/scheduled-jobs/batch-reserve" \
   -d '{
@@ -260,7 +259,7 @@ Request payload:
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_AGENT_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X POST "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/job-acquisition-tokens" \
   -d '{
@@ -320,7 +319,7 @@ Request payload:
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X POST "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/jobs/get-states" \
   -d '{
@@ -360,7 +359,8 @@ Request payload:
 Example:
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+JOB_UUID="01234567-89ab-cdef-0123-456789abcdef"
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X POST "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/jobs/$JOB_UUID/finish" \
   -d '{
@@ -422,7 +422,7 @@ Each notification object:
 - Notifications cannot be sent for jobs that finished more than 300 seconds ago
 
 ```bash
-curl -H "Authorization: Token $BUILDKITE_CLUSTER_TOKEN" \
+curl -H "Authorization: Token $BUILDKITE_CLUSTER_AGENT_TOKEN" \
   -H "Content-Type: application/json" \
   -X POST "https://agent.buildkite.com/v3/stacks/my-kubernetes-stack/notifications" \
   -d '{
