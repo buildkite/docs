@@ -10,7 +10,7 @@ Currently, the Buildkite SDK supports the following languages:
 - [Ruby](#ruby)
 - [C#](#c-sharp)
 
-Each of the **Installing** sub-sections below assumes that your local environment already has the required language tools installed.
+Run the commands for your language from the repository root. Create a `.buildkite` directory if it doesn't already exist. The upload examples use Bash on the Buildkite agent. If you already have a `.buildkite/pipeline.yml` file, add the upload step to its existing `steps` array.
 
 ## Share step definitions across pipelines
 
@@ -67,12 +67,14 @@ print(pipeline.to_yaml())
 ```
 {: codeblock-file=".buildkite/worker_pipeline.py"}
 
-Upload each generator's output from its respective pipeline. For example, the API pipeline's upload step is:
+Commit the shared module and both generators with `pyproject.toml` and `uv.lock`. Use `uv run --locked` to run each generator with the dependencies from the lockfile. For example, the API pipeline's upload step is:
 
 ```yaml
 steps:
   - label: "Upload API pipeline"
-    command: "python3 .buildkite/api_pipeline.py | buildkite-agent pipeline upload"
+    command: |
+      set -euo pipefail
+      uv run --locked python .buildkite/api_pipeline.py | buildkite-agent pipeline upload
 ```
 
 Replace the example registry, image tags, paths, and test command with values for your project. The agents running the generated image steps need Docker and permission to push to the registry. For Amazon ECR, configure ECR authentication on those agents before the step runs; do not put registry credentials in the generated YAML. The image and test steps run independently. Add [step dependencies](/docs/pipelines/configure/depends-on) if a step needs the image first, and use a unique step key for each call within a build.
@@ -149,11 +151,11 @@ For more detailed API documentation on the Buildkite SDK for TypeScript, consult
 
 ## Python
 
-This section explains how to install and use the Buildkite SDK for Python projects.
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/) on your machine and your Buildkite agent. Use `uv run` to run the generator in the project's virtual environment.
 
 ### Installing
 
-To install the Buildkite SDK for Python (with [uv](https://docs.astral.sh/uv/)) to your local development environment, run this command:
+If your repository doesn't have a `pyproject.toml` file, run `uv init --bare` first. Then add the SDK to your project:
 
 ```bash
 uv add buildkite-sdk
@@ -161,29 +163,46 @@ uv add buildkite-sdk
 
 ### Using
 
-The following code example demonstrates how to import the Buildkite SDK into a simple Python script, which then generates a Buildkite Pipelines step for a simple [command step](/docs/pipelines/configure/step-types/command-step) that runs `echo 'Hello, world!'`, and then outputs this step to either JSON or YAML format:
+Save this generator as `.buildkite/dynamic_pipeline.py`:
 
 ```python
 from buildkite_sdk import Pipeline
 
 pipeline = Pipeline()
 pipeline.add_step({"command": "echo 'Hello, world!'"})
-
-# JSON output
-# print(pipeline.to_json())
-# YAML output
 print(pipeline.to_yaml())
 ```
-{: codeblock-file="dynamic_pipeline.py"}
+{: codeblock-file=".buildkite/dynamic_pipeline.py"}
 
-When you're ready to upload your output JSON or YAML steps to Buildkite Pipelines, you can do so from a currently running pipeline step:
+Preview the pipeline locally:
+
+```bash
+uv run --locked python .buildkite/dynamic_pipeline.py
+```
+
+The generator prints this YAML:
 
 ```yaml
-# For example, in your pipeline's Settings > Steps:
 steps:
-  - label: "\:pipeline\: Run dynamic pipeline steps"
-    command: python3 .buildkite/dynamic_pipeline.py | buildkite-agent pipeline upload
+- command: echo 'Hello, world!'
 ```
+
+For JSON output, replace `pipeline.to_yaml()` with `pipeline.to_json()`.
+
+#### Upload the generated pipeline
+
+Add this step to `.buildkite/pipeline.yml`. The `uv run --locked` command installs the dependencies from `uv.lock` and fails if the lockfile needs an update.
+
+```yaml
+steps:
+  - label: "\:pipeline\: Upload dynamic pipeline steps"
+    command: |
+      set -euo pipefail
+      uv run --locked python .buildkite/dynamic_pipeline.py | buildkite-agent pipeline upload
+```
+{: codeblock-file=".buildkite/pipeline.yml"}
+
+Commit both `.buildkite` files, `pyproject.toml`, and `uv.lock`, then push your changes. [Run a build and check the generated step](#verify-the-upload).
 
 ### API documentation
 
@@ -191,26 +210,28 @@ For more detailed API documentation on the Buildkite SDK for Python, consult the
 
 ## Go
 
-This section explains how to install and use the Buildkite SDK for [Go](https://go.dev/) projects.
+Use [Go](https://go.dev/) 1.25.4 or later on your machine and your Buildkite agent.
 
 ### Installing
 
-To install the Buildkite SDK for [Go](https://go.dev/) to your local development environment, run this command:
+If your repository doesn't have a `go.mod` file, run `go mod init example.com/my-project` with your module path. Then install the package that the generator imports:
 
 ```bash
-go get github.com/buildkite/buildkite-sdk/sdk/go
+go get github.com/buildkite/buildkite-sdk/sdk/go/sdk/buildkite
 ```
 
 ### Using
 
-The following code example demonstrates how to import the Buildkite SDK into a simple Go script, which then generates a Buildkite Pipelines step for a simple [command step](/docs/pipelines/configure/step-types/command-step) that runs `echo 'Hello, world!'`, and then outputs this step to either JSON or YAML format:
+Create the `cmd/pipeline` directory and save this generator as `cmd/pipeline/main.go`. Go skips directories that start with a period, such as `.buildkite`, when `go mod tidy` looks for packages.
 
 ```go
 package main
 
 import (
-  "fmt"
-  "github.com/buildkite/buildkite-sdk/sdk/go/sdk/buildkite"
+    "fmt"
+    "log"
+
+    "github.com/buildkite/buildkite-sdk/sdk/go/sdk/buildkite"
 )
 
 func main() {
@@ -218,57 +239,69 @@ func main() {
 
     pipeline.AddStep(buildkite.CommandStep{
         Command: &buildkite.CommandStepCommand{
-            String: buildkite.Value("echo 'Hello, world!"),
+            String: buildkite.Value("echo 'Hello, world!'"),
         },
     })
 
-    // JSON output
-    // json, err := pipeline.ToJSON()
-    // if err != nil {
-    //     log.Fatalf("Failed to serialize JSON: %v", err)
-    // }
-
-    // fmt.Println(json)
-
-    // YAML output
-    yaml, err := pipeline.ToYAML()
+    output, err := pipeline.ToYAML()
     if err != nil {
-        log.Fatalf("Failed to serialize YAML: %v", err)
+        log.Fatal(err)
     }
 
-    fmt.Println(yaml)
+    fmt.Println(output)
 }
 ```
-{: codeblock-file="dynamic_pipeline.go"}
+{: codeblock-file="cmd/pipeline/main.go"}
 
-When you're ready to upload your output JSON or YAML steps to Buildkite Pipelines, you can do so from a currently running pipeline step:
+Preview the pipeline locally:
+
+```bash
+go run ./cmd/pipeline
+```
+
+The generator prints this YAML:
 
 ```yaml
-# For example, in your pipeline's Settings > Steps:
 steps:
-  - label: "\:pipeline\: Run dynamic pipeline steps"
-    command: go run .buildkite/dynamic_pipeline.go | buildkite-agent pipeline upload
+  - command: echo 'Hello, world!'
 ```
+
+For JSON output, replace `pipeline.ToYAML()` with `pipeline.ToJSON()`.
+
+#### Upload the generated pipeline
+
+Add this step to `.buildkite/pipeline.yml`. The `go run` command downloads missing dependencies and compiles the generator before running it.
+
+```yaml
+steps:
+  - label: "\:pipeline\: Upload dynamic pipeline steps"
+    command: |
+      set -euo pipefail
+      go run ./cmd/pipeline | buildkite-agent pipeline upload
+```
+{: codeblock-file=".buildkite/pipeline.yml"}
+
+Commit `cmd/pipeline/main.go`, `.buildkite/pipeline.yml`, `go.mod`, and `go.sum`, then push your changes. [Run a build and check the generated step](#verify-the-upload).
 
 ### API documentation
 
-For more detailed API documentation on the Buildkite SDK for Go, consult the [Buildkite SDK's Go API documentation](https://pkg.go.dev/github.com/buildkite/buildkite-sdk/sdk/go).
+For details about the available step types, see the [Go SDK package reference](https://pkg.go.dev/github.com/buildkite/buildkite-sdk/sdk/go/sdk/buildkite).
 
 ## Ruby
 
-This section explains how to install and use the Buildkite SDK for [Ruby](https://www.ruby-lang.org/en/) projects.
+Use [Ruby](https://www.ruby-lang.org/en/) 3.0 or later and [Bundler](https://bundler.io/) on your machine and your Buildkite agent.
 
 ### Installing
 
-To install the Buildkite SDK for [Ruby](https://www.ruby-lang.org/en/) to your local development environment, run this command:
+If your repository doesn't have a `Gemfile`, run `bundle init` first. Then add the SDK:
 
 ```bash
-gem install buildkite-sdk
+bundle add buildkite-sdk
 ```
 
 ### Using
 
-The following code example demonstrates how to import the Buildkite SDK into a simple Ruby script, which then generates a Buildkite Pipelines step for a simple [command step](/docs/pipelines/configure/step-types/command-step) that runs `echo 'Hello, world!'`, along with a [label](/docs/pipelines/configure/step-types/command-step#label) attribute, and then outputs this step to either JSON or YAML format:
+Save this generator as `.buildkite/dynamic_pipeline.rb`. Use strings for the step keys. Ruby serializes symbol keys such as `:command` with a leading colon that the agent doesn't recognize.
 
 ```ruby
 require "buildkite"
@@ -276,25 +309,46 @@ require "buildkite"
 pipeline = Buildkite::Pipeline.new
 
 pipeline.add_step(
-  label: "some-label",
-  command: "echo 'Hello, World!'"
+  "label" => "Greet",
+  "command" => "echo 'Hello, world!'"
 )
 
-# JSON output
-# puts pipeline.to_json
-# YAML output
 puts pipeline.to_yaml
 ```
-{: codeblock-file="dynamic_pipeline.rb"}
+{: codeblock-file=".buildkite/dynamic_pipeline.rb"}
 
-When you're ready to upload your output JSON or YAML steps to Buildkite Pipelines, you can do so from a currently running pipeline step:
+Preview the pipeline locally:
+
+```bash
+bundle exec ruby .buildkite/dynamic_pipeline.rb
+```
+
+The generator prints this YAML:
 
 ```yaml
-# For example, in your pipeline's Settings > Steps:
+---
 steps:
-  - label: "\:pipeline\: Run dynamic pipeline steps"
-    command: ruby .buildkite/dynamic_pipeline.rb | buildkite-agent pipeline upload
+- label: Greet
+  command: echo 'Hello, world!'
 ```
+
+For JSON output, replace `pipeline.to_yaml` with `pipeline.to_json`.
+
+#### Upload the generated pipeline
+
+Add this step to `.buildkite/pipeline.yml` to install the gems and run the generator:
+
+```yaml
+steps:
+  - label: "\:pipeline\: Upload dynamic pipeline steps"
+    command: |
+      set -euo pipefail
+      bundle install
+      bundle exec ruby .buildkite/dynamic_pipeline.rb | buildkite-agent pipeline upload
+```
+{: codeblock-file=".buildkite/pipeline.yml"}
+
+Commit both `.buildkite` files, `Gemfile`, and `Gemfile.lock`, then push your changes. [Run a build and check the generated step](#verify-the-upload).
 
 ### API documentation
 
@@ -302,19 +356,21 @@ For more detailed API documentation on the Buildkite SDK for Ruby, consult the [
 
 ## C Sharp
 
-This section explains how to install and use the Buildkite SDK for [C#](https://learn.microsoft.com/en-us/dotnet/csharp/) (.NET) projects.
+Use the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) on your machine and your Buildkite agent. The generator runs as a separate C# console application.
 
 ### Installing
 
-To install the Buildkite SDK for [.NET](https://dotnet.microsoft.com/) to your local development environment, run this command:
+Create the console project. Add a [patched version of YamlDotNet](https://github.com/advisories/GHSA-r5w3-c3gf-w53h) before installing `Buildkite.Sdk` 0.13.0 to avoid restoring the vulnerable version it requests by default:
 
 ```bash
-dotnet add package Buildkite.Sdk
+dotnet new console --name DynamicPipeline --output .buildkite
+dotnet add .buildkite/DynamicPipeline.csproj package YamlDotNet --version 18.1.2
+dotnet add .buildkite/DynamicPipeline.csproj package Buildkite.Sdk --version 0.13.0
 ```
 
 ### Using
 
-The following code example demonstrates how to import the Buildkite SDK into a simple C# script, which then generates a Buildkite pipeline with a build [command step](/docs/pipelines/configure/step-types/command-step), a [wait step](#c-sharp-wait-steps), and a test command step, and then outputs these steps to either JSON or YAML format:
+Replace the contents of `.buildkite/Program.cs` with this generator. Adding a second file with top-level statements would give the project two entry points.
 
 ```csharp
 using Buildkite.Sdk;
@@ -324,35 +380,48 @@ var pipeline = new Pipeline();
 
 pipeline.AddStep(new CommandStep
 {
-    Label = "\:hammer\: Build",
-    Command = "dotnet build"
+    Command = "echo 'Hello, world!'"
 });
 
-pipeline.AddStep(new WaitStep());
-
-pipeline.AddStep(new CommandStep
-{
-    Label = "\:test_tube\: Test",
-    Command = "dotnet test"
-});
-
-// JSON output for `buildkite-agent pipeline upload`
-// Console.WriteLine(pipeline.ToJson());
-// YAML output for `buildkite-agent pipeline upload`
 Console.WriteLine(pipeline.ToYaml());
 ```
-{: codeblock-file="DynamicPipeline.cs"}
+{: codeblock-file=".buildkite/Program.cs"}
 
-When you're ready to upload your output JSON or YAML steps to Buildkite Pipelines, you can do so from a currently running pipeline step:
+Build the generator, then preview the pipeline locally:
 
-```yaml
-# For example, in your pipeline's Settings > Steps:
-steps:
-  - label: "\:pipeline\: Run dynamic pipeline steps"
-    command: dotnet run --project .buildkite/DynamicPipeline.csproj | buildkite-agent pipeline upload
+```bash
+dotnet build .buildkite/DynamicPipeline.csproj
+dotnet run --no-build --project .buildkite/DynamicPipeline.csproj
 ```
 
-Also included in this section are examples of how to use the Buildkite SDK for C# with other step types, including a more complex [command step](#c-sharp-command-steps), a [block step](#c-sharp-block-steps), [wait step](#c-sharp-wait-steps), [trigger step](#c-sharp-trigger-steps), and [group step](#c-sharp-group-steps), as well as [environment variables](#c-sharp-environment-variables).
+The generator prints this YAML:
+
+```yaml
+steps:
+- command: echo 'Hello, world!'
+```
+
+For JSON output, replace `pipeline.ToYaml()` with `pipeline.ToJson()` and rebuild the generator.
+
+#### Upload the generated pipeline
+
+Add this step to `.buildkite/pipeline.yml`. Building separately keeps compiler warnings out of the YAML that the agent reads.
+
+```yaml
+steps:
+  - label: "\:pipeline\: Upload dynamic pipeline steps"
+    command: |
+      set -euo pipefail
+      dotnet build .buildkite/DynamicPipeline.csproj
+      dotnet run --no-build --project .buildkite/DynamicPipeline.csproj | buildkite-agent pipeline upload
+```
+{: codeblock-file=".buildkite/pipeline.yml"}
+
+Commit `.buildkite/Program.cs`, `.buildkite/DynamicPipeline.csproj`, and `.buildkite/pipeline.yml`, then push your changes. [Run a build and check the generated step](#verify-the-upload).
+
+### More examples
+
+To try the following step types, replace the `pipeline.AddStep(...)` call in `Program.cs` with an example and rebuild the generator.
 
 <h4 id="c-sharp-command-steps">Command steps</h4>
 
@@ -383,10 +452,17 @@ pipeline.AddStep(new BlockStep
 
 <h4 id="c-sharp-wait-steps">Wait steps</h4>
 
-This code example demonstrates how to implement a [wait step](/docs/pipelines/configure/step-types/wait-step):
+If your repository has a .NET project or solution at its root, use a [wait step](/docs/pipelines/configure/step-types/wait-step) to run tests only after the build succeeds:
 
 ```csharp
+pipeline.AddStep(new CommandStep { Label = "Build", Command = "dotnet build" });
 pipeline.AddStep(new WaitStep());
+pipeline.AddStep(new CommandStep { Label = "Test", Command = "dotnet test" });
+```
+
+To continue even if an earlier step fails, replace the wait step with:
+
+```csharp
 pipeline.AddStep(new WaitStep { ContinueOnFailure = true });
 ```
 
@@ -437,6 +513,12 @@ var buildNumber = EnvironmentVariable.BuildNumber;
 For more detailed API documentation on the Buildkite SDK for C#, consult the [Buildkite SDK's C# API documentation](https://buildkite.com/docs).
 
 -->
+
+## Verify the upload
+
+1. Configure your pipeline to [load the steps from your repository](/docs/pipelines/configure/defining-steps#step-defaults-pipeline-dot-yml-file).
+1. Run a build. After the upload step, look for the generated command step.
+1. Open the generated step's job log and check for `Hello, world!`.
 
 ## Developing the Buildkite SDK
 
