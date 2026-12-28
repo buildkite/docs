@@ -8,22 +8,13 @@ steps:
     command: bash scripts/docs-eval/ci.sh
     artifact_paths: "docs-eval-results/docs/*"
 
-  - label: ":calendar: Weekly docs check reminder"
+  - label: ":calendar: Schedule weekly docs checks"
     if: build.source == "schedule" && build.branch == "main"
     soft_fail: true
     command: |
-      [ "$(date -u +%u)" = 1 ] || exit 0
-      buildkite-agent annotate --context weekly-accessibility --style warning <<'MESSAGE'
-      **Weekly docs check:** Check HTML, accessibility, Markdown, and `llms.txt` links locally. Then check the live sitemap and redirects. Run both commands from an up-to-date checkout of `main`:
-
-      ```bash
-      RAILS_ENV=production docker compose run --build --rm site-checks --full
-      python3 scripts/release-checks/check.py --full tmp/live-docs.json
-      ```
-
-      This is a reminder, not a failed scan. See `scripts/site-checks/README.md` and `scripts/release-checks/README.md` for setup.
-      MESSAGE
-      exit 1
+      if [ "$(date -u +%u)" = 1 ]; then
+        buildkite-agent pipeline upload .buildkite/pipeline.docs-weekly.yml
+      fi
 
   - label: ":mag: Live-site AEO"
     key: live-aeo

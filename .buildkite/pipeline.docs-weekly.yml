@@ -1,0 +1,30 @@
+agents:
+  queue: hosted
+
+steps:
+  - label: ":mag: Check rendered docs and accessibility"
+    timeout_in_minutes: 30
+    soft_fail: true
+    env:
+      RAILS_ENV: production
+      COMPOSE_PROJECT_NAME: "weekly-${BUILDKITE_JOB_ID}"
+    command: |
+      trap 'docker compose down --volumes' EXIT
+      if ! docker compose run --build --rm site-checks --full; then
+        echo 'Weekly rendered docs check failed. See the job log for details.' | buildkite-agent annotate --context weekly-accessibility --style warning
+        exit 1
+      fi
+
+  - label: ":earth_asia: Check live sitemap and redirects"
+    timeout_in_minutes: 30
+    soft_fail: true
+    command: |
+      # The bundle stage has Python and the Rails gems needed to list redirects.
+      image="weekly-live:${BUILDKITE_JOB_ID}"
+      trap 'docker image rm "$$image"' EXIT
+      if ! docker buildx build --load --target bundle --tag "$$image" . ||
+         ! docker run --rm -v "$$PWD:/app" "$$image" python3 scripts/release-checks/check.py --full live-docs.json; then
+        echo 'Weekly live sitemap and redirect check failed. See the job log for details.' | buildkite-agent annotate --context weekly-redirects --style warning
+        exit 1
+      fi
+    artifact_paths: "live-docs.json"

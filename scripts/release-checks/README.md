@@ -14,7 +14,11 @@ The check retries network errors and server errors once. A failure posts a warni
 
 ## Run the weekly sweep
 
-The Monday reminder asks you to run the sweep manually. Use the current `main` checkout with the project's Ruby version and gems installed (`bundle install`). Rails lists static redirect paths locally. The script requests those paths and all live sitemap pages from `https://buildkite.com`. Wildcard routes need examples in `redirects.json`.
+On Mondays (UTC), the scheduled docs evaluation build checks the live sitemap and redirects. Download `live-docs.json` from the build artifacts to inspect the results. A failed check posts a warning without blocking the build.
+
+Rails lists static redirect paths from `main`. The script requests those paths and all live sitemap pages from `https://buildkite.com`. Wildcard routes need examples in `redirects.json`.
+
+To rerun the sweep locally, use the latest `main` checkout with the project's Ruby version and gems installed (`bundle install`):
 
 ```bash
 python3 scripts/release-checks/check.py --full tmp/live-docs.json

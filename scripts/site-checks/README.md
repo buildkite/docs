@@ -10,7 +10,9 @@ Muffet checks internal HTML links separately. Failures outside the [existing exe
 
 ## Run the weekly sweep
 
-On Mondays (UTC), the scheduled docs evaluation build posts a warning and soft-fails the reminder step. The reminder doesn't run the sweep or track whether anyone ran it. From the repository root on the latest `main`, with Docker Compose installed and ports 3000 and 3036 free, run:
+On Mondays (UTC), the scheduled docs evaluation build runs the full sweep against `main`. If the check fails, the build shows a warning and the job log lists the findings. The weekly check doesn't block the build.
+
+To rerun the sweep locally, install Docker Compose and free ports 3000 and 3036. From the repository root on the latest `main`, run:
 
 ```bash
 RAILS_ENV=production docker compose run --build --rm site-checks --full
