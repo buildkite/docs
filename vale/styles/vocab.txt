@@ -339,6 +339,7 @@ mitigations
 monorepo
 monorepos
 mrkdwn
+mtime
 multi-file
 mutex
 namespace
@@ -593,6 +594,7 @@ unclustered
 unconfigured
 unencrypted
 unpatched
+unpaused
 unpermitted
 unreviewed
 unscoped

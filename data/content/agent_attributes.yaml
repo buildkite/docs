@@ -9,70 +9,6 @@
 # agent CLI help in https://github.com/buildkite/agent and run the generation
 # script.
 attributes:
-  - name: "no-color"
-    env_var: |
-      $BUILDKITE_AGENT_NO_COLOR
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't show colors in logging
-  - name: "debug"
-    env_var: |
-      $BUILDKITE_AGENT_DEBUG
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enable debug mode. Synonym for ′--log-level debug′. Takes precedence over ′--log-level′
-  - name: "log-level"
-    env_var: |
-      $BUILDKITE_AGENT_LOG_LEVEL
-    default_value: |
-      "notice"
-    required: false
-    desc: |
-      Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal
-  - name: "experiment"
-    env_var: |
-      $BUILDKITE_AGENT_EXPERIMENT
-    default_value: |
-
-    required: false
-    desc: |
-      Enable experimental features within the buildkite-agent
-  - name: "profile"
-    env_var: |
-      $BUILDKITE_AGENT_PROFILE
-    default_value: |
-
-    required: false
-    desc: |
-      Enable a profiling mode, either cpu, memory, mutex or block
-  - name: "object-attributes"
-    env_var: |
-      $BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES
-    default_value: |
-      "{}"
-    required: false
-    desc: |
-      Object attributes as a JSON string-to-string object, stored as S3 tags, GCS contexts or Azure blob index tags according to the destination; {} clears inherited attributes
-  - name: "name"
-    env_var: |
-      $BUILDKITE_AGENT_NAME
-    default_value: |
-
-    required: false
-    desc: |
-      The name of the agent
-  - name: "priority"
-    env_var: |
-      $BUILDKITE_AGENT_PRIORITY
-    default_value: |
-
-    required: false
-    desc: |
-      The priority of the agent (higher priorities are assigned work first)
   - name: "acquire-job"
     env_var: |
       $BUILDKITE_AGENT_ACQUIRE_JOB
@@ -81,38 +17,78 @@ attributes:
     required: false
     desc: |
       Start this agent and only run the specified job, disconnecting after it's finished
-  - name: "reflect-exit-status"
+  - name: "additional-hooks-paths"
     env_var: |
-      $BUILDKITE_AGENT_REFLECT_EXIT_STATUS
+      $BUILDKITE_ADDITIONAL_HOOKS_PATHS
     default_value: |
-      false
+
     required: false
     desc: |
-      When used with --acquire-job, causes the agent to exit with the same exit status as the job
-  - name: "disconnect-after-job"
+      Additional directories to look for agent hooks
+  - name: "allowed-environment-variables"
     env_var: |
-      $BUILDKITE_AGENT_DISCONNECT_AFTER_JOB
+      $BUILDKITE_ALLOWED_ENVIRONMENT_VARIABLES
     default_value: |
-      false
+
     required: false
     desc: |
-      Disconnect the agent after running exactly one job. When used in conjunction with the ′--spawn′ flag, each worker booted will run exactly one job
-  - name: "disconnect-after-idle-timeout"
+      A comma-separated list of regular expressions representing environment variables the agent will pass to jobs (for example, "^MYAPP_.*$"). Environment variables set by Buildkite will always be allowed. Requires --enable-environment-variable-allowlist to be set
+  - name: "allowed-plugins"
     env_var: |
-      $BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT
+      $BUILDKITE_ALLOWED_PLUGINS
+    default_value: |
+
+    required: false
+    desc: |
+      A comma-separated list of regular expressions representing plugins the agent is allowed to use (for example, "^buildkite-plugins/.*$" or "^/var/lib/buildkite-plugins/.*")
+  - name: "allowed-repositories"
+    env_var: |
+      $BUILDKITE_ALLOWED_REPOSITORIES
+    default_value: |
+
+    required: false
+    desc: |
+      A comma-separated list of regular expressions representing repositories the agent is allowed to clone (for example, "^git@github.com:buildkite/.*" or "^https://github.com/buildkite/.*")
+  - name: "artifact-upload-concurrency"
+    env_var: |
+      $BUILDKITE_ARTIFACT_UPLOAD_CONCURRENCY
     default_value: |
       0
     required: false
     desc: |
-      The maximum idle time in seconds to wait for a job before disconnecting. The default of 0 means no timeout
-  - name: "disconnect-after-uptime"
+      Maximum number of concurrent artifact upload operations used by jobs started by this agent. When unset, artifact uploads use their default
+  - name: "bootstrap-script"
     env_var: |
-      $BUILDKITE_AGENT_DISCONNECT_AFTER_UPTIME
+      $BUILDKITE_BOOTSTRAP_SCRIPT_PATH
     default_value: |
-      0
+
     required: false
     desc: |
-      The maximum uptime in seconds before the agent stops accepting new jobs and shuts down after any running jobs complete. The default of 0 means no timeout
+      The command that is executed for bootstrapping a job, defaults to the bootstrap sub-command of this binary
+  - name: "build-path"
+    env_var: |
+      $BUILDKITE_BUILD_PATH
+    default_value: |
+
+    required: true
+    desc: |
+      Path to where the builds will run from
+  - name: "cancel-cleanup-timeout"
+    env_var: |
+      $BUILDKITE_CANCEL_CLEANUP_TIMEOUT
+    default_value: |
+      5s
+    required: false
+    desc: |
+      How much longer than ′--cancel-signal-timeout′ a force-stopped agent waits to finish uploading the job log before it exits
+  - name: "cancel-signal"
+    env_var: |
+      $BUILDKITE_CANCEL_SIGNAL
+    default_value: |
+      "SIGTERM"
+    required: false
+    desc: |
+      The signal to use for cancellation
   - name: "cancel-signal-timeout"
     env_var: |
       $BUILDKITE_CANCEL_SIGNAL_TIMEOUT
@@ -121,22 +97,70 @@ attributes:
     required: false
     desc: |
       The amount of time given to a subprocess to handle the cancel signal before SIGKILL is sent
-  - name: "pre-bootstrap-timeout"
+  - name: "checkout-attempts"
     env_var: |
-      $BUILDKITE_PRE_BOOTSTRAP_TIMEOUT
+      $BUILDKITE_CHECKOUT_ATTEMPTS
     default_value: |
-      10s
+      6
     required: false
     desc: |
-      Maximum runtime of the pre-bootstrap hook (requires --experiment pre-bootstrap-hook-timeout); timeout rejects the job
-  - name: "post-bootstrap-timeout"
+      Number of checkout attempts (including the initial attempt). Failed attempts are retried with exponential backoff (factor of 2, starting at 1s: 1s, 2s, 4s, ...)
+  - name: "checkout-override-mode"
     env_var: |
-      $BUILDKITE_POST_BOOTSTRAP_TIMEOUT
+      $BUILDKITE_CHECKOUT_OVERRIDE_MODE
     default_value: |
-      1s
+      "limited"
     required: false
     desc: |
-      Maximum runtime of the experimental post-bootstrap hook (requires --experiment post-bootstrap-hook); timeout does not change the job result
+      Controls which sources may override the agent's checkout settings; one of [strict from-job limited none]. 'limited' (default) extends 'from-job' by allowing build and pipeline env to add --depth=N (positive integer), --filter=blob:none and --filter=tree:0 to clone and fetch flags in any combination. The remote must support combined filters to use both. Unsupported or conflicting requests leave the agent's flags unchanged. Set 'from-job' to retain the previous default: hooks, plugins and the Job API can set checkout vars, secrets cannot, and the agent controls Git flags. Both modes allow sparse checkout and toggles left unset by the agent. 'strict' locks checkout settings against all these sources. 'none' also permits pipeline/step env and secrets to override settings. Mirror configuration and submodule clone config stay agent-authoritative. The checkout SSH key and Git LFS toggle remain job-settable. Disabling command-eval forces 'strict'.
+  - name: "debug-signing"
+    env_var: |
+      $BUILDKITE_AGENT_DEBUG_SIGNING
+    default_value: |
+      false
+    required: false
+    desc: |
+      Enable debug logging for pipeline signing. This can potentially leak secrets to the logs as it prints each step in full before signing. Requires debug logging to be enabled
+  - name: "disable-warnings-for"
+    env_var: |
+      $BUILDKITE_AGENT_DISABLE_WARNINGS_FOR
+    default_value: |
+
+    required: false
+    desc: |
+      A list of warning IDs to disable
+  - name: "disconnect-after-idle-timeout"
+    env_var: |
+      $BUILDKITE_AGENT_DISCONNECT_AFTER_IDLE_TIMEOUT
+    default_value: |
+      0
+    required: false
+    desc: |
+      The maximum idle time in seconds to wait for a job before disconnecting. The default of 0 means no timeout
+  - name: "disconnect-after-job"
+    env_var: |
+      $BUILDKITE_AGENT_DISCONNECT_AFTER_JOB
+    default_value: |
+      false
+    required: false
+    desc: |
+      Disconnect the agent after running exactly one job. When used in conjunction with the ′--spawn′ flag, each worker booted will run exactly one job
+  - name: "disconnect-after-uptime"
+    env_var: |
+      $BUILDKITE_AGENT_DISCONNECT_AFTER_UPTIME
+    default_value: |
+      0
+    required: false
+    desc: |
+      The maximum uptime in seconds before the agent stops accepting new jobs and shuts down after any running jobs complete. The default of 0 means no timeout
+  - name: "enable-environment-variable-allowlist"
+    env_var: |
+      $BUILDKITE_ENABLE_ENVIRONMENT_VARIABLE_ALLOWLIST
+    default_value: |
+      false
+    required: false
+    desc: |
+      Only run jobs where all environment variables are allowed by the allowed-environment-variables option, or have been set by Buildkite
   - name: "enable-job-log-tmpfile"
     env_var: |
       $BUILDKITE_ENABLE_JOB_LOG_TMPFILE
@@ -145,38 +169,230 @@ attributes:
     required: false
     desc: |
       Store the job logs in a temporary file ′BUILDKITE_JOB_LOG_TMPFILE′ that is accessible during the job and removed at the end of the job
-  - name: "job-log-path"
+  - name: "executor"
     env_var: |
-      $BUILDKITE_JOB_LOG_PATH
+      $BUILDKITE_EXECUTOR
     default_value: |
 
     required: false
     desc: |
-      Location to store job logs created by configuring ′enable-job-log-tmpfile`, by default job log will be stored in TempDir
-  - name: "write-job-logs-to-stdout"
+      How to launch each job's bootstrap. One of: exec, which runs --bootstrap-script as a local process, or docker (Linux only; requires --experiment docker-executor). Default: exec
+  - name: "executor-docker-env"
     env_var: |
-      $BUILDKITE_WRITE_JOB_LOGS_TO_STDOUT
+      $BUILDKITE_EXECUTOR_DOCKER_ENV
+    default_value: |
+
+    required: false
+    desc: |
+      An extra environment variable for docker executor job containers, as KEY=VALUE, or KEY to copy the value from the agent's environment (use KEY for values containing commas). Job environment variables take precedence. Can be repeated
+  - name: "executor-docker-image"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_IMAGE
+    default_value: |
+
+    required: false
+    desc: |
+      Default image when Buildkite does not specify one. The image must supply the configured shell, Git and CA certificates
+  - name: "executor-docker-mount"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_MOUNT
+    default_value: |
+
+    required: false
+    desc: |
+      An extra bind mount for docker executor job containers, as src:dst or src:dst:ro. HOME in the container is /tmp/buildkite-home, but ssh reads its config and keys from the agent user's home directory in /etc/passwd, so mount ~/.ssh at that path. Can be repeated
+  - name: "executor-docker-mount-socket"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_MOUNT_SOCKET
+    default_value: |
+
+    required: false
+    desc: |
+      Mount the Docker daemon socket into job containers, giving jobs control of the Docker host
+  - name: "executor-docker-network"
+    env_var: |
+      $BUILDKITE_EXECUTOR_DOCKER_NETWORK
+    default_value: |
+      Docker's default bridge network
+    required: false
+    desc: |
+      The Docker network mode for docker executor job containers
+  - name: "fail-on-missing-tags"
+    env_var: |
+      $BUILDKITE_AGENT_FAIL_ON_MISSING_TAGS
     default_value: |
       false
     required: false
     desc: |
-      Writes job logs to the agent process' stdout. This simplifies log collection if running agents in Docker
-  - name: "job-logs-otlp"
+      Exit the agent with an error if any enabled cloud tag source (EC2, ECS, GCP) fails to return tags
+  - name: "git-accelerator-hosts"
     env_var: |
-      $BUILDKITE_JOB_LOGS_OTLP
+      $BUILDKITE_GIT_ACCELERATOR_HOSTS
+    default_value: |
+
+    required: false
+    desc: |
+      Comma-separated list of exact upstream repository hostnames the Git accelerator serves (required with --git-accelerator-url)
+  - name: "git-accelerator-url"
+    env_var: |
+      $BUILDKITE_GIT_ACCELERATOR_URL
+    default_value: |
+
+    required: false
+    desc: |
+      HTTPS origin of a Git accelerator to use as an optional checkout source (requires the git-accelerator-mirror experiment)
+  - name: "git-checkout-flags"
+    env_var: |
+      $BUILDKITE_GIT_CHECKOUT_FLAGS
+    default_value: |
+      "-f"
+    required: false
+    desc: |
+      Flags to pass to "git checkout" command
+  - name: "git-checkout-timeout"
+    env_var: |
+      $BUILDKITE_GIT_CHECKOUT_TIMEOUT
+    default_value: |
+      0
+    required: false
+    desc: |
+      Seconds to allow for each git checkout attempt before it is killed and retried (0 means no timeout)
+  - name: "git-clean-flags"
+    env_var: |
+      $BUILDKITE_GIT_CLEAN_FLAGS
+    default_value: |
+      "-ffxdq"
+    required: false
+    desc: |
+      Flags to pass to "git clean" command
+  - name: "git-clone-flags"
+    env_var: |
+      $BUILDKITE_GIT_CLONE_FLAGS
+    default_value: |
+      "-v"
+    required: false
+    desc: |
+      Flags to pass to "git clone" command
+  - name: "git-clone-mirror-flags"
+    env_var: |
+      $BUILDKITE_GIT_CLONE_MIRROR_FLAGS
+    default_value: |
+      "-v"
+    required: false
+    desc: |
+      Flags to pass to "git clone" command when mirroring
+  - name: "git-commit-verification"
+    env_var: |
+      $BUILDKITE_GIT_COMMIT_VERIFICATION
+    default_value: |
+      "strict"
+    required: false
+    desc: |
+      Verify that the commit being built exists on the specified branch; one of strict, fail-closed or off. Strict blocks a confirmed mismatch; fail-closed also blocks unavailable or skipped verification and requires the default checkout in the same bootstrap invocation
+  - name: "git-fetch-base-branch"
+    env_var: |
+      $BUILDKITE_GIT_FETCH_BASE_BRANCH
+    default_value: |
+      "off"
+    required: false
+    desc: |
+      Also fetch the base branch during checkout, so every command in the job can diff against its current tip; one of [strict optimistic off]. ′optimistic′ warns and carries on when the fetch fails, ′strict′ fails the job, and ′off′ (default) skips the fetch. A transient failure is retried briefly under ′optimistic′ and on the same budget as the job's own fetch under ′strict′; a base branch the remote does not have fails without retrying. The base branch is the first non-empty value of {$BUILDKITE_PULL_REQUEST_BASE_BRANCH, $BUILDKITE_PIPELINE_DEFAULT_BRANCH}; nothing is fetched when it is the branch being built, and under ′strict′ a job with neither set fails. ′strict′ also rejects a $BUILDKITE_GIT_FETCH_FLAGS that asks for a fetch writing no ref (--dry-run, --prefetch, --negotiate-only), which git reports as success
+  - name: "git-fetch-flags"
+    env_var: |
+      $BUILDKITE_GIT_FETCH_FLAGS
+    default_value: |
+      "-v --prune"
+    required: false
+    desc: |
+      Flags to pass to "git fetch" command
+  - name: "git-mirror-checkout-mode"
+    env_var: |
+      $BUILDKITE_GIT_MIRROR_CHECKOUT_MODE
+    default_value: |
+      "reference"
+    required: false
+    desc: |
+      Changes how clones of a mirror are made; available modes are [dissociate reference]. In ′dissociate′ mode, clones from a mirror uses the git clone ′--dissociate′ flag, which copies underlying objects from the mirror, making the clone robust to changes in the mirror such as garbage collection, at the expense of additional disk usage and setup time. ′reference′ mode does not pass ′--dissociate′, which causes the clone to directly use objects from the mirror, which is more fragile and can cause the clone to break under entirely normal operation of the mirror, but is slightly faster to clone and uses less disk space.
+  - name: "git-mirrors-lfs-cache"
+    env_var: |
+      $BUILDKITE_GIT_MIRRORS_LFS_CACHE
     default_value: |
       false
     required: false
     desc: |
-      Export job logs directly as OpenTelemetry log records using the OTEL_EXPORTER_OTLP_LOGS_* / OTEL_EXPORTER_OTLP_* environment configuration
-  - name: "shell"
+      Cache Git LFS objects in the Git mirror when Git LFS is enabled for the checkout. The job's LFS objects are fetched into the mirror while its update lock is held, and each checkout reuses them instead of downloading from the LFS server again. Opt-in because it grows the mirror on disk without pruning, extends the time the mirror lock is held, and may not be faster than downloading from the LFS server when the mirror is on a slow or shared network volume. Requires --git-mirrors-path
+  - name: "git-mirrors-lock-timeout"
     env_var: |
-      $BUILDKITE_SHELL
+      $BUILDKITE_GIT_MIRRORS_LOCK_TIMEOUT
     default_value: |
-      "/bin/bash -e -c"
+      300
     required: false
     desc: |
-      The shell command used to interpret build commands, e.g /bin/bash -e -c
+      Seconds to lock a git mirror during clone, should exceed your longest checkout
+  - name: "git-mirrors-path"
+    env_var: |
+      $BUILDKITE_GIT_MIRRORS_PATH
+    default_value: |
+
+    required: false
+    desc: |
+      Path to where mirrors of git repositories are stored
+  - name: "git-mirrors-skip-update"
+    env_var: |
+      $BUILDKITE_GIT_MIRRORS_SKIP_UPDATE
+    default_value: |
+      false
+    required: false
+    desc: |
+      Skip updating the Git mirror
+  - name: "git-skip-fetch-existing-commits"
+    env_var: |
+      $BUILDKITE_GIT_SKIP_FETCH_EXISTING_COMMITS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Skip git fetch if the commit already exists in the local git directory
+  - name: "git-sparse-checkout-mode"
+    env_var: |
+      $BUILDKITE_GIT_SPARSE_CHECKOUT_MODE
+    default_value: |
+      "cone"
+    required: false
+    desc: |
+      Changes how the sparse checkout paths are interpreted; available modes are [cone no-cone]. ′cone′ treats each path as a directory to include, which is git's default and enables faster pattern matching, but it accepts only directory names. ′no-cone′ treats each path as a gitignore-style pattern, which allows globs and exclusions such as ′!/docs/′, and requires git >= 2.35. Git LFS objects are not scoped to the sparse paths in ′no-cone′ mode.
+  - name: "git-sparse-checkout-paths"
+    env_var: |
+      $BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS
+    default_value: |
+
+    required: false
+    desc: |
+      Comma-separated list of paths for git sparse checkout. When set, only the listed paths are materialized in the working tree. Paths are interpreted according to --git-sparse-checkout-mode.
+  - name: "git-submodule-clone-config"
+    env_var: |
+      $BUILDKITE_GIT_SUBMODULE_CLONE_CONFIG
+    default_value: |
+
+    required: false
+    desc: |
+      Comma separated key=value git config pairs applied before git submodule clone commands such as ′update --init′. If the config is needed to be applied to all git commands, supply it in a global git config file for the system that the agent runs in instead
+  - name: "health-check-addr"
+    env_var: |
+      $BUILDKITE_AGENT_HEALTH_CHECK_ADDR
+    default_value: |
+
+    required: false
+    desc: |
+      Start an HTTP server on this addr:port that returns whether the agent is healthy, disabled by default
+  - name: "hooks-path"
+    env_var: |
+      $BUILDKITE_HOOKS_PATH
+    default_value: |
+
+    required: false
+    desc: |
+      Directory where the hook scripts are found
   - name: "hooks-shell"
     env_var: |
       $BUILDKITE_HOOKS_SHELL
@@ -185,6 +401,239 @@ attributes:
     required: false
     desc: |
       The shell command used to interpret hooks commands, e.g pwsh -Command
+  - name: "job-context-dir"
+    env_var: |
+      $BUILDKITE_JOB_CONTEXT_DIR
+    default_value: |
+
+    required: false
+    desc: |
+      The directory for files the agent uses to coordinate with the processes running the job: the job env files, the job timeout marker file, and, in Kubernetes mode, the coordination socket (buildkite.sock). With agent-stack-k8s, leave this unset: the stack manages the shared /workspace volume that Kubernetes mode defaults to. When running --kubernetes-exec under your own orchestration, set this on every container to the path where the shared volume is mounted in that container. With --executor docker only a private per-job subdirectory is mounted into each job container. Otherwise it defaults to the system temporary directory and rarely needs changing
+  - name: "job-log-path"
+    env_var: |
+      $BUILDKITE_JOB_LOG_PATH
+    default_value: |
+
+    required: false
+    desc: |
+      Location to store job logs created by configuring ′enable-job-log-tmpfile`, by default job log will be stored in TempDir
+  - name: "job-logs-otlp"
+    env_var: |
+      $BUILDKITE_JOB_LOGS_OTLP
+    default_value: |
+      false
+    required: false
+    desc: |
+      Export job logs directly as OpenTelemetry log records using the OTEL_EXPORTER_OTLP_LOGS_* / OTEL_EXPORTER_OTLP_* environment configuration
+  - name: "kubernetes-container-start-timeout"
+    env_var: |
+      $BUILDKITE_KUBERNETES_CONTAINER_START_TIMEOUT
+    default_value: |
+      5m
+    required: false
+    desc: |
+      Timeout for waiting for all containers to start in a Kubernetes pod
+  - name: "kubernetes-exec"
+    env_var: |
+      $BUILDKITE_KUBERNETES_EXEC
+    default_value: |
+      false
+    required: false
+    desc: |
+      This is intended to be used only by the Buildkite k8s stack (github.com/buildkite/agent-stack-k8s); it enables a Unix socket for transporting logs and exit statuses between containers in a pod
+  - name: "log-format"
+    env_var: |
+      $BUILDKITE_LOG_FORMAT
+    default_value: |
+      "text"
+    required: false
+    desc: |
+      The format to use for the logger output
+  - name: "name"
+    env_var: |
+      $BUILDKITE_AGENT_NAME
+    default_value: |
+
+    required: false
+    desc: |
+      The name of the agent
+  - name: "no-command-eval"
+    env_var: |
+      $BUILDKITE_NO_COMMAND_EVAL
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't allow this agent to run arbitrary console commands, including plugins; also forces checkout-override-mode to 'strict'
+  - name: "no-feature-reporting"
+    env_var: |
+      $BUILDKITE_AGENT_NO_FEATURE_REPORTING
+    default_value: |
+      false
+    required: false
+    desc: |
+      Disables sending a list of enabled features back to the Buildkite mothership. We use this information to measure feature usage, but if you're not comfortable sharing that information then that's totally okay :)
+  - name: "no-git-submodules"
+    env_var: |
+      $BUILDKITE_NO_GIT_SUBMODULES
+      $BUILDKITE_DISABLE_GIT_SUBMODULES
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't automatically checkout git submodules
+  - name: "no-job-timings"
+    env_var: |
+      $BUILDKITE_NO_JOB_TIMINGS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Disable job timing reports to Buildkite
+  - name: "no-local-hooks"
+    env_var: |
+      $BUILDKITE_NO_LOCAL_HOOKS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't allow local hooks to be run from checked out repositories
+  - name: "no-multipart-artifact-upload"
+    env_var: |
+      $BUILDKITE_NO_MULTIPART_ARTIFACT_UPLOAD
+    default_value: |
+      false
+    required: false
+    desc: |
+      For Buildkite-hosted artifacts, disables the use of multipart uploads. Has no effect on uploads to other destinations such as custom cloud buckets
+  - name: "no-plugin-validation"
+    env_var: |
+      $BUILDKITE_NO_PLUGIN_VALIDATION
+    default_value: |
+      true
+    required: false
+    desc: |
+      Don't validate plugin configuration and requirements
+  - name: "no-plugins"
+    env_var: |
+      $BUILDKITE_NO_PLUGINS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't allow this agent to load plugins
+  - name: "no-program-status"
+    env_var: |
+      $BUILDKITE_NO_PROGRAM_STATUS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Don't process OSC 7501 program status reports in job logs, report the job's progress as program status, or set BUILDKITE_PROGRAM_STATUS=true in jobs. Program status is off by default with the kubernetes and docker executors; set this to false to turn it on
+  - name: "no-pty"
+    env_var: |
+      $BUILDKITE_NO_PTY
+    default_value: |
+      false
+    required: false
+    desc: |
+      Do not run jobs within a pseudo terminal
+  - name: "no-ssh-keyscan"
+    env_var: |
+      $BUILDKITE_NO_SSH_KEYSCAN
+    default_value: |
+      false
+    required: false
+    desc: |
+      Require known SSH host keys for the default checkout instead of accepting new keys
+  - name: "object-attributes"
+    env_var: |
+      $BUILDKITE_ARTIFACT_UPLOAD_OBJECT_ATTRIBUTES
+    default_value: |
+      "{}"
+    required: false
+    desc: |
+      Object attributes as a JSON string-to-string object, stored as S3 tags, GCS contexts or Azure blob index tags according to the destination; {} clears inherited attributes
+  - name: "opentelemetry-metrics"
+    env_var: |
+      $BUILDKITE_OPENTELEMETRY_METRICS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Enable agent metrics export over OpenTelemetry OTLP. Configure OTLP with standard OTEL_EXPORTER_OTLP_* env vars
+  - name: "opentelemetry-tracing"
+    env_var: |
+      $BUILDKITE_OPENTELEMETRY_TRACING
+    default_value: |
+      false
+    required: false
+    desc: |
+      Enable tracing for build jobs with OpenTelemetry OTLP. Configure OTLP with standard OTEL_EXPORTER_OTLP_* env vars
+  - name: "ping-mode"
+    env_var: |
+      $BUILDKITE_AGENT_PING_MODE
+    default_value: |
+      "auto"
+    required: false
+    desc: |
+      Selects available protocols for dispatching work to this agent. One of auto (default, prefer streaming, but fall back to polling when necessary), poll-only, or stream-only.
+  - name: "plugins-always-clone-fresh"
+    env_var: |
+      $BUILDKITE_PLUGINS_ALWAYS_CLONE_FRESH
+    default_value: |
+      false
+    required: false
+    desc: |
+      Always make a new clone of plugin source, even if already present
+  - name: "plugins-path"
+    env_var: |
+      $BUILDKITE_PLUGINS_PATH
+    default_value: |
+
+    required: false
+    desc: |
+      Directory where the plugins are saved to
+  - name: "post-bootstrap-timeout"
+    env_var: |
+      $BUILDKITE_POST_BOOTSTRAP_TIMEOUT
+    default_value: |
+      1s
+    required: false
+    desc: |
+      Maximum runtime of the experimental post-bootstrap hook (requires --experiment post-bootstrap-hook); timeout does not change the job result
+  - name: "pre-bootstrap-timeout"
+    env_var: |
+      $BUILDKITE_PRE_BOOTSTRAP_TIMEOUT
+    default_value: |
+      10s
+    required: false
+    desc: |
+      Maximum runtime of the pre-bootstrap hook (requires --experiment pre-bootstrap-hook-timeout); timeout rejects the job
+  - name: "priority"
+    env_var: |
+      $BUILDKITE_AGENT_PRIORITY
+    default_value: |
+
+    required: false
+    desc: |
+      The priority of the agent (higher priorities are assigned work first)
+  - name: "protect-dangerous-git-environment-variables"
+    env_var: |
+      $BUILDKITE_PROTECT_DANGEROUS_GIT_ENVIRONMENT_VARIABLES
+    default_value: |
+
+    required: false
+    desc: |
+      Add the agent's maintained preset to protected-environment-variables to protect against job-supplied overrides. The preset covers Git environment variables that can select executables, inject Git configuration or enable command-running transports: GIT_CONFIG, GIT_CONFIG_*, GIT_ASKPASS, SSH_ASKPASS, GIT_SSH, GIT_SSH_COMMAND, GIT_EXEC_PATH, GIT_EXTERNAL_DIFF, GIT_PROXY_COMMAND, GIT_TEMPLATE_DIR, GIT_PAGER, PAGER, GIT_EDITOR, GIT_SEQUENCE_EDITOR, EDITOR, VISUAL, GIT_ALLOW_PROTOCOL. This preset is not exhaustive; use protected-environment-variables to protect additional names or trailing-* prefixes. Disabled by default.
+  - name: "protected-environment-variables"
+    env_var: |
+      $BUILDKITE_PROTECTED_ENVIRONMENT_VARIABLES
+    default_value: |
+
+    required: false
+    desc: |
+      A comma-separated list of environment variable names or trailing-* prefixes to protect from job-supplied overrides (for example, 'BASH_ENV,LD_PRELOAD,GIT_CONFIG_*'). Matching job environment values are ignored and pipeline secret mappings are rejected. Agent-inherited values, hooks, plugins and the Job API remain allowed. Empty by default.
   - name: "queue"
     env_var: |
       $BUILDKITE_AGENT_QUEUE
@@ -193,6 +642,126 @@ attributes:
     required: false
     desc: |
       The queue the agent will listen to for jobs. If not set, the agent will use the default queue. Overwrites the queue tag in the agent's tags
+  - name: "redacted-vars"
+    env_var: |
+      $BUILDKITE_REDACTED_VARS
+    default_value: |
+      "*_PASSWORD", "*_SECRET", "*_TOKEN", "*_PRIVATE_KEY", "*_SSH_KEY", "*_ACCESS_KEY", "*_SECRET_KEY", "*_CONNECTION_STRING", "*_API_KEY"
+    required: false
+    desc: |
+      Pattern of environment variable names containing sensitive values
+  - name: "reflect-exit-status"
+    env_var: |
+      $BUILDKITE_AGENT_REFLECT_EXIT_STATUS
+    default_value: |
+      false
+    required: false
+    desc: |
+      When used with --acquire-job, causes the agent to exit with the same exit status as the job
+  - name: "shell"
+    env_var: |
+      $BUILDKITE_SHELL
+    default_value: |
+      "/bin/bash -e -c"
+    required: false
+    desc: |
+      The shell command used to interpret build commands, e.g /bin/bash -e -c
+  - name: "signing-aws-kms-key"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_AWS_KMS_KEY
+    default_value: |
+
+    required: false
+    desc: |
+      The KMS KMS key ID, or key alias used when signing and verifying the pipeline.
+  - name: "signing-gcp-kms-key"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_GCP_KMS_KEY
+    default_value: |
+
+    required: false
+    desc: |
+      The GCP KMS key resource name used when signing and verifying the pipeline. Format: projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*
+  - name: "signing-jwks-file"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_JWKS_FILE
+    default_value: |
+
+    required: false
+    desc: |
+      Path to a file containing a signing key. Passing this flag enables pipeline signing for all pipelines uploaded by this agent. For hmac-sha256, the raw file content is used as the shared key. When using Docker containers to upload pipeline steps dynamically, use environment variable propagation (for example, "docker run -e BUILDKITE_AGENT_JWKS_FILE") to allow all steps within the pipeline to be signed.
+  - name: "signing-jwks-key-id"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_JWKS_KEY_ID
+    default_value: |
+
+    required: false
+    desc: |
+      The JWKS key ID to use when signing the pipeline. If omitted, and the signing JWKS contains only one key, that key will be used.
+  - name: "signing-vault-transit-key"
+    env_var: |
+      $BUILDKITE_AGENT_SIGNING_VAULT_TRANSIT_KEY
+    default_value: |
+
+    required: false
+    desc: |
+      The Vault Transit ECDSA P-256 key version used to sign pipelines, in the format <mount>/keys/<name>@<version>. The signing process uses standard Vault connection and authentication settings. Vault signing does not configure verification; on agents that verify these signatures, set --verification-jwks-file to a JWKS containing the public key.
+  - name: "skip-checkout"
+    env_var: |
+      $BUILDKITE_SKIP_CHECKOUT
+    default_value: |
+
+    required: false
+    desc: |
+      Skip the git checkout phase entirely
+  - name: "sockets-path"
+    env_var: |
+      $BUILDKITE_SOCKETS_PATH
+    default_value: |
+      "~/.buildkite-agent/sockets"
+    required: false
+    desc: |
+      Directory where the agent will place sockets
+  - name: "spawn"
+    env_var: |
+      $BUILDKITE_AGENT_SPAWN
+    default_value: |
+      1
+    required: false
+    desc: |
+      The number of agents to spawn in parallel (mutually exclusive with --spawn-per-cpu)
+  - name: "spawn-per-cpu"
+    env_var: |
+      $BUILDKITE_AGENT_SPAWN_PER_CPU
+    default_value: |
+      0
+    required: false
+    desc: |
+      The number of agents to spawn per cpu in parallel (mutually exclusive with --spawn)
+  - name: "spawn-with-priority"
+    env_var: |
+      $BUILDKITE_AGENT_SPAWN_WITH_PRIORITY
+    default_value: |
+      "static"
+    required: false
+    desc: |
+      Assign priorities to every spawned agent (when using --spawn or --spawn-per-cpu). Pass "static" (the configured --priority for every agent, or no priority if unset), "ascending" (1, 2, 3, ...), or "descending" (-1, -2, -3, ...). Descending helps jobs be assigned across all hosts when the value of --spawn varies between hosts
+  - name: "start-paused-timeout-in-minutes"
+    env_var: |
+      $BUILDKITE_AGENT_START_PAUSED_TIMEOUT_MINUTES
+    default_value: |
+
+    required: false
+    desc: |
+      Register paused for a positive number of whole minutes (server sets the maximum); requires --experiment=start-paused and server organization enablement; automatically resumes even if the host has not been repaired (no default)
+  - name: "strict-single-hooks"
+    env_var: |
+      $BUILDKITE_STRICT_SINGLE_HOOKS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Enforces that only one checkout hook, and only one command hook, can be run
   - name: "tags"
     env_var: |
       $BUILDKITE_AGENT_TAGS
@@ -201,14 +770,6 @@ attributes:
     required: false
     desc: |
       A comma-separated list of tags for the agent (for example, "linux" or "mac,xcode=8")
-  - name: "tags-from-host"
-    env_var: |
-      $BUILDKITE_AGENT_TAGS_FROM_HOST
-    default_value: |
-      false
-    required: false
-    desc: |
-      Include tags from the host (hostname, machine-id, os)
   - name: "tags-from-ec2-meta-data"
     env_var: |
       $BUILDKITE_AGENT_TAGS_FROM_EC2_META_DATA
@@ -241,6 +802,14 @@ attributes:
     required: false
     desc: |
       Include the host's ECS meta-data as tags (container-name, image, and task-arn)
+  - name: "tags-from-gcp-labels"
+    env_var: |
+      $BUILDKITE_AGENT_TAGS_FROM_GCP_LABELS
+    default_value: |
+      false
+    required: false
+    desc: |
+      Include the host's Google Cloud instance labels as tags
   - name: "tags-from-gcp-meta-data"
     env_var: |
       $BUILDKITE_AGENT_TAGS_FROM_GCP_META_DATA
@@ -257,22 +826,54 @@ attributes:
     required: false
     desc: |
       Include additional tags fetched from Google Cloud instance meta-data using tag & path suffix pairs, e.g "tag_name=path/to/value"
-  - name: "tags-from-gcp-labels"
+  - name: "tags-from-host"
     env_var: |
-      $BUILDKITE_AGENT_TAGS_FROM_GCP_LABELS
+      $BUILDKITE_AGENT_TAGS_FROM_HOST
     default_value: |
       false
     required: false
     desc: |
-      Include the host's Google Cloud instance labels as tags
-  - name: "wait-for-ec2-tags-timeout"
+      Include tags from the host (hostname, machine-id, os)
+  - name: "telemetry-service-name"
     env_var: |
-      $BUILDKITE_AGENT_WAIT_FOR_EC2_TAGS_TIMEOUT
+      $BUILDKITE_TELEMETRY_SERVICE_NAME
     default_value: |
-      10s
+      "buildkite-agent"
     required: false
     desc: |
-      The amount of time to wait for tags from EC2 before proceeding
+      Service name to use when reporting telemetry.
+  - name: "token"
+    env_var: |
+      $BUILDKITE_AGENT_TOKEN
+    default_value: |
+
+    required: true
+    desc: |
+      Your agent token. Prefix with file:// to read the token from a file, or fd:// to read it from an inherited file descriptor
+  - name: "trust-policy"
+    env_var: |
+      $BUILDKITE_AGENT_TRUST_POLICY
+    default_value: |
+
+    required: false
+    desc: |
+      The agent trust policy's URN, used as the token's audience with --workload-identity-source aws-sts or gcp-metadata, such as urn:buildkite:agent:organization:<org UUID>:trust-policy:<policy UUID>
+  - name: "verification-failure-behavior"
+    env_var: |
+      $BUILDKITE_AGENT_JOB_VERIFICATION_NO_SIGNATURE_BEHAVIOR
+    default_value: |
+      "block"
+    required: false
+    desc: |
+      The behavior when a job is received without a valid verifiable signature (without a signature, with an invalid signature, or with a signature that fails verification). One of: [block warn]. Defaults to block
+  - name: "verification-jwks-file"
+    env_var: |
+      $BUILDKITE_AGENT_VERIFICATION_JWKS_FILE
+    default_value: |
+
+    required: false
+    desc: |
+      Path to a file containing a JSON Web Key Set (JWKS), used to verify job signatures.
   - name: "wait-for-ec2-meta-data-timeout"
     env_var: |
       $BUILDKITE_AGENT_WAIT_FOR_EC2_META_DATA_TIMEOUT
@@ -281,6 +882,14 @@ attributes:
     required: false
     desc: |
       The amount of time to wait for meta-data from EC2 before proceeding
+  - name: "wait-for-ec2-tags-timeout"
+    env_var: |
+      $BUILDKITE_AGENT_WAIT_FOR_EC2_TAGS_TIMEOUT
+    default_value: |
+      10s
+    required: false
+    desc: |
+      The amount of time to wait for tags from EC2 before proceeding
   - name: "wait-for-ecs-meta-data-timeout"
     env_var: |
       $BUILDKITE_AGENT_WAIT_FOR_ECS_META_DATA_TIMEOUT
@@ -297,583 +906,30 @@ attributes:
     required: false
     desc: |
       The amount of time to wait for labels from GCP before proceeding
-  - name: "fail-on-missing-tags"
+  - name: "workload-identity-source"
     env_var: |
-      $BUILDKITE_AGENT_FAIL_ON_MISSING_TAGS
+      $BUILDKITE_AGENT_WORKLOAD_IDENTITY_SOURCE
+    default_value: |
+
+    required: false
+    desc: |
+      Register with a workload identity instead of --token. One of file://PATH, to read an OIDC token issued for an agent trust policy's audience from PATH on every registration attempt; aws-sts, to get one from AWS STS GetWebIdentityToken; or gcp-metadata, to get one from the GCP metadata server. aws-sts and gcp-metadata need --trust-policy
+  - name: "write-job-logs-to-stdout"
+    env_var: |
+      $BUILDKITE_WRITE_JOB_LOGS_TO_STDOUT
     default_value: |
       false
     required: false
     desc: |
-      Exit the agent with an error if any enabled cloud tag source (EC2, ECS, GCP) fails to return tags
-  - name: "skip-checkout"
+      Writes job logs to the agent process' stdout. This simplifies log collection if running agents in Docker
+  - name: "debug-http"
     env_var: |
-      $BUILDKITE_SKIP_CHECKOUT
-    default_value: |
-
-    required: false
-    desc: |
-      Skip the git checkout phase entirely
-  - name: "checkout-override-mode"
-    env_var: |
-      $BUILDKITE_CHECKOUT_OVERRIDE_MODE
-    default_value: |
-      "from-job"
-    required: false
-    desc: |
-      Controls which sources may override the agent's checkout settings; one of [strict from-job none]. 'strict' makes the agent authoritative against pipeline/step env, secrets, hooks, plugins, and the Job API. 'from-job' (default) lets hooks, plugins, and the Job API set checkout vars, blocks secrets, and keeps the agent's checkout flags authoritative over pipeline/step env; pipeline/step env may still set the checkout timeout, submodules, skip-checkout, and skip-fetch-existing-commits toggles that the agent leaves unset, matching earlier agent behavior, and may set the sparse-checkout paths and mode outright. 'none' additionally lets pipeline/step env and secrets set them. All mirror configuration and submodule clone config stay agent-authoritative in every mode. The checkout SSH key and Git LFS toggle are not governed by this flag and stay job-settable in every mode. Disabling command-eval forces this to 'strict'.
-  - name: "git-checkout-flags"
-    env_var: |
-      $BUILDKITE_GIT_CHECKOUT_FLAGS
-    default_value: |
-      "-f"
-    required: false
-    desc: |
-      Flags to pass to "git checkout" command
-  - name: "git-clone-flags"
-    env_var: |
-      $BUILDKITE_GIT_CLONE_FLAGS
-    default_value: |
-      "-v"
-    required: false
-    desc: |
-      Flags to pass to "git clone" command
-  - name: "git-clean-flags"
-    env_var: |
-      $BUILDKITE_GIT_CLEAN_FLAGS
-    default_value: |
-      "-ffxdq"
-    required: false
-    desc: |
-      Flags to pass to "git clean" command
-  - name: "git-commit-verification"
-    env_var: |
-      $BUILDKITE_GIT_COMMIT_VERIFICATION
-    default_value: |
-      "strict"
-    required: false
-    desc: |
-      Verify that the commit being built exists on the specified branch; one of strict, fail-closed or off. Strict blocks a confirmed mismatch; fail-closed also blocks unavailable or skipped verification and requires the default checkout in the same bootstrap invocation
-  - name: "git-fetch-flags"
-    env_var: |
-      $BUILDKITE_GIT_FETCH_FLAGS
-    default_value: |
-      "-v --prune"
-    required: false
-    desc: |
-      Flags to pass to "git fetch" command
-  - name: "git-sparse-checkout-paths"
-    env_var: |
-      $BUILDKITE_GIT_SPARSE_CHECKOUT_PATHS
-    default_value: |
-
-    required: false
-    desc: |
-      Comma-separated list of paths for git sparse checkout. When set, only the listed paths are materialized in the working tree. Paths are interpreted according to --git-sparse-checkout-mode.
-  - name: "git-sparse-checkout-mode"
-    env_var: |
-      $BUILDKITE_GIT_SPARSE_CHECKOUT_MODE
-    default_value: |
-      "cone"
-    required: false
-    desc: |
-      Changes how the sparse checkout paths are interpreted; available modes are [cone no-cone]. ′cone′ treats each path as a directory to include, which is git's default and enables faster pattern matching, but it accepts only directory names. ′no-cone′ treats each path as a gitignore-style pattern, which allows globs and exclusions such as ′!/docs/′, and requires git >= 2.35. Git LFS objects are not scoped to the sparse paths in ′no-cone′ mode.
-  - name: "git-clone-mirror-flags"
-    env_var: |
-      $BUILDKITE_GIT_CLONE_MIRROR_FLAGS
-    default_value: |
-      "-v"
-    required: false
-    desc: |
-      Flags to pass to "git clone" command when mirroring
-  - name: "git-accelerator-url"
-    env_var: |
-      $BUILDKITE_GIT_ACCELERATOR_URL
-    default_value: |
-
-    required: false
-    desc: |
-      HTTPS origin of a Git accelerator to use as an optional checkout source (requires the git-accelerator-mirror experiment)
-  - name: "git-accelerator-hosts"
-    env_var: |
-      $BUILDKITE_GIT_ACCELERATOR_HOSTS
-    default_value: |
-
-    required: false
-    desc: |
-      Comma-separated list of exact upstream repository hostnames the Git accelerator serves (required with --git-accelerator-url)
-  - name: "git-mirrors-path"
-    env_var: |
-      $BUILDKITE_GIT_MIRRORS_PATH
-    default_value: |
-
-    required: false
-    desc: |
-      Path to where mirrors of git repositories are stored
-  - name: "git-mirror-checkout-mode"
-    env_var: |
-      $BUILDKITE_GIT_MIRROR_CHECKOUT_MODE
-    default_value: |
-      "reference"
-    required: false
-    desc: |
-      Changes how clones of a mirror are made; available modes are [dissociate reference]. In ′dissociate′ mode, clones from a mirror uses the git clone ′--dissociate′ flag, which copies underlying objects from the mirror, making the clone robust to changes in the mirror such as garbage collection, at the expense of additional disk usage and setup time. ′reference′ mode does not pass ′--dissociate′, which causes the clone to directly use objects from the mirror, which is more fragile and can cause the clone to break under entirely normal operation of the mirror, but is slightly faster to clone and uses less disk space.
-  - name: "git-mirrors-lock-timeout"
-    env_var: |
-      $BUILDKITE_GIT_MIRRORS_LOCK_TIMEOUT
-    default_value: |
-      300
-    required: false
-    desc: |
-      Seconds to lock a git mirror during clone, should exceed your longest checkout
-  - name: "git-mirrors-skip-update"
-    env_var: |
-      $BUILDKITE_GIT_MIRRORS_SKIP_UPDATE
+      $BUILDKITE_AGENT_DEBUG_HTTP
     default_value: |
       false
     required: false
     desc: |
-      Skip updating the Git mirror
-  - name: "git-mirrors-lfs-cache"
-    env_var: |
-      $BUILDKITE_GIT_MIRRORS_LFS_CACHE
-    default_value: |
-      false
-    required: false
-    desc: |
-      Cache Git LFS objects in the Git mirror when Git LFS is enabled for the checkout. The job's LFS objects are fetched into the mirror while its update lock is held, and each checkout reuses them instead of downloading from the LFS server again. Opt-in because it grows the mirror on disk without pruning, extends the time the mirror lock is held, and may not be faster than downloading from the LFS server when the mirror is on a slow or shared network volume. Requires --git-mirrors-path
-  - name: "git-checkout-timeout"
-    env_var: |
-      $BUILDKITE_GIT_CHECKOUT_TIMEOUT
-    default_value: |
-      0
-    required: false
-    desc: |
-      Seconds to allow for each git checkout attempt before it is killed and retried (0 means no timeout)
-  - name: "git-submodule-clone-config"
-    env_var: |
-      $BUILDKITE_GIT_SUBMODULE_CLONE_CONFIG
-    default_value: |
-
-    required: false
-    desc: |
-      Comma separated key=value git config pairs applied before git submodule clone commands such as ′update --init′. If the config is needed to be applied to all git commands, supply it in a global git config file for the system that the agent runs in instead
-  - name: "git-skip-fetch-existing-commits"
-    env_var: |
-      $BUILDKITE_GIT_SKIP_FETCH_EXISTING_COMMITS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Skip git fetch if the commit already exists in the local git directory
-  - name: "git-fetch-base-branch"
-    env_var: |
-      $BUILDKITE_GIT_FETCH_BASE_BRANCH
-    default_value: |
-      "off"
-    required: false
-    desc: |
-      Also fetch the base branch during checkout, so every command in the job can diff against its current tip; one of [strict optimistic off]. ′optimistic′ warns and carries on when the fetch fails, ′strict′ fails the job, and ′off′ (default) skips the fetch. A transient failure is retried briefly under ′optimistic′ and on the same budget as the job's own fetch under ′strict′; a base branch the remote does not have fails without retrying. The base branch is the first non-empty value of {$BUILDKITE_PULL_REQUEST_BASE_BRANCH, $BUILDKITE_PIPELINE_DEFAULT_BRANCH}; nothing is fetched when it is the branch being built, and under ′strict′ a job with neither set fails. ′strict′ also rejects a $BUILDKITE_GIT_FETCH_FLAGS that asks for a fetch writing no ref (--dry-run, --prefetch, --negotiate-only), which git reports as success
-  - name: "checkout-attempts"
-    env_var: |
-      $BUILDKITE_CHECKOUT_ATTEMPTS
-    default_value: |
-      6
-    required: false
-    desc: |
-      Number of checkout attempts (including the initial attempt). Failed attempts are retried with exponential backoff (factor of 2, starting at 1s: 1s, 2s, 4s, ...)
-  - name: "executor"
-    env_var: |
-      $BUILDKITE_EXECUTOR
-    default_value: |
-
-    required: false
-    desc: |
-      How to launch each job's bootstrap. One of: exec, which runs --bootstrap-script as a local process, or docker (Linux only; requires --experiment docker-executor). Default: exec
-  - name: "executor-docker-image"
-    env_var: |
-      $BUILDKITE_EXECUTOR_DOCKER_IMAGE
-    default_value: |
-
-    required: false
-    desc: |
-      Default image when Buildkite does not specify one. The image must supply the configured shell, Git and CA certificates
-  - name: "executor-docker-mount-socket"
-    env_var: |
-      $BUILDKITE_EXECUTOR_DOCKER_MOUNT_SOCKET
-    default_value: |
-
-    required: false
-    desc: |
-      Mount the Docker daemon socket into job containers, giving jobs control of the Docker host
-  - name: "executor-docker-mount"
-    env_var: |
-      $BUILDKITE_EXECUTOR_DOCKER_MOUNT
-    default_value: |
-
-    required: false
-    desc: |
-      An extra bind mount for docker executor job containers, as src:dst or src:dst:ro. HOME in the container is /tmp/buildkite-home, but ssh reads its config and keys from the agent user's home directory in /etc/passwd, so mount ~/.ssh at that path. Can be repeated
-  - name: "executor-docker-env"
-    env_var: |
-      $BUILDKITE_EXECUTOR_DOCKER_ENV
-    default_value: |
-
-    required: false
-    desc: |
-      An extra environment variable for docker executor job containers, as KEY=VALUE, or KEY to copy the value from the agent's environment (use KEY for values containing commas). Job environment variables take precedence. Can be repeated
-  - name: "executor-docker-network"
-    env_var: |
-      $BUILDKITE_EXECUTOR_DOCKER_NETWORK
-    default_value: |
-      Docker's default bridge network
-    required: false
-    desc: |
-      The Docker network mode for docker executor job containers
-  - name: "bootstrap-script"
-    env_var: |
-      $BUILDKITE_BOOTSTRAP_SCRIPT_PATH
-    default_value: |
-
-    required: false
-    desc: |
-      The command that is executed for bootstrapping a job, defaults to the bootstrap sub-command of this binary
-  - name: "build-path"
-    env_var: |
-      $BUILDKITE_BUILD_PATH
-    default_value: |
-
-    required: true
-    desc: |
-      Path to where the builds will run from
-  - name: "hooks-path"
-    env_var: |
-      $BUILDKITE_HOOKS_PATH
-    default_value: |
-
-    required: false
-    desc: |
-      Directory where the hook scripts are found
-  - name: "additional-hooks-paths"
-    env_var: |
-      $BUILDKITE_ADDITIONAL_HOOKS_PATHS
-    default_value: |
-
-    required: false
-    desc: |
-      Additional directories to look for agent hooks
-  - name: "sockets-path"
-    env_var: |
-      $BUILDKITE_SOCKETS_PATH
-    default_value: |
-      "~/.buildkite-agent/sockets"
-    required: false
-    desc: |
-      Directory where the agent will place sockets
-  - name: "plugins-path"
-    env_var: |
-      $BUILDKITE_PLUGINS_PATH
-    default_value: |
-
-    required: false
-    desc: |
-      Directory where the plugins are saved to
-  - name: "health-check-addr"
-    env_var: |
-      $BUILDKITE_AGENT_HEALTH_CHECK_ADDR
-    default_value: |
-
-    required: false
-    desc: |
-      Start an HTTP server on this addr:port that returns whether the agent is healthy, disabled by default
-  - name: "no-pty"
-    env_var: |
-      $BUILDKITE_NO_PTY
-    default_value: |
-      false
-    required: false
-    desc: |
-      Do not run jobs within a pseudo terminal
-  - name: "no-ssh-keyscan"
-    env_var: |
-      $BUILDKITE_NO_SSH_KEYSCAN
-    default_value: |
-      false
-    required: false
-    desc: |
-      Require known SSH host keys for the default checkout instead of accepting new keys
-  - name: "no-command-eval"
-    env_var: |
-      $BUILDKITE_NO_COMMAND_EVAL
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't allow this agent to run arbitrary console commands, including plugins; also forces checkout-override-mode to 'strict'
-  - name: "no-plugins"
-    env_var: |
-      $BUILDKITE_NO_PLUGINS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't allow this agent to load plugins
-  - name: "no-program-status"
-    env_var: |
-      $BUILDKITE_NO_PROGRAM_STATUS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't process OSC 7501 program status reports in job logs, report the job's progress as program status, or set BUILDKITE_PROGRAM_STATUS=true in jobs. Program status is off by default with the kubernetes and docker executors; set this to false to turn it on
-  - name: "no-plugin-validation"
-    env_var: |
-      $BUILDKITE_NO_PLUGIN_VALIDATION
-    default_value: |
-      true
-    required: false
-    desc: |
-      Don't validate plugin configuration and requirements
-  - name: "plugins-always-clone-fresh"
-    env_var: |
-      $BUILDKITE_PLUGINS_ALWAYS_CLONE_FRESH
-    default_value: |
-      false
-    required: false
-    desc: |
-      Always make a new clone of plugin source, even if already present
-  - name: "no-local-hooks"
-    env_var: |
-      $BUILDKITE_NO_LOCAL_HOOKS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't allow local hooks to be run from checked out repositories
-  - name: "no-git-submodules"
-    env_var: |
-      $BUILDKITE_NO_GIT_SUBMODULES
-      $BUILDKITE_DISABLE_GIT_SUBMODULES
-    default_value: |
-      false
-    required: false
-    desc: |
-      Don't automatically checkout git submodules
-  - name: "no-feature-reporting"
-    env_var: |
-      $BUILDKITE_AGENT_NO_FEATURE_REPORTING
-    default_value: |
-      false
-    required: false
-    desc: |
-      Disables sending a list of enabled features back to the Buildkite mothership. We use this information to measure feature usage, but if you're not comfortable sharing that information then that's totally okay :)
-  - name: "allowed-repositories"
-    env_var: |
-      $BUILDKITE_ALLOWED_REPOSITORIES
-    default_value: |
-
-    required: false
-    desc: |
-      A comma-separated list of regular expressions representing repositories the agent is allowed to clone (for example, "^git@github.com:buildkite/.*" or "^https://github.com/buildkite/.*")
-  - name: "enable-environment-variable-allowlist"
-    env_var: |
-      $BUILDKITE_ENABLE_ENVIRONMENT_VARIABLE_ALLOWLIST
-    default_value: |
-      false
-    required: false
-    desc: |
-      Only run jobs where all environment variables are allowed by the allowed-environment-variables option, or have been set by Buildkite
-  - name: "protected-environment-variables"
-    env_var: |
-      $BUILDKITE_PROTECTED_ENVIRONMENT_VARIABLES
-    default_value: |
-
-    required: false
-    desc: |
-      A comma-separated list of environment variable names or trailing-* prefixes to protect from job-supplied overrides (for example, 'BASH_ENV,LD_PRELOAD,GIT_CONFIG_*'). Matching job environment values are ignored and pipeline secret mappings are rejected. Agent-inherited values, hooks, plugins and the Job API remain allowed. Empty by default.
-  - name: "protect-dangerous-git-environment-variables"
-    env_var: |
-      $BUILDKITE_PROTECT_DANGEROUS_GIT_ENVIRONMENT_VARIABLES
-    default_value: |
-
-    required: false
-    desc: |
-      Add the agent's maintained preset to protected-environment-variables to protect against job-supplied overrides. The preset covers Git environment variables that can select executables, inject Git configuration or enable command-running transports: GIT_CONFIG, GIT_CONFIG_*, GIT_ASKPASS, SSH_ASKPASS, GIT_SSH, GIT_SSH_COMMAND, GIT_EXEC_PATH, GIT_EXTERNAL_DIFF, GIT_PROXY_COMMAND, GIT_TEMPLATE_DIR, GIT_PAGER, PAGER, GIT_EDITOR, GIT_SEQUENCE_EDITOR, EDITOR, VISUAL, GIT_ALLOW_PROTOCOL. This preset is not exhaustive; use protected-environment-variables to protect additional names or trailing-* prefixes. Disabled by default.
-  - name: "allowed-environment-variables"
-    env_var: |
-      $BUILDKITE_ALLOWED_ENVIRONMENT_VARIABLES
-    default_value: |
-
-    required: false
-    desc: |
-      A comma-separated list of regular expressions representing environment variables the agent will pass to jobs (for example, "^MYAPP_.*$"). Environment variables set by Buildkite will always be allowed. Requires --enable-environment-variable-allowlist to be set
-  - name: "allowed-plugins"
-    env_var: |
-      $BUILDKITE_ALLOWED_PLUGINS
-    default_value: |
-
-    required: false
-    desc: |
-      A comma-separated list of regular expressions representing plugins the agent is allowed to use (for example, "^buildkite-plugins/.*$" or "^/var/lib/buildkite-plugins/.*")
-  - name: "opentelemetry-metrics"
-    env_var: |
-      $BUILDKITE_OPENTELEMETRY_METRICS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enable agent metrics export over OpenTelemetry OTLP. Configure OTLP with standard OTEL_EXPORTER_OTLP_* env vars
-  - name: "log-format"
-    env_var: |
-      $BUILDKITE_LOG_FORMAT
-    default_value: |
-      "text"
-    required: false
-    desc: |
-      The format to use for the logger output
-  - name: "spawn"
-    env_var: |
-      $BUILDKITE_AGENT_SPAWN
-    default_value: |
-      1
-    required: false
-    desc: |
-      The number of agents to spawn in parallel (mutually exclusive with --spawn-per-cpu)
-  - name: "spawn-per-cpu"
-    env_var: |
-      $BUILDKITE_AGENT_SPAWN_PER_CPU
-    default_value: |
-      0
-    required: false
-    desc: |
-      The number of agents to spawn per cpu in parallel (mutually exclusive with --spawn)
-  - name: "spawn-with-priority"
-    env_var: |
-      $BUILDKITE_AGENT_SPAWN_WITH_PRIORITY
-    default_value: |
-      "static"
-    required: false
-    desc: |
-      Assign priorities to every spawned agent (when using --spawn or --spawn-per-cpu). Pass "static" (the configured --priority for every agent, or no priority if unset), "ascending" (1, 2, 3, ...), or "descending" (-1, -2, -3, ...). Descending helps jobs be assigned across all hosts when the value of --spawn varies between hosts
-  - name: "cancel-signal"
-    env_var: |
-      $BUILDKITE_CANCEL_SIGNAL
-    default_value: |
-      "SIGTERM"
-    required: false
-    desc: |
-      The signal to use for cancellation
-  - name: "cancel-cleanup-timeout"
-    env_var: |
-      $BUILDKITE_CANCEL_CLEANUP_TIMEOUT
-    default_value: |
-      5s
-    required: false
-    desc: |
-      How much longer than ′--cancel-signal-timeout′ a force-stopped agent waits to finish uploading the job log before it exits
-  - name: "opentelemetry-tracing"
-    env_var: |
-      $BUILDKITE_OPENTELEMETRY_TRACING
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enable tracing for build jobs with OpenTelemetry OTLP. Configure OTLP with standard OTEL_EXPORTER_OTLP_* env vars
-  - name: "telemetry-service-name"
-    env_var: |
-      $BUILDKITE_TELEMETRY_SERVICE_NAME
-    default_value: |
-      "buildkite-agent"
-    required: false
-    desc: |
-      Service name to use when reporting telemetry.
-  - name: "verification-jwks-file"
-    env_var: |
-      $BUILDKITE_AGENT_VERIFICATION_JWKS_FILE
-    default_value: |
-
-    required: false
-    desc: |
-      Path to a file containing a JSON Web Key Set (JWKS), used to verify job signatures.
-  - name: "signing-jwks-file"
-    env_var: |
-      $BUILDKITE_AGENT_SIGNING_JWKS_FILE
-    default_value: |
-
-    required: false
-    desc: |
-      Path to a file containing a signing key. Passing this flag enables pipeline signing for all pipelines uploaded by this agent. For hmac-sha256, the raw file content is used as the shared key. When using Docker containers to upload pipeline steps dynamically, use environment variable propagation (for example, "docker run -e BUILDKITE_AGENT_JWKS_FILE") to allow all steps within the pipeline to be signed.
-  - name: "signing-jwks-key-id"
-    env_var: |
-      $BUILDKITE_AGENT_SIGNING_JWKS_KEY_ID
-    default_value: |
-
-    required: false
-    desc: |
-      The JWKS key ID to use when signing the pipeline. If omitted, and the signing JWKS contains only one key, that key will be used.
-  - name: "signing-aws-kms-key"
-    env_var: |
-      $BUILDKITE_AGENT_SIGNING_AWS_KMS_KEY
-    default_value: |
-
-    required: false
-    desc: |
-      The KMS KMS key ID, or key alias used when signing and verifying the pipeline.
-  - name: "signing-gcp-kms-key"
-    env_var: |
-      $BUILDKITE_AGENT_SIGNING_GCP_KMS_KEY
-    default_value: |
-
-    required: false
-    desc: |
-      The GCP KMS key resource name used when signing and verifying the pipeline. Format: projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*
-  - name: "signing-vault-transit-key"
-    env_var: |
-      $BUILDKITE_AGENT_SIGNING_VAULT_TRANSIT_KEY
-    default_value: |
-
-    required: false
-    desc: |
-      The HashiCorp Vault Transit key reference used when signing the pipeline, in the format mount/keys/name@version, for example ci/transit/keys/pipeline@2. The version must be a specific positive integer; "latest" isn't accepted. Can't be combined with another signing key option.
-  - name: "debug-signing"
-    env_var: |
-      $BUILDKITE_AGENT_DEBUG_SIGNING
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enable debug logging for pipeline signing. This can potentially leak secrets to the logs as it prints each step in full before signing. Requires debug logging to be enabled
-  - name: "verification-failure-behavior"
-    env_var: |
-      $BUILDKITE_AGENT_JOB_VERIFICATION_NO_SIGNATURE_BEHAVIOR
-    default_value: |
-      "block"
-    required: false
-    desc: |
-      The behavior when a job is received without a valid verifiable signature (without a signature, with an invalid signature, or with a signature that fails verification). One of: [block warn]. Defaults to block
-  - name: "disable-warnings-for"
-    env_var: |
-      $BUILDKITE_AGENT_DISABLE_WARNINGS_FOR
-    default_value: |
-
-    required: false
-    desc: |
-      A list of warning IDs to disable
-  - name: "ping-mode"
-    env_var: |
-      $BUILDKITE_AGENT_PING_MODE
-    default_value: |
-      "auto"
-    required: false
-    desc: |
-      Selects available protocols for dispatching work to this agent. One of auto (default, prefer streaming, but fall back to polling when necessary), poll-only, or stream-only.
-  - name: "token"
-    env_var: |
-      $BUILDKITE_AGENT_TOKEN
-    default_value: |
-
-    required: true
-    desc: |
-      Your agent token. Prefix with file:// to read the token from a file, or fd:// to read it from an inherited file descriptor
+      Enable HTTP debug mode, which dumps all request and response bodies to the log
   - name: "endpoint"
     env_var: |
       $BUILDKITE_AGENT_ENDPOINT
@@ -890,14 +946,6 @@ attributes:
     required: false
     desc: |
       Disable HTTP2 when communicating with the Agent API
-  - name: "debug-http"
-    env_var: |
-      $BUILDKITE_AGENT_DEBUG_HTTP
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enable HTTP debug mode, which dumps all request and response bodies to the log
   - name: "trace-http"
     env_var: |
       $BUILDKITE_AGENT_TRACE_HTTP
@@ -906,59 +954,43 @@ attributes:
     required: false
     desc: |
       Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level
-  - name: "kubernetes-exec"
+  - name: "debug"
     env_var: |
-      $BUILDKITE_KUBERNETES_EXEC
+      $BUILDKITE_AGENT_DEBUG
     default_value: |
       false
     required: false
     desc: |
-      This is intended to be used only by the Buildkite k8s stack (github.com/buildkite/agent-stack-k8s); it enables a Unix socket for transporting logs and exit statuses between containers in a pod
-  - name: "kubernetes-container-start-timeout"
+      Enable debug mode. Synonym for ′--log-level debug′. Takes precedence over ′--log-level′
+  - name: "experiment"
     env_var: |
-      $BUILDKITE_KUBERNETES_CONTAINER_START_TIMEOUT
-    default_value: |
-      5m
-    required: false
-    desc: |
-      Timeout for waiting for all containers to start in a Kubernetes pod
-  - name: "job-context-dir"
-    env_var: |
-      $BUILDKITE_JOB_CONTEXT_DIR
+      $BUILDKITE_AGENT_EXPERIMENT
     default_value: |
 
     required: false
     desc: |
-      The directory for files the agent uses to coordinate with the processes running the job: the job env files, the job timeout marker file, and, in Kubernetes mode, the coordination socket (buildkite.sock). With agent-stack-k8s, leave this unset: the stack manages the shared /workspace volume that Kubernetes mode defaults to. When running --kubernetes-exec under your own orchestration, set this on every container to the path where the shared volume is mounted in that container. With --executor docker only a private per-job subdirectory is mounted into each job container. Otherwise it defaults to the system temporary directory and rarely needs changing
-  - name: "redacted-vars"
+      Enable experimental features within the buildkite-agent
+  - name: "log-level"
     env_var: |
-      $BUILDKITE_REDACTED_VARS
+      $BUILDKITE_AGENT_LOG_LEVEL
     default_value: |
-      "*_PASSWORD", "*_SECRET", "*_TOKEN", "*_PRIVATE_KEY", "*_SSH_KEY", "*_ACCESS_KEY", "*_SECRET_KEY", "*_CONNECTION_STRING", "*_API_KEY"
+      "notice"
     required: false
     desc: |
-      Pattern of environment variable names containing sensitive values
-  - name: "strict-single-hooks"
+      Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal
+  - name: "no-color"
     env_var: |
-      $BUILDKITE_STRICT_SINGLE_HOOKS
-    default_value: |
-      false
-    required: false
-    desc: |
-      Enforces that only one checkout hook, and only one command hook, can be run
-  - name: "no-multipart-artifact-upload"
-    env_var: |
-      $BUILDKITE_NO_MULTIPART_ARTIFACT_UPLOAD
+      $BUILDKITE_AGENT_NO_COLOR
     default_value: |
       false
     required: false
     desc: |
-      For Buildkite-hosted artifacts, disables the use of multipart uploads. Has no effect on uploads to other destinations such as custom cloud buckets
-  - name: "artifact-upload-concurrency"
+      Don't show colors in logging
+  - name: "profile"
     env_var: |
-      $BUILDKITE_ARTIFACT_UPLOAD_CONCURRENCY
+      $BUILDKITE_AGENT_PROFILE
     default_value: |
-      0
+
     required: false
     desc: |
-      Maximum number of concurrent artifact upload operations used by jobs started by this agent. When unset, artifact uploads use their default
+      Enable a profiling mode, either cpu, memory, mutex or block

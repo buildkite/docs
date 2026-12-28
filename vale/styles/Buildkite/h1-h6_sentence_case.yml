@@ -30,6 +30,7 @@ exceptions:
   - API Access Token
   - APM
   - Argo CD
+  - audience
   - AWS
   - AWS Elastic Container Registry
   - Amazon

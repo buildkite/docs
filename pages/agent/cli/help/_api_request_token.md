@@ -66,23 +66,41 @@ retries.
 <!-- vale off -->
 
 <table class="Docs__attribute__table">
-<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
-<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
-<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
-<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
-<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
+<tr id="client-id"><th><code>--client-id string</code> <a class="Docs__attribute__link" href="#client-id">#</a></th><td><p>The Client ID of the Buildkite workload identity</p></td></tr>
+<tr id="format"><th><code>--format string</code> <a class="Docs__attribute__link" href="#format">#</a></th><td><p>The format to output the token in. Supported values are 'default' and 'json' (default: "default")</p></td></tr>
+<tr id="job"><th><code>--job string</code> <a class="Docs__attribute__link" href="#job">#</a></th><td><p>Buildkite Job ID used to request a job OIDC token when --oidc-token is omitted<br /><strong>Environment variable</strong>: <code>$BUILDKITE_JOB_ID</code></p></td></tr>
+<tr id="lifetime"><th><code>--lifetime int</code> <a class="Docs__attribute__link" href="#lifetime">#</a></th><td><p>The time (in seconds) the API token will be valid for before expiry (0 to 3600). If omitted or 0, the workload identity's maximum token lifetime is used (default: 0)</p></td></tr>
+<tr id="oauth-endpoint"><th><code>--oauth-endpoint string</code> <a class="Docs__attribute__link" href="#oauth-endpoint">#</a></th><td><p>The Buildkite OAuth token endpoint (default: "https://buildkite.com/oauth/token")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_OAUTH_ENDPOINT</code></p></td></tr>
+<tr id="oidc-token"><th><code>--oidc-token string</code> <a class="Docs__attribute__link" href="#oidc-token">#</a></th><td><p>Source of a pre-minted OIDC token to exchange instead of requesting a Buildkite job OIDC token: file://PATH to read from a file, fd://N to read from an inherited file descriptor, or - to read from standard input</p></td></tr>
+<tr id="scope"><th><code>--scope string</code> <a class="Docs__attribute__link" href="#scope">#</a></th><td><p>API token scopes to request (subset of the workload identity's grantable scopes). May be specified multiple times or as a comma-separated list</p></td></tr>
+<tr id="skip-redaction"><th><code>--skip-redaction </code> <a class="Docs__attribute__link" href="#skip-redaction">#</a></th><td><p>Skip redacting the OIDC and API tokens from the logs. Then, the command will print the token to the Job's logs if called directly (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_API_REQUEST_TOKEN_SKIP_TOKEN_REDACTION</code></p></td></tr>
+</table>
+
+<!-- vale on -->
+
+API options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
 <tr id="agent-access-token"><th><code>--agent-access-token string</code> <a class="Docs__attribute__link" href="#agent-access-token">#</a></th><td><p>The access token used to identify the agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ACCESS_TOKEN</code></p></td></tr>
 <tr id="endpoint"><th><code>--endpoint string</code> <a class="Docs__attribute__link" href="#endpoint">#</a></th><td><p>The Agent API endpoint (default: "https://agent-edge.buildkite.com/v3")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ENDPOINT</code></p></td></tr>
 <tr id="no-http2"><th><code>--no-http2 </code> <a class="Docs__attribute__link" href="#no-http2">#</a></th><td><p>Disable HTTP2 when communicating with the Agent API (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_HTTP2</code></p></td></tr>
 <tr id="trace-http"><th><code>--trace-http </code> <a class="Docs__attribute__link" href="#trace-http">#</a></th><td><p>Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_TRACE_HTTP</code></p></td></tr>
-<tr id="client-id"><th><code>--client-id string</code> <a class="Docs__attribute__link" href="#client-id">#</a></th><td><p>The Client ID of the Buildkite workload identity</p></td></tr>
-<tr id="oidc-token"><th><code>--oidc-token string</code> <a class="Docs__attribute__link" href="#oidc-token">#</a></th><td><p>Source of a pre-minted OIDC token to exchange instead of requesting a Buildkite job OIDC token: file://PATH to read from a file, fd://N to read from an inherited file descriptor, or - to read from standard input</p></td></tr>
-<tr id="scope"><th><code>--scope string</code> <a class="Docs__attribute__link" href="#scope">#</a></th><td><p>API token scopes to request (subset of the workload identity's grantable scopes). May be specified multiple times or as a comma-separated list</p></td></tr>
-<tr id="lifetime"><th><code>--lifetime int</code> <a class="Docs__attribute__link" href="#lifetime">#</a></th><td><p>The time (in seconds) the API token will be valid for before expiry (0 to 3600). If omitted or 0, the workload identity's maximum token lifetime is used (default: 0)</p></td></tr>
-<tr id="format"><th><code>--format string</code> <a class="Docs__attribute__link" href="#format">#</a></th><td><p>The format to output the token in. Supported values are 'default' and 'json' (default: "default")</p></td></tr>
-<tr id="job"><th><code>--job string</code> <a class="Docs__attribute__link" href="#job">#</a></th><td><p>Buildkite Job ID used to request a job OIDC token when --oidc-token is omitted<br /><strong>Environment variable</strong>: <code>$BUILDKITE_JOB_ID</code></p></td></tr>
-<tr id="oauth-endpoint"><th><code>--oauth-endpoint string</code> <a class="Docs__attribute__link" href="#oauth-endpoint">#</a></th><td><p>The Buildkite OAuth token endpoint (default: "https://buildkite.com/oauth/token")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_OAUTH_ENDPOINT</code></p></td></tr>
-<tr id="skip-redaction"><th><code>--skip-redaction </code> <a class="Docs__attribute__link" href="#skip-redaction">#</a></th><td><p>Skip redacting the OIDC and API tokens from the logs. Then, the command will print the token to the Job's logs if called directly (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_API_REQUEST_TOKEN_SKIP_TOKEN_REDACTION</code></p></td></tr>
+</table>
+
+<!-- vale on -->
+
+Global options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
+<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
+<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
+<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
+<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
+<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
 </table>
 
 <!-- vale on -->

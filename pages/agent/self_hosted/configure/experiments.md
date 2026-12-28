@@ -330,6 +330,39 @@ the PTY to modify the stream. (Or do we? That's why this is an experiment)
 > 🛠
 > To use this feature, set <code>experiment="pty-raw"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
 
+### Start paused
+
+Allows v4 agents to request a finite pause when registering:
+
+```bash
+buildkite-agent start --experiment=start-paused --start-paused-timeout-in-minutes=60
+```
+
+Both the experiment and startup pause default off. Supply a positive whole number
+of minutes to request a pause; absent duration means ordinary startup. The agent
+rejects values it cannot represent as a duration. The server sets the maximum
+pause and returns HTTP 422 if the request exceeds it. The experiment alone does not pause an agent. A pause
+request without the experiment fails before registration.
+The existing `BUILDKITE_AGENT_EXPERIMENT=start-paused` environment variable or
+`experiment="start-paused"` config setting can also enable the experiment.
+
+Requires server support and organization enablement, deployed server-first.
+A disabled server rejects the request; an older server or proxy missing the
+required acknowledgement causes the agent to exit before hooks or session calls.
+Verify compatibility through Agent Edge before rollout. No supporting release
+number is assigned here; pin a verified supporting v4 binary, since older agents
+may ignore unknown environment/config settings and start unpaused.
+
+Expiry permits work even if the host has not been repaired. Existing authorized
+Resume paths still apply; this is not a host/token security boundary. Disabling
+either gate does not resume or extend existing leases. For ordinary startup,
+remove the duration setting; removing only the experiment while retaining the
+duration intentionally prevents startup. See
+`buildkite-agent start --help` for lifecycle and duration details.
+
+> 🛠
+> To use this feature, set <code>experiment="start-paused"</code> in your <a href="/docs/agent/self-hosted/configure#experiment">agent configuration</a>.
+
 ### Zip plugins
 
 Allows plugins to be downloaded as zip archives instead of being cloned from a Git repository. This is useful for plugins hosted as zip files on HTTP(S) URLs.

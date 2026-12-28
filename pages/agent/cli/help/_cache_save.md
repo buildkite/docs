@@ -78,28 +78,66 @@ caches:
       - node_modules
 ```
 
+target_paths can name environment variables as ${VAR}. Entries are addressed
+by the paths as written, not as expanded, so a cache saved where GOMODCACHE is
+/buildkite/builds/agent-1/go/pkg/mod restores on an agent where it points
+somewhere else. An unset or empty variable causes a cache error. By default the
+agent warns and continues; with --cache-fail-on-error the command fails.
+
+```shell
+caches:
+  - name: go_modules
+    cache_key:
+      - go_modules
+      - { checksum: [go.mod, go.sum] }
+    target_paths:
+      - ${GOMODCACHE}
+```
+
+A $ not followed by { is literal. A ${ that isn&#39;t a well-formed ${VAR} is a
+configuration error. Checksum patterns are not expanded; they stay relative to
+the working directory.
+
 ### Options
 
 <!-- vale off -->
 
 <table class="Docs__attribute__table">
-<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
-<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
-<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
-<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
-<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
-<tr id="agent-access-token"><th><code>--agent-access-token string</code> <a class="Docs__attribute__link" href="#agent-access-token">#</a></th><td><p>The access token used to identify the agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ACCESS_TOKEN</code></p></td></tr>
-<tr id="endpoint"><th><code>--endpoint string</code> <a class="Docs__attribute__link" href="#endpoint">#</a></th><td><p>The Agent API endpoint (default: "https://agent-edge.buildkite.com/v3")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ENDPOINT</code></p></td></tr>
-<tr id="no-http2"><th><code>--no-http2 </code> <a class="Docs__attribute__link" href="#no-http2">#</a></th><td><p>Disable HTTP2 when communicating with the Agent API (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_HTTP2</code></p></td></tr>
-<tr id="debug-http"><th><code>--debug-http </code> <a class="Docs__attribute__link" href="#debug-http">#</a></th><td><p>Enable HTTP debug mode, which dumps all request and response bodies to the log (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG_HTTP</code></p></td></tr>
-<tr id="trace-http"><th><code>--trace-http </code> <a class="Docs__attribute__link" href="#trace-http">#</a></th><td><p>Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_TRACE_HTTP</code></p></td></tr>
+<tr id="cache-config-file"><th><code>--cache-config-file string</code> <a class="Docs__attribute__link" href="#cache-config-file">#</a></th><td><p>Path to the cache configuration YAML file (defaults to .buildkite/cache.yml or .buildkite/cache.yaml)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_CACHE_CONFIG_FILE</code></p></td></tr>
+<tr id="cache-fail-on-error"><th><code>--cache-fail-on-error </code> <a class="Docs__attribute__link" href="#cache-fail-on-error">#</a></th><td><p>Fail the command (non-zero exit) when a cache save or restore fails. By default a cache is best-effort: failures are logged and skipped so they never fail the build<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_CACHE_FAIL_ON_ERROR</code></p></td></tr>
+<tr id="cache-store-url"><th><code>--cache-store-url string</code> <a class="Docs__attribute__link" href="#cache-store-url">#</a></th><td><p>The URL of the cache store (e.g., s3://bucket-name); uploads/downloads use ambient credentials<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_CACHE_STORE_URL</code></p></td></tr>
+<tr id="concurrency"><th><code>--concurrency int</code> <a class="Docs__attribute__link" href="#concurrency">#</a></th><td><p>Number of concurrent cache operations (default: 2)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_CACHE_CONCURRENCY</code></p></td></tr>
+<tr id="force"><th><code>--force </code> <a class="Docs__attribute__link" href="#force">#</a></th><td><p>Save even when an entry already exists at the same address</p></td></tr>
 <tr id="name"><th><code>--name string</code> <a class="Docs__attribute__link" href="#name">#</a></th><td><p>Cache name to process (can be specified multiple times; if empty, processes all caches)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_CACHE_NAMES</code></p></td></tr>
 <tr id="registry"><th><code>--registry string</code> <a class="Docs__attribute__link" href="#registry">#</a></th><td><p>The slug of the cache registry to use; '~' selects the cluster's default registry (default: "~")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_CACHE_REGISTRY</code></p></td></tr>
-<tr id="cache-store-url"><th><code>--cache-store-url string</code> <a class="Docs__attribute__link" href="#cache-store-url">#</a></th><td><p>The URL of the cache store (e.g., s3://bucket-name); uploads/downloads use ambient credentials<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_CACHE_STORE_URL</code></p></td></tr>
-<tr id="cache-config-file"><th><code>--cache-config-file string</code> <a class="Docs__attribute__link" href="#cache-config-file">#</a></th><td><p>Path to the cache configuration YAML file (defaults to .buildkite/cache.yml or .buildkite/cache.yaml)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_CACHE_CONFIG_FILE</code></p></td></tr>
-<tr id="concurrency"><th><code>--concurrency int</code> <a class="Docs__attribute__link" href="#concurrency">#</a></th><td><p>Number of concurrent cache operations (default: 2)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_CACHE_CONCURRENCY</code></p></td></tr>
-<tr id="cache-fail-on-error"><th><code>--cache-fail-on-error </code> <a class="Docs__attribute__link" href="#cache-fail-on-error">#</a></th><td><p>Fail the command (non-zero exit) when a cache save or restore fails. By default a cache is best-effort: failures are logged and skipped so they never fail the build<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_CACHE_FAIL_ON_ERROR</code></p></td></tr>
-<tr id="force"><th><code>--force </code> <a class="Docs__attribute__link" href="#force">#</a></th><td><p>Save even when an entry already exists at the same address</p></td></tr>
+</table>
+
+<!-- vale on -->
+
+API options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
+<tr id="agent-access-token"><th><code>--agent-access-token string</code> <a class="Docs__attribute__link" href="#agent-access-token">#</a></th><td><p>The access token used to identify the agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ACCESS_TOKEN</code></p></td></tr>
+<tr id="debug-http"><th><code>--debug-http </code> <a class="Docs__attribute__link" href="#debug-http">#</a></th><td><p>Enable HTTP debug mode, which dumps all request and response bodies to the log (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG_HTTP</code></p></td></tr>
+<tr id="endpoint"><th><code>--endpoint string</code> <a class="Docs__attribute__link" href="#endpoint">#</a></th><td><p>The Agent API endpoint (default: "https://agent-edge.buildkite.com/v3")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_ENDPOINT</code></p></td></tr>
+<tr id="no-http2"><th><code>--no-http2 </code> <a class="Docs__attribute__link" href="#no-http2">#</a></th><td><p>Disable HTTP2 when communicating with the Agent API (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_NO_HTTP2</code></p></td></tr>
+<tr id="trace-http"><th><code>--trace-http </code> <a class="Docs__attribute__link" href="#trace-http">#</a></th><td><p>Enable HTTP trace mode, which logs timings for each HTTP request. Timings are logged at the debug level unless a request fails at the network level in which case they are logged at the error level (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_TRACE_HTTP</code></p></td></tr>
+</table>
+
+<!-- vale on -->
+
+Global options:
+
+<!-- vale off -->
+
+<table class="Docs__attribute__table">
+<tr id="debug"><th><code>--debug </code> <a class="Docs__attribute__link" href="#debug">#</a></th><td><p>Enable debug mode. Synonym for <code>--log-level debug</code>. Takes precedence over <code>--log-level</code> (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_DEBUG</code></p></td></tr>
+<tr id="experiment"><th><code>--experiment string</code> <a class="Docs__attribute__link" href="#experiment">#</a></th><td><p>Enable experimental features within the buildkite-agent<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_EXPERIMENT</code></p></td></tr>
+<tr id="log-level"><th><code>--log-level string</code> <a class="Docs__attribute__link" href="#log-level">#</a></th><td><p>Set the log level for the agent, making logging more or less verbose. Defaults to notice. Allowed values are: debug, info, error, warn, fatal (default: "notice")<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_LOG_LEVEL</code></p></td></tr>
+<tr id="no-color"><th><code>--no-color </code> <a class="Docs__attribute__link" href="#no-color">#</a></th><td><p>Don't show colors in logging (default: false)<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_NO_COLOR</code></p></td></tr>
+<tr id="profile"><th><code>--profile string</code> <a class="Docs__attribute__link" href="#profile">#</a></th><td><p>Enable a profiling mode, either cpu, memory, mutex or block<br /><strong>Environment variable</strong>: <code>$BUILDKITE_AGENT_PROFILE</code></p></td></tr>
 </table>
 
 <!-- vale on -->
