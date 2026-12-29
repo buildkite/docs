@@ -287,7 +287,17 @@ These groups will be merged into one in the UI, and the `echo "proceed"` step wi
 
 ### When merging does not happen
 
-In the following example, the `buildkite-agent pipeline upload` command runs from a top-level command step rather than from inside a group:
+Uploaded steps don't inherit the group of the job that runs `buildkite-agent pipeline upload`. For example, suppose the job in `Setup` uploads this pipeline instead:
+
+```yaml
+steps:
+  - command: echo "proceed"
+```
+{: codeblock-file="pipeline.yml"}
+
+Buildkite Pipelines adds `echo "proceed"` as a top-level step outside `Setup`. To include it in `Setup`, start the uploaded pipeline with a matching `group: "Setup"` step and put the command in that group's `steps` array.
+
+Groups also stay separate when the upload command runs outside a group:
 
 ```yml
 steps:
