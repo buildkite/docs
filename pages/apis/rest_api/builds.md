@@ -180,7 +180,11 @@ Jobs are the individual units of work within a build.
   </tr>
   <tr>
     <th><code>web_url</code></th>
-    <td>URL of the job on Buildkite</td>
+    <td>URL of the job on Buildkite. For a <code>manual</code> job, this links to the build's approval dialog and is only populated while the job is <code>blocked</code>; it's <code>null</code> in every other state. See <a href="/docs/apis/rest-api/jobs#unblock-a-job">Unblock a job</a> for the full set of manual-job fields.</td>
+  </tr>
+  <tr>
+    <th><code>prompt</code></th>
+    <td>For a <code>manual</code> job, the persisted prompt text from the step's <code>prompt</code> attribute, or <code>null</code> if none was set. Omitted for other job types.</td>
   </tr>
   <tr>
     <th><code>log_url</code></th>

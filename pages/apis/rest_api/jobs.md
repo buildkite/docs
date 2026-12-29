@@ -749,6 +749,8 @@ Error responses:
 
 Unblocks a build's "Block pipeline" job. The job's `unblockable` property indicates whether it is able to be unblocked, and the `unblock_url` property points to this endpoint.
 
+A manual job's response also includes a `prompt` field, containing the persisted prompt text from the step's `prompt` attribute, or `null` if the step didn't set one. The `web_url` field is populated with a link to the build's approval dialog only while the job is `blocked`; it's `null` in every other state. This is separate from `unblock_url`, which calls this REST endpoint directly instead of opening the dialog in a browser. Both fields appear wherever a manual job is returned, including [listing](#list-jobs) or [getting](#get-a-job) a job, or a job embedded in a [build](/docs/apis/rest-api/builds#get-a-build).
+
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
   -X PUT "https://api.buildkite.com/v2/organizations/{org.slug}/jobs/{job.id}/unblock" \
@@ -782,6 +784,7 @@ curl -H "Authorization: Bearer $TOKEN" \
   "type": "manual",
   "label": "Deploy",
   "state": "unblocked",
+  "prompt": null,
   "web_url": null,
   "unblocked_by": {
     "id": "cfbb422f-2e4a-41b5-86f0-59e813b3d6e2",
