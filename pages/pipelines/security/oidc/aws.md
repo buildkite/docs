@@ -342,7 +342,6 @@ Here is a fragment of an AWS CloudTrail event with the relevant tags:
         },
         "roleArn": "arn\:aws\:iam::AWS_ACCOUNT_ID:role/example-pipeline-oidc-for-ssm",
         "roleSessionName": "buildkite-job-01951944-87df-428f-ad92-90709ee78a59"
-    },
-    ...
+    }
 }
 ```

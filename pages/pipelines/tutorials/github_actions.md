@@ -61,20 +61,26 @@ This tutorial assumes some familiarity with GitHub and using GitHub Actions. Lea
 
 ## Example workflow
 
-The following workflow creates a new Buildkite build on every commit (change `my-org/my-deploy-pipeline` to the slug of your org and pipeline, and `TRIGGER_BK_BUILD_TOKEN` to the secrets env var you have defined):
+The following workflow creates a build in Buildkite Pipelines for the commit at the tip of each branch push. Replace `my-org/my-deploy-pipeline` with your organization and pipeline slugs. If your repository secret has a different name, replace `TRIGGER_BK_BUILD_TOKEN` with that name.
 
-```yml
-on: [push]
+```yaml
+"on":
+  push:
+    branches:
+      - '**'
 
-steps:
-   - name: Trigger a Buildkite Build on Push using v2.0.0
+jobs:
+  trigger-buildkite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger a Buildkite build
         uses: buildkite/trigger-pipeline-action@v2.0.0
         with:
-          buildkite_api_access_token:  ${{ secrets.TRIGGER_BK_BUILD_TOKEN }} 
-          pipeline: "lzrinc/experimental-pipeline"      
-          branch: master
-          commit: HEAD
-          message:  ":buildkite::github: 🚀🚀🚀 Triggered from a GitHub Action"     
+          buildkite_api_access_token: ${{ secrets.TRIGGER_BK_BUILD_TOKEN }}
+          pipeline: "my-org/my-deploy-pipeline"
+          branch: ${{ github.ref_name }}
+          commit: ${{ github.sha }}
+          message: "Triggered from GitHub Actions"
 ```
 {: codeblock-file="trigger-pipeline-action.yml"}
 

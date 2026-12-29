@@ -995,15 +995,15 @@ The `promised_exit_status_reason` field is included at the top level of the even
   "resources": [],
   "detail": {
     "version": 1,
-    "blocked_ip": "204.124.80.36",
+    "blocked_ip": "198.51.100.36",
     "cluster_token": {
-      "uuid": "c1164b28-bace-436-ac44-4133e1d18ca5",
-        "description": "Default agent token",
-        "allowed_ip_addresses": "202.144.160.0/24",
+      "uuid": "c1164b28-bace-4436-ac44-4133e1d18ca5",
+      "description": "Default agent token",
+      "allowed_ip_addresses": "192.0.2.0/24"
     },
     "agent": {
       "uuid": "0188f51c-7bc8-4b14-a702-002c485ae2dc",
-      "graphql_id": "QWdlbnQtLSOMTg4ZjUxYy03YmM4LTRiMTQtYTcwMi@ MDJjNDg1YWUyZGM=",
+      "graphql_id": "QWdlbnQtLS0wMTg4ZjUxYy03YmM4LTRiMTQtYTcwMi0wMDJjNDg1YWUyZGM=",
       "connection_state": "disconnected",
       "name": "rogue-agent-1",
       "version": "3.40.0",
@@ -1015,7 +1015,7 @@ The `promised_exit_status_reason` field is included at the top level of the even
       "meta_data": ["queue=default"],
       "connected_at": "2023-06-26 00:31:04 UTC",
       "disconnected_at": "2023-06-26 00:31:18 UTC",
-      "lost_at": null,
+      "lost_at": null
     },
     "organization": {
       "uuid": "a98961b7-adc1-41aa-8726-cfb2c46e42e0",
@@ -1045,11 +1045,11 @@ The `promised_exit_status_reason` field is included at the top level of the even
   "resources": [],
   "detail": {
     "version": 1,
-    "blocked_ip": "204.124.80.36",
+    "blocked_ip": "198.51.100.36",
     "cluster_token": {
-      "uuid": "c1164b28-bace-436-ac44-4133e1d18ca5",
+      "uuid": "c1164b28-bace-4436-ac44-4133e1d18ca5",
       "description": "Default agent token",
-      "allowed_ip_addresses": "202.144.160.0/24",
+      "allowed_ip_addresses": "192.0.2.0/24"
     },
     "organization": {
       "uuid": "a98961b7-adc1-41aa-8726-cfb2c46e42e0",

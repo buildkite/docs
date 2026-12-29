@@ -822,14 +822,14 @@ steps:
 **Safe Example Patterns:**
 - API tokens: `xxx-yyy-zzz` or `YOUR_API_TOKEN`
 - Emails: `user@example.com`, `admin@example.org`
-- Organizations: `acme-inc`, `example-org`, `your-organization`
+- Organizations: See [example organizations](styleguides/writing-style.md#example-organizations).
 - Pipelines: `example-pipeline`, `your-pipeline`
 - Webhook URLs: `https://example.com/webhook`
 - Build IDs: `01234567-****-****-****-456789abcdef`
 
 **Validation Rules:**
 - Check all code examples for realistic-looking tokens
-- Verify URLs point to example.com or localhost
+- Use reserved example domains for invented hosts. Keep real service endpoints and verified public fixture URLs.
 - Ensure UUIDs/IDs are clearly placeholder values
 - Confirm no internal Buildkite infrastructure details
 - Review any copied content for accidental real data

@@ -43,7 +43,7 @@ where:
 For example, to upload the file `my-alpine-package_0.1.1_r0.apk` from the current directory to the **My Alpine packages** source registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-alpine-packages/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-alpine-packages/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@my-alpine-package_0.1.1_r0.apk"
 ```

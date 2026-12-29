@@ -43,7 +43,7 @@ where:
 For example, to upload the file `my-python-package-0.9.7b1.tar.gz` from the current directory to the **My Python packages** source registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-python-packages/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-python-packages/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@my-python-package-0.9.7b1.tar.gz"
 ```

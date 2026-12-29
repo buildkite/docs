@@ -252,7 +252,7 @@ Read the recipe before refreshing its screenshot. Inspect the new image and prev
 - **Cursor:** include when relevant
 - **Area highlight selection:** subtract overlay
 - **Privacy:** prefer safe example data and cropping to remove identifying details. If redaction is unavoidable, use even, non-pixelated blur. Do not expose secrets or real account details.
-- **Dummy data:** use Acme Inc as dummy company title
+- **Dummy data:** follow the [example organization convention](writing-style.md#example-organizations)
 - **Naming screenshots:** lowercase, words separated by hyphens; number after the title, for example, "installation-1"
 
 Convert wide-gamut captures to sRGB before removing color profiles or optimizing. Stripping a Display P3 profile without converting the pixels can change the colors. Inspect the final optimized PNG.

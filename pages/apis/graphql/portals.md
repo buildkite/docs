@@ -58,7 +58,7 @@ To start creating a new portal:
     curl -H "Authorization: Bearer $TOKEN" \
       -H "Content-Type: application/json" \
       -d "{}" \
-      -X POST "https://portal.buildkite.com/organizations/my-organization/portals/trigger-main-build"
+      -X POST "https://portal.buildkite.com/organizations/my-org/portals/trigger-main-build"
     ```
 
 Voila! You've just created and executed a portal.
@@ -117,7 +117,7 @@ An example request for running the `GetBuilds` operation:
 curl -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{ "pipelineSlug": "organization-slug/pipeline-slug" }' \
-  -X POST "https://portal.buildkite.com/organizations/my-organization/portals/portal-slug?operation_name=GetBuilds"
+  -X POST "https://portal.buildkite.com/organizations/my-org/portals/portal-slug?operation_name=GetBuilds"
 ```
 
 ## Authentication
@@ -158,5 +158,5 @@ Calling this specific portal would then require `build_slug` to be included as p
 curl -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{ "build_slug": "organization-slug/pipeline-slug/build-number" }' \
-  -X POST "https://portal.buildkite.com/organizations/my-organization/portals/get-total-build-run-time"
+  -X POST "https://portal.buildkite.com/organizations/my-org/portals/get-total-build-run-time"
 ```

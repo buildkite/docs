@@ -43,7 +43,7 @@ where:
 For example, to upload the file `my-red-hat-package_1.0-2.x86_64.rpm` from the current directory to the **My Red Hat packages** source registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-red-hat-packages/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-red-hat-packages/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@my-red-hat-package_1.0-2.x86_64.rpm"
 ```

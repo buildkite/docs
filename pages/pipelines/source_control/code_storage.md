@@ -100,7 +100,7 @@ Code Storage triggers builds through the organization's webhook, so there's no p
 By default, Buildkite Pipelines publishes build status as a [Git note](https://code.storage/docs/repos/git-notes) on the build's commit. The note is a single line that links back to the build, for example:
 
 ```text
-[Build #3](https://buildkite.com/acme-inc/example-pipeline/builds/3) passed (1m 32s)
+[Build #3](https://buildkite.com/acme/widgets/builds/3) passed (1m 32s)
 ```
 
 Is this Git notes format useful for your workflow? Would adding a JSON format option help? [Share your feedback](mailto:support@buildkite.com?subject=Code%20Storage%20Feedback).

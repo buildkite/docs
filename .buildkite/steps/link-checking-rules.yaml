@@ -6,7 +6,7 @@ link_checking_exemptions:
     status_pattern: ".*"
     url_patterns:
       - https://github.com/buildkite/docs/
-      - https://buildkite.com/my-organization/
+      - https://buildkite.com/my-org/
       - https://github.com/my-org/
       - https://claude.ai/download
 

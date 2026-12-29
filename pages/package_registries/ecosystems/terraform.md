@@ -43,7 +43,7 @@ where:
 For example, to upload the file `terraform-buildkite-pipeline-1.0.0.tgz` from the current directory to the **My Terraform modules** source registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-terraform-modules/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-terraform-modules/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@terraform-buildkite-pipeline-1.0.0.tgz"
 ```

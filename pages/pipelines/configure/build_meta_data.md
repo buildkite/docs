@@ -49,13 +49,13 @@ You can add `meta_data[…]=…` query parameters to most builds' URLs to filter
 For example, to list builds in a pipeline which have a "release-version" of "1.1" you can use:
 
 ```url
-https://buildkite.com/{my-organization}/{my-pipeline}/builds?meta_data[release-version]=1.1
+https://buildkite.com/{my-org}/{my-pipeline}/builds?meta_data[release-version]=1.1
 ```
 
 You can also append `/meta-data` to the URL of a build to access a page that lists all the meta-data associated with that build:
 
 ```url
-https://buildkite.com/{my-organization}/{my-pipeline}/builds/{build-number}/meta-data
+https://buildkite.com/{my-org}/{my-pipeline}/builds/{build-number}/meta-data
 ```
 
 ## Using meta-data in the REST API

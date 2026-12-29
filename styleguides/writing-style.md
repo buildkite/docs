@@ -176,6 +176,10 @@ This section covers the matters that go beyond language and provides guidelines 
 
 Keep your writing consistent with itself and other docs. This means abbreviations, capitalization, hyphens, names of UI elements, etc.
 
+### Example organizations
+
+Use placeholders in templates for values readers must supply, such as `{org.slug}` in a REST API path. For generic examples, use matching names such as `my-org/my-pipeline`. When an example needs a named organization, use Acme Inc (`acme`) and give its resources names that fit the example, such as `acme/widgets`.
+
 ### Headings
 
 Use sentence case in all headings:

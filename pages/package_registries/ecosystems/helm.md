@@ -43,7 +43,7 @@ where:
 For example, to upload the file `my-helm-chart-0.1.2.tgz` from the current directory to the **My Helm Charts** registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-helm-charts/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-helm-charts/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@my-helm-chart-0.1.2.tgz"
 ```

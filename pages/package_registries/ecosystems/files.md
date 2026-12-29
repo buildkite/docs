@@ -50,7 +50,7 @@ where:
 For example, to upload the file `my-custom-app-1.0.0.ipa` from the current directory to the **My files** source registry in the **My organization** Buildkite organization, run the `curl` command:
 
 ```bash
-curl -X POST https://api.buildkite.com/v2/packages/organizations/my-organization/registries/my-files/packages \
+curl -X POST https://api.buildkite.com/v2/packages/organizations/my-org/registries/my-files/packages \
   -H "Authorization: Bearer $REPLACE_WITH_YOUR_REGISTRY_WRITE_TOKEN" \
   -F "file=@my-custom-app-1.0.0.ipa"
 ```
