@@ -4,11 +4,12 @@ keywords: docs, pipelines, tutorials, getting started, test engine, test suite
 
 # Getting started with Pipelines
 
-Welcome to Buildkite Pipelines, a secure, scalable, and flexible platform for building CI/CD workflows. This tutorial walks you through the fundamentals in three stages:
+Welcome to Buildkite Pipelines, a secure, scalable, and flexible platform for building CI/CD workflows. This tutorial walks you through the fundamentals in four stages:
 
 1. [Create a new pipeline](#create-a-new-pipeline) from one of the Buildkite-provided examples, to learn the **New Pipeline** page and see how a build runs.
 1. [Create your own pipeline](#create-your-own-pipeline) by adding a pipeline definition to your own repository.
 1. [Add a test suite](#add-a-test-suite) using [Test Engine](/docs/pipelines/configure/tests) — the testing layer of Buildkite Pipelines — to collect results from your test runners.
+1. [Review your agents](#review-your-agents) to see where your jobs run.
 
 ## Before you start
 
@@ -260,16 +261,30 @@ To populate the suite on every build, wire the **Test Suite API Token** into the
 
 Learn more in [Create a secret](/docs/pipelines/security/secrets/buildkite-secrets#create-a-secret) and [Use a Buildkite secret in a job](/docs/pipelines/security/secrets/buildkite-secrets#use-a-buildkite-secret-in-a-job).
 
+## Review your agents
+
+Select **Agents** in the global navigation to review your clusters and queues.
+
+Agents run your pipeline jobs, one job at a time. [Queues](/docs/agent/queues) route jobs to groups of agents. [Clusters](/docs/pipelines/security/clusters) group pipelines and queues. A pipeline's jobs run only on agents in its cluster.
+
+When you start a Buildkite Pipelines trial, the **Default cluster** includes the following hosted queues:
+
+- **Linux AMD64**: **linux-small** (the default), **linux-medium**, and **linux-large**
+- **Linux ARM64**: **linux-arm64-small**, **linux-arm64-medium**, and **linux-arm64-large**
+- **macOS**: **macos-medium**, **macos-large**, **macos-15-medium** (Sequoia), **macos-26-medium** (Tahoe 26.6), and **macos-27-medium** (Golden Gate)
+- **Windows**: **windows-small**, **windows-medium**, and **windows-large**
+
+GitHub Actions-style `macos-<version>` runner labels map to the queues that pin a specific macOS version.
+
+These queues use [Buildkite hosted agents](/docs/agent/buildkite-hosted). Buildkite Pipelines provisions a new agent for each job and removes it when the job finishes. You don't need to manage build infrastructure.
+
+You can also use [self-hosted agents](/docs/agent/self-hosted) that you manage in your own infrastructure. See [Buildkite Pipelines architecture](/docs/pipelines/architecture) for the differences.
+
+The cluster also has a cache registry named **Default**, which [Buildkite Cache](/docs/pipelines/configure/cache) uses to track the files your jobs save and restore.
+
 ## Next steps
 
 You've created a pipeline from a Buildkite Example, written and uploaded your own pipeline definition, and added a Test Engine test suite that collects results from every build.
-
-During sign-up, Buildkite Pipelines set up a few defaults:
-
-- A [Buildkite cluster](/docs/pipelines/glossary#cluster) named **Default cluster**—a security feature used to organize queues. See the [Clusters overview](/docs/pipelines/security/clusters). The cluster also has a cache registry named **Default**, which [Buildkite Cache](/docs/pipelines/configure/cache) uses to track the files your jobs save and restore.
-- [Queues](/docs/pipelines/glossary#queue) in the default cluster include **linux-small** (default), **linux-medium**, **linux-large**, **macos-medium**, **macos-large**, **macos-15-medium**, **macos-26-medium**, and **macos-27-medium**. The versioned macOS queues each pin a specific macOS version (Sequoia, Tahoe (26.6), and Golden Gate, respectively). GitHub Actions-style `macos-<version>` runner labels map to these queues. For personal accounts, the default queue is a _Buildkite hosted queue_ running _Buildkite hosted agents_. See the [Queues overview](/docs/agent/queues) and [Buildkite hosted agents overview](/docs/agent/buildkite-hosted).
-
-Buildkite also supports self-hosted agents you manage in your own infrastructure—see [Buildkite Pipelines architecture](/docs/pipelines/architecture) for the differences.
 
 From here:
 
