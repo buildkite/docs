@@ -403,7 +403,14 @@ Pull request permission ceiling | Pull request builds and their triggered or reb
 Invalid build source or ancestry, or unsupported merge queue | Contact the Buildkite Support team with the build URL. Changing App permissions doesn't resolve these failures.
 {: class="responsive-table"}
 
-If GitHub rejects token permissions, the response alone doesn't distinguish an App registration limit from an installation grant problem. Ask the GitHub App administrator to compare the App's registered permissions with the installation's approved permissions. An installation administrator can approve an update only if the App already requests those permissions. Approving or reinstalling the App can't add permissions absent from its registration. Contact the Buildkite Support team about supported options; remove requested permissions only if the workflow doesn't need them.
+If GitHub rejects token permissions, the response alone doesn't distinguish an App registration limit from an installation grant problem. For a GitHub Enterprise Server App:
+
+1. Follow the **Repository Providers** link in the error message, when available. Ask a Buildkite organization administrator to find the pipeline's App under [**Repository Providers**](https://buildkite.com/organizations/~/repository-providers) and review **Capabilities** > **GitHub Actions compatibility**.
+1. Ask the App owner to add required permissions missing from the App registration.
+1. Ask a GitHub installation administrator to approve the requested permissions. They can approve only permissions the App already requests.
+1. After approval, ask a Buildkite organization administrator to select **Synchronize installations**. This refreshes Buildkite; it doesn't grant permissions.
+
+The capabilities page shows permissions requested by the App, not approval by an installation. Its **GitHub Actions compatibility** read permissions don't cover arbitrary workflow write permissions. Workflow policy and pull request restrictions still apply. Remove requested permissions only if the workflow doesn't need them, or contact the Buildkite Support team about supported options.
 
 Older versions may report only `GitHub workflow token request was rejected` or `GitHub workflow access tokens are not enabled for this organization or pipeline`. These messages don't establish a specific cause. Check the pipeline setting, hosted-agent requirement, top-level permissions, and matching repository connection. If unresolved, contact the Buildkite Support team with the build URL. Temporary failures and rate limits retain their bounded retries; don't change App permissions to resolve them.
 
