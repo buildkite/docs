@@ -83,6 +83,7 @@ Number of queues per cluster | The default number of queues that can be created 
 Portal secrets | The maximum number of secrets per portal. | 2 secrets
 Number of stacks per organization | The default number of stacks that can be created per organization. | 30
 Cache size for hosted agents | The maximum cache size for hosted agents. | 128 GB
+Cache retention | How long [Buildkite Cache](/docs/pipelines/configure/cache) keeps an entry. Contact Buildkite support to increase the limit to a maximum of 60 days. The current limit applies when you create an entry or restore it with an exact key match. Changing the limit doesn't reset expiration dates for existing entries. | 3 days
 Artifact Create/Update API calls | The number of Create or Update requests for artifacts per minute per organization. | 600
 Slack services per organization | The maximum number of Slack services that can be added to an organization. | 50 services
 Webhook services per organization | The maximum number of Webhook services that can be added to an organization. | 15 services
