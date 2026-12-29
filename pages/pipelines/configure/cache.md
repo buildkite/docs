@@ -75,6 +75,12 @@ steps:
 
 A normal cache miss exits successfully, so the job continues to `npm ci`. A per-cache save or restore error is logged and skipped, so it doesn't fail the job, unless you pass `--cache-fail-on-error`. That applies only when the restore has not yet changed `target_paths`. Loading the cache configuration still fails the command. So does a restore that fails after it has started cleaning or extracting into `target_paths`, because those paths may be only partially restored. In the example, the save command doesn't overwrite an entry that already exists at the same address.
 
+The following illustrations use a `frontend_build` cache for `dist/`. Save follows `vite build`; restore brings the files into a later job. Restore alone doesn't skip subsequent commands. Playback illustrates the sequence, not measured performance.
+
+<%= video_tag image_path("buildkite-cache-save.mp4"), controls: true, playsinline: true, preload: "none", poster: image_path("buildkite-cache-save.png"), width: 1920, height: 1284, style: "max-width: 100%; height: auto;", "aria-label": "Run vite build, then save dist/ for a later job using cache save" %>
+
+<%= video_tag image_path("buildkite-cache-restore.mp4"), controls: true, playsinline: true, preload: "none", poster: image_path("buildkite-cache-restore.png"), width: 1920, height: 1284, style: "max-width: 100%; height: auto;", "aria-label": "Restore the saved dist/ files into a later job using cache restore" %>
+
 To save updated cache contents without changing the cache key, add `--force`. This option requires Buildkite agent v4.0.2 or later and is not available in v3:
 
 ```bash
@@ -152,6 +158,10 @@ On a cache hit, `vite build` doesn't run. Instead, `buildkite-agent cache exec`:
 - Replays the command's previous combined stdout and stderr to the build log, in a group whose title shows how much time the replay saved and makes clear the command wasn't run.
 
 On a cache miss, `buildkite-agent cache exec` runs the command. If the command exits successfully, `target_paths` and its combined output are saved together as one cache entry, under the cache key resolved before the command ran. If the command exits with a non-zero status, nothing is saved, and `buildkite-agent cache exec` returns the same exit status.
+
+<%= video_tag image_path("buildkite-cache-exec.mp4"), controls: true, playsinline: true, preload: "none", poster: image_path("buildkite-cache-exec.png"), width: 1920, height: 1080, style: "max-width: 100%; height: auto;", "aria-label": "Cache exec builds once, then reuses the cached result in later jobs" %>
+
+In this example, the first job runs `vite build` and saves `dist/` and the build log. Two later jobs use the same `frontend_build` cache definition with matching input keys. Each restores the files and replays the log without running `vite build` again. The keys cover all relevant inputs. Playback illustrates the sequence, not measured performance.
 
 Only an exact cache key match counts as a hit. If a key part in your cache configuration has `fallback_limit` set, `buildkite-agent cache exec` ignores it when deciding whether to run the command, since replaying a fallback entry's output would misrepresent what actually ran.
 
