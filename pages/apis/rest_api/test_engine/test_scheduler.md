@@ -556,7 +556,7 @@ The expression reads only completed results and the policy limits:
 
 Return `PASS` or `FAIL` to finish the entry with the reason `passed` or `failed`, respectively. To record a custom reason, return `pass("reason")` or `fail("reason")`. Use a string literal of one to 64 lowercase ASCII letters, digits, or underscores, starting with a letter. Return `CONTINUE` to wait for more results. The scheduler waits for all initial attempts to finish before filling available parallel capacity.
 
-Use up to 1,024 bytes of CEL. The expression supports integer addition, subtraction, multiplication, and negation (`+`, `-`, `*`), comparisons, `&&`, `||`, `!`, and `condition ? yes : no`. Use `cel.bind(name, value, expression)` to name a value within an expression. You can't use division, loops, or list, map, or message literals.
+A CEL expression can contain up to 1,024 bytes of source text and up to 1,000 nodes in its syntax tree. The expression supports integer addition, subtraction, multiplication, and negation (`+`, `-`, `*`), comparisons, `&&`, `||`, `!`, and `condition ? yes : no`. Use `cel.bind(name, value, expression)` to name a value within an expression. You can't use division, loops, or list, map, or message literals.
 
 The API checks every combination of results the scheduler can reach. For example, with two initial attempts, both can pass before the scheduler evaluates the decision. Use `attempts.passed >= 1` rather than `attempts.passed == 1` to catch both results. The API returns `422 Unprocessable Entity` if the decision:
 
