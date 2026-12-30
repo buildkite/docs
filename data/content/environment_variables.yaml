@@ -583,6 +583,11 @@ variables:
       The repository URL of the pull request or `""` if not a pull request.
     modifiable: false
     example: "git://github.com/acme-inc/my-project.git"
+  - name: BUILDKITE_PULL_REQUEST_USING_MERGE_REFSPEC
+    desc: |
+      Buildkite Pipelines sets this variable to `true` for GitHub pull request builds that use the [test merge commit](/docs/pipelines/source-control/github#running-builds-on-pull-requests-building-the-test-merge-commit). This tells the agent to fetch `refs/pull/<N>/merge` instead of `refs/pull/<N>/head`. For other builds, Pipelines leaves this variable unset.
+    modifiable: false
+    example: "true"
   - name: BUILDKITE_REBUILT_FROM_BUILD_ID
     desc: |
       The UUID of the original build this was rebuilt from or `""` if not a rebuild.
