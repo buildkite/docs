@@ -154,15 +154,11 @@ class Page
   end
 
   def markdown_body
-    erb_renderer = ERB.new(file.content, trim_mode: '-')
-    template_binding = TemplateBinding.new(view_helpers: @view,
-                                           image_path: File.join('docs', basename))
-
-    result = erb_renderer.result(template_binding.get_binding)
-
-    # Remove HTML comments from the markdown output
-    # This ensures they don't appear in .md format responses or copy functionality
-    filter_html_comments(result)
+    @markdown_body ||= begin
+      template = ERB.new(file.content, trim_mode: '-')
+      context = TemplateBinding.new(view_helpers: @view, image_path: File.join('docs', basename))
+      filter_html_comments(template.result(context.get_binding))
+    end
   end
 
   def body
@@ -170,7 +166,7 @@ class Page
   end
 
   def extracted_data
-    Page::DataExtractor.extract(markdown_body)
+    @extracted_data ||= Page::DataExtractor.extract(markdown_body)
   end
 
   def canonical_url
@@ -187,12 +183,12 @@ class Page
 
   # Page title, either from front matter or extracted from the markdown
   def title
-    front_matter.fetch(:title, extracted_data.fetch('name'))
+    front_matter.fetch(:title) { extracted_data.fetch('name') }
   end
 
   # Page description, either from front matter or extracted from the markdown
   def description
-    front_matter.fetch(:description, extracted_data.fetch('shortDescription'))
+    front_matter.fetch(:description) { extracted_data.fetch('shortDescription') }
   end
 
   # The indexes run without a view. Never execute page ERB to get a summary.
