@@ -235,6 +235,14 @@ Optional [query string parameters](/docs/api#query-string-parameters):
     <th><code>repository</code></th>
     <td>Filters the results by the repository URL of the source repository. Supports partial matches and is case insensitive.<p class="Docs__api-param-eg"><em>Example:</em> <code>?repository=agent</code></p></td>
   </tr>
+  <tr>
+    <th><code>cluster_id</code></th>
+    <td>Returns only pipelines in the specified cluster. Provide a single cluster UUID. An invalid UUID returns <code>422 Unprocessable Entity</code>.<p class="Docs__api-param-eg"><em>Example:</em> <code>?cluster_id={cluster.id}</code></p></td>
+  </tr>
+  <tr>
+    <th><code>archived</code></th>
+    <td>Set to <code>true</code> to return only archived pipelines or <code>false</code> to return only active pipelines. Omit this parameter to return both.<p class="Docs__api-param-eg"><em>Example:</em> <code>?archived=false</code></p></td>
+  </tr>
 </tbody>
 </table>
 
