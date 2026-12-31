@@ -46,7 +46,7 @@ Also, see [Recommended toolset configurations](#recommended-toolset-configuratio
       {
         "toolset": "pipelines",
         "description": "[Pipelines](/docs/apis/mcp-server/tools#available-mcp-tools-pipelines) management",
-        "tools": "get_pipeline, list_pipelines, create_pipeline, update_pipeline, list_pipeline_schedules, get_pipeline_schedule, create_pipeline_schedule, update_pipeline_schedule"
+        "tools": "get_pipeline, list_pipelines, create_pipeline, update_pipeline, get_pipeline_github_webhook_processing, enable_pipeline_github_webhook_processing, disable_pipeline_github_webhook_processing, list_pipeline_schedules, get_pipeline_schedule, create_pipeline_schedule, update_pipeline_schedule"
       },
       {
         "toolset": "builds",

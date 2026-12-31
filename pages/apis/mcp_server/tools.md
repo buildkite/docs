@@ -33,7 +33,7 @@ The following table lists the write tools in the [open-source MCP server](https:
 Tools | `destructiveHint`
 --- | ---
 `create_build`, `create_pipeline`, `create_pipeline_schedule`, `create_cluster`, `create_cluster_queue`, `create_cluster_secret`, `create_cluster_token`, `create_cache_registry` | `false`
-`cancel_build`, `cancel_job`, `rebuild_build`, `retry_job`, `retry_failed_jobs`, `unblock_job`, `update_pipeline`, `update_pipeline_schedule`, `update_cluster`, `update_cluster_queue`, `update_cluster_secret`, `update_cluster_token`, `pause_cluster_queue_dispatch`, `resume_cluster_queue_dispatch`, `create_annotation`, `update_cache_registry`, `set_default_cache_registry`, `delete_cache_registry` | `true`
+`cancel_build`, `cancel_job`, `rebuild_build`, `retry_job`, `retry_failed_jobs`, `unblock_job`, `update_pipeline`, `enable_pipeline_github_webhook_processing`, `disable_pipeline_github_webhook_processing`, `update_pipeline_schedule`, `update_cluster`, `update_cluster_queue`, `update_cluster_secret`, `update_cluster_token`, `pause_cluster_queue_dispatch`, `resume_cluster_queue_dispatch`, `create_annotation`, `update_cache_registry`, `set_default_cache_registry`, `delete_cache_registry` | `true`
 {: class="two-column"}
 
 All other tools on this page are read-only and set `readOnlyHint: true`. Each tool lists its required API token scopes below.
@@ -381,6 +381,21 @@ These MCP tools are used to retrieve details about existing [pipelines](/docs/ap
       {
         "tool": "update_pipeline",
         "description": "Uses the [Update a pipeline](/docs/apis/rest-api/pipelines#update-a-pipeline) REST API endpoint to replace a pipeline's YAML configuration or assign or remove an approved template. You can also update branch filters, GitHub provider settings, repository details, and metadata.",
+        "scope": "write_pipelines"
+      },
+      {
+        "tool": "get_pipeline_github_webhook_processing",
+        "description": "Uses the [Get GitHub webhook processing state](/docs/apis/rest-api/pipelines#github-webhook-processing-get-github-webhook-processing-state) REST API endpoint to check whether a pipeline processes native GitHub webhooks. These three webhook tools require **Full Access** to a GitHub or GitHub Enterprise pipeline and enrollment in expanded webhook triggers.",
+        "scope": "read_pipelines"
+      },
+      {
+        "tool": "enable_pipeline_github_webhook_processing",
+        "description": "Uses the [Enable GitHub webhook processing](/docs/apis/rest-api/pipelines#github-webhook-processing-enable-github-webhook-processing) REST API endpoint to resume processing native GitHub webhooks for a pipeline.",
+        "scope": "write_pipelines"
+      },
+      {
+        "tool": "disable_pipeline_github_webhook_processing",
+        "description": "Uses the [Disable GitHub webhook processing](/docs/apis/rest-api/pipelines#github-webhook-processing-disable-github-webhook-processing) REST API endpoint to stop processing native GitHub webhooks without deleting repository webhooks or disabling GitHub Actions pipeline triggers.",
         "scope": "write_pipelines"
       },
       {
