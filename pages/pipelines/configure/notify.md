@@ -1044,6 +1044,47 @@ Webhook notifications happen at the following [events](/docs/apis/webhooks/pipel
 
 Each webhook request includes the event identifier in the `X-Buildkite-Event` header and the `event` field of the JSON request body. Use these identifiers to distinguish events in your webhook handler.
 
+### Send a step failure alert to Microsoft Teams
+
+To alert a Microsoft Teams channel when a specific step fails, send an Adaptive Card from a command step. The `webhook` notification in Buildkite Pipelines sends a build event rather than a Teams card.
+
+1. In Microsoft Teams, [create a webhook using Workflows](https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook#create-webhooks-using-workflows). Choose a workflow that posts cards to your channel and accepts requests from **Anyone**. Anyone with the URL can trigger the workflow.
+1. Store the webhook URL as a [Buildkite secret](/docs/pipelines/security/secrets/buildkite-secrets#create-a-secret) named `TEAMS_WEBHOOK_URL`.
+1. Add the following steps to your pipeline. The notification step requires Buildkite agent v3.106.0 or later, `jq`, and `curl`.
+
+```yaml
+steps:
+  - label: "Tests"
+    key: tests
+    command: npm test
+
+  - label: "Notify Teams if tests fail"
+    depends_on: tests
+    allow_dependency_failure: true
+    secrets:
+      - TEAMS_WEBHOOK_URL
+    command: |
+      outcome=$(buildkite-agent step get outcome --step tests) || exit 1
+      if [ "$$outcome" = "hard_failed" ]; then
+        jq -n --arg url "$$BUILDKITE_BUILD_URL" '{
+          type: "message",
+          attachments: [{
+            contentType: "application/vnd.microsoft.card.adaptive",
+            content: {
+              type: "AdaptiveCard",
+              version: "1.2",
+              body: [{type: "TextBlock", text: "Tests failed"}],
+              actions: [{type: "Action.OpenUrl", title: "View build", url: $$url}]
+            }
+          }]
+        }' | curl --fail --silent --show-error \
+          -H 'Content-Type: application/json' --data-binary @- "$$TEAMS_WEBHOOK_URL"
+      fi
+```
+{: codeblock-file="pipeline.yml"}
+
+[`allow_dependency_failure`](/docs/pipelines/configure/depends-on#allowing-dependency-failures) lets the notification step run even if `tests` fails. The step checks the [test outcome](/docs/agent/cli/reference/step) and sends a card only for `hard_failed`. The build still fails. The `$$` escape prevents the agent from expanding variables during pipeline upload.
+
 ## Build states
 
 <%= render_markdown partial: 'pipelines/configure/build_states' %>
