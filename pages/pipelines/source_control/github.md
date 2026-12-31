@@ -59,8 +59,9 @@ Select the full-access **GitHub** app if you use [Buildkite-hosted agents](/docs
 
 Select the **GitHub (Limited Access)** app if you run builds exclusively on [self-hosted agents](/docs/pipelines/architecture#self-hosted-hybrid-architecture) and manage checkout credentials yourself. This app cannot provide Buildkite-managed checkout tokens.
 
-> 📘 Using both GitHub Apps
-> You can install both apps and scope each to the relevant repositories. Use the full-access app for repositories that need managed checkout credentials on either agent type, and the Limited Access app for self-hosted repositories where you manage credentials yourself. Alternatively, install only the full-access **GitHub** app, which works with both agent types.
+> 📘 You don't need both GitHub Apps
+> The full-access **GitHub** app alone supports both Buildkite-hosted and self-hosted agents.
+> If you install both apps, restrict the full-access app to repositories where Buildkite needs to read code. Use **GitHub (Limited Access)** for repositories where you manage checkout credentials and run builds only on self-hosted agents.
 
 ## Connect your Buildkite account to GitHub using the GitHub App
 
