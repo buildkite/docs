@@ -360,7 +360,7 @@ Optional [request body properties](/docs/api#request-body-properties):
   </tr>
   <tr>
     <th><code>timeout_in_minutes</code></th>
-    <td>The number of minutes after which the agent is automatically resumed<p class="Docs__api-param-eg"><em>If omitted:</em> Uses the agent's existing timeout value, which is initially <code>5</code>. <em>Maximum:</em> <code>10080</code> (seven days).</p></td>
+    <td>The number of minutes after which the agent resumes automatically<p class="Docs__api-param-eg"><em>If omitted:</em> Uses the agent's existing timeout value, which is initially <code>5</code>. <em>Maximum:</em> <code>43200</code> (30 days).</p></td>
   </tr>
 </tbody>
 </table>

@@ -11,7 +11,7 @@ _Pausing_ an agent is a useful alternative to _stopping_ an agent, especially wh
 - compacting or vacuuming databases
 
 > 📘 Pause timeouts
-> A paused agent continues to consume resources even while it is not running any jobs. Since it could be undesirable to do this indefinitely, each pause has a timeout specified in minutes. The default timeout is five minutes, and the maximum is 10,080 minutes (seven days).
+> A paused agent continues to consume resources even when it isn't running jobs. The agent resumes automatically when the timeout expires. The default timeout is five minutes. You can pause an agent for up to 43,200 minutes (30 days).
 
 With Buildkite agent v3.93 and later, a paused ephemeral agent also remains running after it would normally exit. An _ephemeral_ agent is an agent started with any one of these flags:
 
