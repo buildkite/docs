@@ -6,9 +6,9 @@ You can create saved views from three locations:
 
 - The test suite's **Summary** page in Test Engine
 - The test suite's **Tests** page in Test Engine
-- The **Tests** tab on a build page in [Buildkite Pipelines](/docs/pipelines)
+- The [**Tests** tab on a build page](/docs/pipelines/configure/tests/test-suites#tests-tab-on-build-pages) in Buildkite Pipelines
 
-Saved views created from any of these locations are shared across your Buildkite organization or test suite and are visible to all users.
+Views you save on a test suite page are shared with everyone who can access the suite. On a build page, you can save a default view for one pipeline or your whole Buildkite organization.
 
 ## Creating views from the Summary or Tests page
 
@@ -23,22 +23,35 @@ Saved views created from any of these locations are shared across your Buildkite
 
 ## Creating views from the build Tests tab
 
-You can also create a default saved view directly from the **Tests** tab on a build page.
+The **Tests** tab uses the pipeline default if one exists. Otherwise, it uses the organization default. For example, you can show only failed tests for one pipeline without changing what other pipelines show.
 
-> 📘
-> This feature is only available to users who are Buildkite organization administrators.
+If your plan includes saved views, the permissions you need to save or remove a default depend on where it applies:
 
-1. Navigate to a build page and select the **Tests** tab.
-1. Select **Filter**, then select your desired filter values.
-1. Select **Display**, then select the columns you would like to appear in your view.
-1. Select **Save view** in the filter bar.
-1. Select **Save as default view**.
+- For one pipeline, you need [**Full Access**](/docs/pipelines/security/permissions#manage-teams-and-permissions-pipeline-level-permissions) to that pipeline.
+- For the organization, you must be a [Buildkite organization administrator](/docs/pipelines/security/permissions#manage-teams-and-permissions-organization-level-permissions).
 
-This view will now be the default **Tests** tab view for all builds in your Buildkite organization.
+To save a default view:
+
+1. Open a build and select **Tests**.
+1. Change the filters or the columns shown in the test results.
+1. Depending on the controls on your build page, use one of these menus:
+    * **Save view**: Select **Save as default view for pipeline** or **Save as default view for organization**, then select **Save default filters**.
+    * **Display options**: On the **Results** tab, select **Display options** > **Save as default…**, then select **For this pipeline** or **For all pipelines**.
+
+### Remove a shared default
+
+Use **Manage…** to remove a shared default. To discard only your unsaved changes, select **Reset…** > **Discard changes** instead.
+
+1. On the build page, select **Tests** > **Results**.
+1. Select **Display options** > **Manage…**. This menu appears only when a shared default exists in this view.
+1. Select **Remove** next to **Pipeline default** or **Organization default**.
+1. Review which view will apply, then select **Remove default**.
+
+Removing a pipeline default restores the organization default, if one exists. Removing the organization default leaves pipeline defaults unchanged. Pipelines without either default use the standard **Tests** view.
 
 ## Deleting views
 
-Saved views can be deleted from the test suite's settings:
+To delete a saved view from a test suite:
 
 1. Navigate to the test suite's **Settings** > **Saved Views**.
 1. On the view to be deleted, select its **Delete** button.
