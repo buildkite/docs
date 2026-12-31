@@ -24,7 +24,17 @@ Buildkite's pipeline triggers feature supports the following types of incoming w
 
 ## Create a new pipeline trigger
 
-For a **GitHub Actions** trigger, use [GitHub Actions pipeline setup](/docs/pipelines/migration/run-github-actions-workflows#add-a-github-actions-workflow-to-a-pipeline) or the [REST API](/docs/apis/rest-api/pipeline-triggers#create-a-pipeline-trigger-create-a-github-actions-pipeline-trigger). Setup provisions the trigger's signed GitHub repository webhook. GitHub Actions triggers derive build attributes from matched events and don't accept custom build fields. Configure supported workflow `on` declarations to select events. See [supported GitHub Actions events and filters](/docs/pipelines/migration/run-github-actions-workflows/compatibility#events-and-triggers).
+[GitHub Actions pipeline setup](/docs/pipelines/migration/run-github-actions-workflows#add-a-github-actions-workflow-to-a-pipeline) creates a **GitHub Actions** trigger and a signed GitHub repository webhook. If your pipeline already has this trigger, you don't need to create another one.
+
+To add a **GitHub Actions** trigger to a GitHub pipeline, use the [REST API](/docs/apis/rest-api/pipeline-triggers#create-a-pipeline-trigger-create-a-github-actions-pipeline-trigger) or follow these steps:
+
+1. Select **Settings** > **Triggers** > **New Trigger** in your pipeline.
+1. Select **Add** next to **GitHub Actions**.
+1. Leave **Automatically configure the GitHub repository webhook** selected so the connected GitHub App manages the webhook and its signing secret. To manage the webhook yourself, clear this checkbox, leave **Validate webhook deliveries** selected, and enter a value in **Secret**.
+1. Select **Create Trigger**.
+1. If you chose manual setup, configure the repository webhook in GitHub with the trigger URL and the same secret.
+
+GitHub Actions triggers derive build attributes from matched events and don't accept custom build fields. Configure supported workflow `on` declarations to select events. See [supported GitHub Actions events and filters](/docs/pipelines/migration/run-github-actions-workflows/compatibility#events-and-triggers).
 
 To create a **Webhook**, **GitHub**, or **Linear** pipeline trigger using the Buildkite interface:
 

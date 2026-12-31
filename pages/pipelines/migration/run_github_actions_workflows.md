@@ -369,6 +369,8 @@ Check that the workflow exists at the event's commit and declares a supported ev
 
 A push or pull request build can be created before path matching finishes. If no changed path matches, the workflow is skipped. Missing or uncertain diff evidence fails preparation rather than running the workflow more broadly. Manual builds don't provide the linked webhook evidence needed for path filters.
 
+If your pipeline pins `buildkite-gha` to a version earlier than [v0.61.0](https://github.com/buildkite/buildkite-gha/releases/tag/v0.61.0), upgrade to v0.61.0 or later to skip the workflow instead of failing preparation when no changed path matches.
+
 If a supported event doesn't appear in **Recent Deliveries**, check the repository webhook's event subscriptions. A webhook created before support for an event was added might not subscribe to it. Contact the Buildkite Support team with the workflow file and delivery details if needed.
 
 ### A runner is unavailable
