@@ -350,6 +350,8 @@ Defaults aren't all activities: pull requests exclude `edited` and `closed`; mer
 
 Branch-push `paths` and `paths-ignore` require linked GitHub webhook data, complete non-shallow local history, and checkout and workflow content matching the pushed commit. The webhook repository, ref, commit range, force state, and complete commit set must match the build. `origin` must match the repository, but its current branch tip may have advanced.
 
+With `buildkite-gha` [v0.107.2](https://github.com/buildkite/buildkite-gha/releases/tag/v0.107.2) or later, push and pull request path filters match both the old and new paths of a renamed file, even if its contents change. Additions and deletions can match in the same diff. If you copy a file and leave the original unchanged, only the destination path can match.
+
 Normal and force pushes compare `before..after`. A new branch uses the parent of the oldest pushed commit only when the complete pushed set has one clear single-parent boundary. Added, modified, deleted, and type-changed paths can match. Ordered positive and negative patterns apply as for pull requests.
 
 A new branch with an explicitly empty webhook `commits` array has no changed paths. Workflows with `paths` or `paths-ignore` are skipped; workflows without path filters remain eligible. This does not apply to missing commit data or force pushes.
@@ -359,7 +361,7 @@ Unsupported cases fail rather than guessing whether to run:
 - Deleted refs, non-GitHub sources, missing or shallow history, or mismatched identities
 - Incomplete pushed-commit data, ambiguous new-branch history, or more than 1,000 pushed commits
 - More than 3,000 changed files or 2 MiB of Git changed-path output
-- Renames, diffs containing both additions and deletions, invalid patterns, or malformed Git output
+- Invalid patterns or malformed Git output
 - Explicit or generated snapshots and environment fallbacks instead of linked webhook data
 
 A verified nonmatch produces a skipped workflow without running its jobs. Tag pushes ignore path filters. GitHub's run-anyway fallback for more than 1,000 commits or diff timeouts isn't reproduced.
@@ -368,7 +370,8 @@ A verified nonmatch produces a skipped workflow without running its jobs. Tag pu
 | --- | --- |
 | Requires linked webhook data | Use a GitHub push build with the original payload, not a manual build or snapshot. |
 | Requires complete non-shallow checkout | Check `git rev-parse --is-shallow-repository` in the importer. Ask the agent administrator to fetch full history there if shallow. Workflow checkout runs too late to fix filtering. |
-| Requires complete pushed commits, before commit unavailable, or rename-conformance restriction | Contact support with the build URL and full diagnostic. Workflow checkout settings can't supply missing webhook data or remove compatibility limits. |
+| Requires complete pushed commits or before commit unavailable | Contact support with the build URL and full diagnostic. Workflow checkout settings can't supply missing webhook data. |
+| Rename or combined additions and deletions rejected | Check the importer version in the build log. If you pin `buildkite-gha`, upgrade to v0.107.2 or later. |
 | More than 1,000 commits or 3,000 files | Split the push or diff into smaller changes. |
 {: class="responsive-table"}
 
@@ -390,7 +393,9 @@ on:
 
 The importer compares pinned base and head commits using `base...head`. Linked data must include full SHAs with one common merge base verified as an ancestor of both. Checkout and workflow content must match the head. Evaluation uses existing Git access, not GitHub API requests or Buildkite `if_changed`, and doesn't depend on `merge_commit_sha` or `mergeable`. Conflicting and closed pull requests retain these rules. Workflows without path filters don't require diff history.
 
-Matching added, modified, deleted, or type-changed paths and copied destinations are supported. Renames, combined additions and deletions, shallow or missing history, multiple merge bases, unrelated history, identity mismatches, backslashes in paths or patterns, invalid patterns, malformed Git output, more than 3,000 changed files, and more than 2 MiB of Git changed-path output are rejected. The limits don't promise GitHub's file ordering or diff-timeout fallback.
+Pull request path filters match added, modified, deleted, or type-changed paths and copied destinations. The same [rules for renames and combined additions and deletions](#events-and-triggers-push-path-filters) apply as for pushes, starting with `buildkite-gha` v0.107.2.
+
+The importer rejects shallow or missing history, multiple merge bases, unrelated history, identity mismatches, backslashes in paths or patterns, invalid patterns, malformed Git output, more than 3,000 changed files, and more than 2 MiB of Git changed-path output. The limits don't promise GitHub's file ordering or diff-timeout fallback.
 
 An empty diff or verified nonmatch skips the workflow. An unsupported or inexact filter fails only the affected workflow and never broadens execution. Fetch missing history in the importer; reduce an oversized diff or remove the filter only if its broader execution is acceptable. Identity failures remain errors even when another filter excludes the workflow. Once identity is verified, branch or activity exclusions don't require diff history.
 
